@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\TranslationController;
@@ -44,6 +45,14 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
     Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');
     Route::post('/kds/tickets/{ticket}/advance', [KdsController::class, 'advance'])->name('kds.advance');
+
+    // Hotel front desk (feature-gated on the 'pms' entitlement in the controller).
+    Route::get('/front-desk', [FrontDeskController::class, 'index'])->name('frontdesk.index');
+    Route::post('/front-desk/reservations', [FrontDeskController::class, 'book'])->name('frontdesk.book');
+    Route::post('/front-desk/reservations/{reservation}/check-in', [FrontDeskController::class, 'checkIn'])->name('frontdesk.checkin');
+    Route::post('/front-desk/reservations/{reservation}/pay', [FrontDeskController::class, 'pay'])->name('frontdesk.pay');
+    Route::post('/front-desk/reservations/{reservation}/check-out', [FrontDeskController::class, 'checkOut'])->name('frontdesk.checkout');
+    Route::post('/front-desk/night-audit', [FrontDeskController::class, 'nightAudit'])->name('frontdesk.nightaudit');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

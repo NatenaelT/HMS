@@ -19,3 +19,8 @@ Schedule::command('betanor:heartbeat')
 Schedule::command('betanor:reconcile-billing')
     ->everyFiveMinutes()
     ->withoutOverlapping();
+
+// Release expired reservation holds every five minutes (PMS-05).
+Schedule::command('betanor:expire-holds')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();

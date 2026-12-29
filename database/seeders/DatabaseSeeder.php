@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             BaseTranslationSeeder::class,   // EN/AM base catalogue
             TenantsSeeder::class,           // two fictional tenants
             RestaurantDemoSeeder::class,    // sample menus + floor plans (POS/KDS)
+            PmsDemoSeeder::class,           // sample rooms + rates (PMS)
         ]);
     }
 }

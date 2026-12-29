@@ -50,6 +50,15 @@ final class PermissionRegistry
             'pos.refund' => ['module' => 'POS', 'description' => 'Approve refunds against paid orders'],
             'pos.shift.manage' => ['module' => 'POS', 'description' => 'Open, reconcile and close cashier shifts'],
             'kds.operate' => ['module' => 'KDS', 'description' => 'Advance kitchen tickets on the display'],
+
+            // Hotel PMS (Phase 3 — PMS)
+            'pms.rooms.manage' => ['module' => 'PMS', 'description' => 'Manage rooms, room types and rate plans'],
+            'pms.reservations.view' => ['module' => 'PMS', 'description' => 'View availability and reservations'],
+            'pms.reservations.manage' => ['module' => 'PMS', 'description' => 'Create, change and cancel reservations'],
+            'pms.frontdesk.operate' => ['module' => 'PMS', 'description' => 'Check in/out, move rooms and extend stays'],
+            'pms.folio.manage' => ['module' => 'PMS', 'description' => 'Post charges and payments to guest folios'],
+            'pms.nightaudit.run' => ['module' => 'PMS', 'description' => 'Run the hotel night audit and roll the business date'],
+            'housekeeping.operate' => ['module' => 'PMS', 'description' => 'Update room cleaning and inspection status'],
         ];
     }
 
@@ -82,6 +91,8 @@ final class PermissionRegistry
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
                     'billing.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
+                    'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
+                    'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                 ],
             ],
             'manager' => [
@@ -90,13 +101,17 @@ final class PermissionRegistry
                 'permissions' => [
                     'config.view', 'translations.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
+                    'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
+                    'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                 ],
             ],
-            'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => []],
+            'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
+                'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate', 'pms.folio.manage',
+            ]],
             'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => ['pos.operate']],
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
             'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
-            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => []],
+            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate']],
             'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => []],
             'purchasing' => ['name' => 'Purchasing', 'scope_level' => 'tenant', 'permissions' => []],
             'finance' => ['name' => 'Finance / Accountant', 'scope_level' => 'tenant', 'permissions' => []],

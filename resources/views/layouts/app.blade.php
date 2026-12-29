@@ -35,6 +35,7 @@
     <nav>
         <a href="{{ route('home') }}">Home</a>
         @auth
+            <a href="{{ route('frontdesk.index') }}">Front desk</a>
             <a href="{{ route('pos.index') }}">POS</a>
             <a href="{{ route('kds.board') }}">KDS</a>
             <a href="{{ route('translations.index') }}">Translations</a>
