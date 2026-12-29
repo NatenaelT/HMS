@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('layout', 'plain')
 @section('title', $outlet->name.' menu — '.$tenant->name)
 @section('content')
     <div class="card">

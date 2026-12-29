@@ -35,6 +35,8 @@ final class PermissionRegistry
             'tenant.roles.manage' => ['module' => 'Admin', 'description' => 'Manage tenant roles and assignments'],
             'config.view' => ['module' => 'Admin', 'description' => 'View configuration versions'],
             'config.publish' => ['module' => 'Admin', 'description' => 'Publish and roll back configuration'],
+            'branding.manage' => ['module' => 'Admin', 'description' => 'Configure the tenant theme, branding and logo'],
+            'domains.manage' => ['module' => 'Admin', 'description' => 'Request and manage the tenant custom domains'],
 
             // Localisation (LOC-03/04)
             'translations.view' => ['module' => 'Localization', 'description' => 'View the translation editor'],
@@ -118,7 +120,7 @@ final class PermissionRegistry
                 'scope_level' => 'tenant',
                 'permissions' => [
                     'tenant.settings.manage', 'tenant.roles.manage',
-                    'config.view', 'config.publish',
+                    'config.view', 'config.publish', 'branding.manage', 'domains.manage',
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
                     'billing.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
@@ -135,7 +137,7 @@ final class PermissionRegistry
                 'name' => 'Manager',
                 'scope_level' => 'property',
                 'permissions' => [
-                    'config.view', 'translations.view',
+                    'config.view', 'translations.view', 'branding.manage',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
