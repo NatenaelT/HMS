@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             InventoryDemoSeeder::class,     // sample ingredients, stock + recipes (INV)
             FinanceDemoSeeder::class,       // chart of accounts + current period (FIN)
             WebDemoSeeder::class,           // public QR menu tokens (WEB)
+            CrmDemoSeeder::class,           // sample guests, loyalty, coupon, venue (CRM)
         ]);
     }
 }

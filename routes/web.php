@@ -7,6 +7,7 @@ use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\InventoryController;
@@ -76,6 +77,15 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/finance/periods/{period}/reopen', [FinanceController::class, 'reopenPeriod'])->name('finance.periods.reopen');
     Route::post('/finance/invoices', [FinanceController::class, 'enterInvoice'])->name('finance.invoices.enter');
     Route::post('/finance/invoices/{supplierInvoice}/pay', [FinanceController::class, 'payInvoice'])->name('finance.invoices.pay');
+
+    // CRM, loyalty & events (feature-gated on 'loyalty' / 'events' in the controller).
+    Route::get('/crm', [CrmController::class, 'index'])->name('crm.index');
+    Route::post('/crm/customers', [CrmController::class, 'storeCustomer'])->name('crm.customers.store');
+    Route::post('/crm/customers/merge', [CrmController::class, 'mergeCustomer'])->name('crm.customers.merge');
+    Route::post('/crm/customers/{customer}/loyalty', [CrmController::class, 'adjustLoyalty'])->name('crm.loyalty.adjust');
+    Route::post('/crm/feedback', [CrmController::class, 'storeFeedback'])->name('crm.feedback.store');
+    Route::post('/crm/feedback/{feedback}/resolve', [CrmController::class, 'resolveFeedback'])->name('crm.feedback.resolve');
+    Route::post('/crm/events', [CrmController::class, 'bookEvent'])->name('crm.events.book');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

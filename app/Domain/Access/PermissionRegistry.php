@@ -74,6 +74,13 @@ final class PermissionRegistry
             'finance.periods.manage' => ['module' => 'Finance', 'description' => 'Lock and reopen accounting periods'],
             'finance.payables.manage' => ['module' => 'Finance', 'description' => 'Enter, match and pay supplier invoices'],
             'finance.reports.view' => ['module' => 'Finance', 'description' => 'View and export finance reports'],
+
+            // CRM / events / loyalty
+            'crm.customers.view' => ['module' => 'CRM', 'description' => 'View guest profiles and history'],
+            'crm.customers.manage' => ['module' => 'CRM', 'description' => 'Create, edit and merge guest profiles'],
+            'crm.loyalty.manage' => ['module' => 'CRM', 'description' => 'Adjust loyalty points and redeem coupons'],
+            'crm.feedback.manage' => ['module' => 'CRM', 'description' => 'Triage and resolve guest feedback'],
+            'crm.events.manage' => ['module' => 'Events', 'description' => 'Manage venues and event bookings'],
         ];
     }
 
@@ -111,6 +118,7 @@ final class PermissionRegistry
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
+                    'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage',
                 ],
             ],
             'manager' => [
@@ -124,10 +132,12 @@ final class PermissionRegistry
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.reports.view',
+                    'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
                 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate', 'pms.folio.manage',
+                'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.events.manage',
             ]],
             'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => ['pos.operate']],
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
