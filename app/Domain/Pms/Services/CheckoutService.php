@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Pms\Services;
 
+use App\Domain\Pms\Events\ReservationCheckedOut;
 use App\Domain\Pms\Exceptions\PmsException;
 use App\Domain\Pms\Models\HousekeepingTask;
 use App\Domain\Pms\Models\Reservation;
@@ -49,7 +50,12 @@ class CheckoutService
                 ]);
             }
 
-            return $reservation->refresh();
+            $reservation->refresh();
+
+            // Let finance post the folio revenue to the subledger.
+            ReservationCheckedOut::dispatch($reservation, $folio->refresh());
+
+            return $reservation;
         });
     }
 }

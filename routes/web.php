@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
@@ -60,6 +61,14 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/inventory/purchase-orders/{purchaseOrder}/receive', [InventoryController::class, 'receive'])->name('inventory.receive');
     Route::post('/inventory/counts', [InventoryController::class, 'openCount'])->name('inventory.counts.open');
     Route::post('/inventory/counts/{stockCount}/approve', [InventoryController::class, 'approveCount'])->name('inventory.counts.approve');
+
+    // Finance & control (feature-gated on the 'finance' entitlement in the controller).
+    Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
+    Route::get('/finance/export/daily-revenue', [FinanceController::class, 'exportDailyRevenue'])->name('finance.export.daily');
+    Route::post('/finance/periods/lock', [FinanceController::class, 'lockPeriod'])->name('finance.periods.lock');
+    Route::post('/finance/periods/{period}/reopen', [FinanceController::class, 'reopenPeriod'])->name('finance.periods.reopen');
+    Route::post('/finance/invoices', [FinanceController::class, 'enterInvoice'])->name('finance.invoices.enter');
+    Route::post('/finance/invoices/{supplierInvoice}/pay', [FinanceController::class, 'payInvoice'])->name('finance.invoices.pay');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

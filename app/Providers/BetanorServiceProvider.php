@@ -7,7 +7,10 @@ namespace App\Providers;
 use App\Domain\Billing\Contracts\PaymentGateway;
 use App\Domain\Billing\Gateways\ChapaHttpGateway;
 use App\Domain\Billing\Gateways\ChapaSimulatorGateway;
+use App\Domain\Finance\Listeners\PostFolioRevenue;
+use App\Domain\Finance\Listeners\PostPosRevenue;
 use App\Domain\Inventory\Listeners\DepleteStockForOrder;
+use App\Domain\Pms\Events\ReservationCheckedOut;
 use App\Domain\Restaurant\Events\OrderPaid;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Blade;
@@ -41,5 +44,9 @@ class BetanorServiceProvider extends ServiceProvider
 
         // Inventory reacts to POS sales (recipe depletion) without POS coupling.
         Event::listen(OrderPaid::class, DepleteStockForOrder::class);
+
+        // Finance posts operational revenue to the subledger (feature-gated).
+        Event::listen(OrderPaid::class, PostPosRevenue::class);
+        Event::listen(ReservationCheckedOut::class, PostFolioRevenue::class);
     }
 }
