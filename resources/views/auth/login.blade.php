@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('layout', 'plain')
 @section('title', 'Log in · Betanor Hospitality')
 
 @section('content')
