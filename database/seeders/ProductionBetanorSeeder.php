@@ -32,8 +32,8 @@ class ProductionBetanorSeeder extends Seeder
 
         $adminEmail = getenv('SEED_ADMIN_EMAIL') ?: 'admin@betanor.et';
         $ownerEmail = getenv('SEED_OWNER_EMAIL') ?: 'manager@betanor.et';
-        $adminPw = getenv('SEED_ADMIN_PW') ?: ('Chg!' . bin2hex(random_bytes(6)));
-        $ownerPw = getenv('SEED_OWNER_PW') ?: ('Chg!' . bin2hex(random_bytes(6)));
+        $adminPw = getenv('SEED_ADMIN_PW') ?: ('Chg!'.bin2hex(random_bytes(6)));
+        $ownerPw = getenv('SEED_OWNER_PW') ?: ('Chg!'.bin2hex(random_bytes(6)));
 
         // Remove the fictional demo platform admin if the PlatformSeeder created it.
         User::where('email', 'platform@betanor.test')->delete();

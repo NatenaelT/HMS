@@ -3,12 +3,16 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformDomainController;
+use App\Http\Controllers\Platform\PlatformHealthController;
+use App\Http\Controllers\Platform\PlatformPlanController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\CmsController;
 use App\Http\Controllers\Tenant\CrmController;
@@ -28,6 +32,10 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+// Self-service business signup (throttled to deter abuse).
+Route::get('/register', [RegisterController::class, 'show'])->name('register');
+Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 
 // Personal locale selection (LOC-02).
 Route::post('/locale', [LandingController::class, 'setLocale'])->name('locale.set')
@@ -101,6 +109,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
 
+    // Tenant self-service subscription & billing (permission-gated, BIL).
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
+    Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
     // Tenant theme & branding (permission-gated, versioned via config engine).
     Route::get('/branding', [BrandingController::class, 'index'])->name('branding.index');
     Route::post('/branding', [BrandingController::class, 'save'])->name('branding.save');
@@ -119,7 +132,23 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
 
 // Platform console — platform staff only (separate guard/boundary).
 Route::middleware(['auth'])->prefix('platform')->group(function () {
+    // Tenant lifecycle: full CRUD + onboarding + subscription assignment (PLT-01).
     Route::get('/tenants', [PlatformTenantController::class, 'index'])->name('platform.tenants');
+    Route::get('/tenants/create', [PlatformTenantController::class, 'create'])->name('platform.tenants.create');
+    Route::post('/tenants', [PlatformTenantController::class, 'store'])->name('platform.tenants.store');
+    Route::get('/tenants/{tenant}', [PlatformTenantController::class, 'show'])->name('platform.tenants.show');
+    Route::get('/tenants/{tenant}/edit', [PlatformTenantController::class, 'edit'])->name('platform.tenants.edit');
+    Route::put('/tenants/{tenant}', [PlatformTenantController::class, 'update'])->name('platform.tenants.update');
+    Route::post('/tenants/{tenant}/suspend', [PlatformTenantController::class, 'suspend'])->name('platform.tenants.suspend');
+    Route::post('/tenants/{tenant}/activate', [PlatformTenantController::class, 'activate'])->name('platform.tenants.activate');
+    Route::post('/tenants/{tenant}/subscription', [PlatformTenantController::class, 'assignPlan'])->name('platform.tenants.subscription');
+    Route::delete('/tenants/{tenant}', [PlatformTenantController::class, 'destroy'])->name('platform.tenants.destroy');
+
+    // Plans & pricing catalogue (read + version lifecycle).
+    Route::get('/plans', [PlatformPlanController::class, 'index'])->name('platform.plans');
+
+    // Platform health & metrics overview.
+    Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
 
     // Control-plane branding policy per tenant (allowed presets + override).
     Route::get('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'edit'])->name('platform.branding.edit');

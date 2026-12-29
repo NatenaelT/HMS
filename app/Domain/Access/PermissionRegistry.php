@@ -122,7 +122,7 @@ final class PermissionRegistry
                     'tenant.settings.manage', 'tenant.roles.manage',
                     'config.view', 'config.publish', 'branding.manage', 'domains.manage',
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
-                    'billing.view',
+                    'billing.view', 'billing.manage',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
