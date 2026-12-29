@@ -82,6 +82,11 @@ final class PermissionRegistry
             'crm.feedback.manage' => ['module' => 'CRM', 'description' => 'Triage and resolve guest feedback'],
             'crm.events.manage' => ['module' => 'Events', 'description' => 'Manage venues and event bookings'],
             'crm.messages.send' => ['module' => 'CRM', 'description' => 'Send guest messages (consent-gated)'],
+
+            // HR & payroll
+            'hr.view' => ['module' => 'HR', 'description' => 'View the staff directory and schedule'],
+            'hr.manage' => ['module' => 'HR', 'description' => 'Manage employees and work shifts'],
+            'hr.payroll.run' => ['module' => 'HR', 'description' => 'Run and view payroll'],
         ];
     }
 
@@ -120,6 +125,7 @@ final class PermissionRegistry
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
+                    'hr.view', 'hr.manage', 'hr.payroll.run',
                 ],
             ],
             'manager' => [
@@ -134,6 +140,7 @@ final class PermissionRegistry
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
+                    'hr.view', 'hr.manage', 'hr.payroll.run',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
@@ -154,7 +161,7 @@ final class PermissionRegistry
                 'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                 'billing.view', 'inventory.view',
             ]],
-            'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => []],
+            'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => ['hr.view', 'hr.manage', 'hr.payroll.run']],
             'auditor' => ['name' => 'Auditor', 'scope_level' => 'tenant', 'permissions' => ['config.view', 'translations.view', 'finance.view', 'finance.reports.view']],
         ];
     }

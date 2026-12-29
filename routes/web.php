@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
+use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\PosController;
@@ -88,6 +89,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/crm/events', [CrmController::class, 'bookEvent'])->name('crm.events.book');
     Route::post('/crm/customers/{customer}/message', [CrmController::class, 'sendMessage'])->name('crm.messages.send');
     Route::post('/crm/events/{eventBooking}/deposit', [CrmController::class, 'payEventDeposit'])->name('crm.events.deposit');
+
+    // HR & payroll (feature-gated on the 'hr' entitlement in the controller).
+    Route::get('/hr', [HrController::class, 'index'])->name('hr.index');
+    Route::post('/hr/employees', [HrController::class, 'storeEmployee'])->name('hr.employees.store');
+    Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
+    Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

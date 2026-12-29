@@ -17,6 +17,7 @@ Local development only — no deployment, no real payments.
 | Inventory | INV, PRC (subset) | Stock ledger, recipes, depletion on sale, purchasing, counts | AT-05, AT-07 |
 | Finance / reporting | FIN, RPT | Double-entry subledger, period lock, payables, reports + CSV | AT-09, AT-10 |
 | Deposits | FIN | Reservation / event deposits held as a liability (not revenue) until consumed | — |
+| HR & payroll | CRM-05, CRM-06 | Staff directory, shift scheduling, payroll (Ethiopian PAYE + pension) posting to the subledger | — |
 | Public portal | WEB | Guest booking, booking lookup, QR digital menu | AT-11 (WEB-02/03/06) |
 | CRM / loyalty / events | CRM-01..04 | Profiles + merge, loyalty ledger, coupons, consent gate, venue events | AT-01 (scoped) |
 
@@ -26,7 +27,9 @@ revenue posting.
 
 ## Deferred — honest gaps (not built)
 
-- **CRM-05 / CRM-06** — staff directory, scheduling, HR and payroll.
+- **Payroll tax tables** — the Ethiopian PAYE schedule and pension rates are
+  the published statutory figures and editable, but a tenant's accountant
+  should confirm current bands; no automatic statutory updates.
 - **Real email/SMS delivery** — the consent-driven outbox and transport
   contract are built and run through a labelled *simulator*; a real provider
   adapter (with verified credentials) is not wired.
