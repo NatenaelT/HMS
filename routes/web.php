@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\InventoryController;
@@ -24,6 +25,12 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 // Personal locale selection (LOC-02).
 Route::post('/locale', [LandingController::class, 'setLocale'])->name('locale.set')
     ->middleware(['auth', 'tenant.member']);
+
+// Public guest portal — no auth; tenant resolved from host; feature-gated (WEB).
+Route::get('/stay', [PublicPortalController::class, 'property'])->name('public.property');
+Route::post('/stay/book', [PublicPortalController::class, 'book'])->name('public.booking.book');
+Route::get('/booking/{confirmation}', [PublicPortalController::class, 'showBooking'])->name('public.booking.show');
+Route::get('/m/{token}', [PublicPortalController::class, 'menu'])->name('public.menu');
 
 // Tenant console — requires auth + active membership in the resolved tenant.
 Route::middleware(['auth', 'tenant.member'])->group(function () {

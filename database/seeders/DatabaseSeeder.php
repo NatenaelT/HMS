@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             PmsDemoSeeder::class,           // sample rooms + rates (PMS)
             InventoryDemoSeeder::class,     // sample ingredients, stock + recipes (INV)
             FinanceDemoSeeder::class,       // chart of accounts + current period (FIN)
+            WebDemoSeeder::class,           // public QR menu tokens (WEB)
         ]);
     }
 }
