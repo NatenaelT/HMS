@@ -14,6 +14,11 @@
         @else
             <h1>Betanor Hospitality — Platform</h1>
             <p class="muted">Platform / billing context. No tenant is bound to this host.</p>
+            @auth
+                <p>Signed in as {{ auth()->user()->name }}</p>
+            @else
+                <p class="muted">Please sign in to continue. <a href="{{ route('login') }}">Log in</a></p>
+            @endauth
         @endif
     </div>
 
