@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->call([
+            CommercialCatalogSeeder::class, // features, meters, plans
+            PlatformSeeder::class,          // locales, permissions, platform roles/admin, central hosts
+            BaseTranslationSeeder::class,   // EN/AM base catalogue
+            TenantsSeeder::class,           // two fictional tenants
+            RestaurantDemoSeeder::class,    // sample menus + floor plans (POS/KDS)
+            PmsDemoSeeder::class,           // sample rooms + rates (PMS)
+        ]);
+    }
+}

@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Dev\SimulatorController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Tenant\FrontDeskController;
+use App\Http\Controllers\Tenant\KdsController;
+use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\TranslationController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [LandingController::class, 'index'])->name('home');
+
+// Session auth (minimal; MFA for privileged roles is a later slice).
+Route::get('/login', [LoginController::class, 'show'])->name('login');
+Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+// Personal locale selection (LOC-02).
+Route::post('/locale', [LandingController::class, 'setLocale'])->name('locale.set')
+    ->middleware(['auth', 'tenant.member']);
+
+// Tenant console — requires auth + active membership in the resolved tenant.
+Route::middleware(['auth', 'tenant.member'])->group(function () {
+    Route::get('/translations', [TranslationController::class, 'index'])->name('translations.index');
+    Route::post('/translations/draft', [TranslationController::class, 'startDraft'])->name('translations.draft');
+    Route::post('/translations/draft/{version}/entry', [TranslationController::class, 'putEntry'])->name('translations.entry');
+    Route::post('/translations/draft/{version}/publish', [TranslationController::class, 'publish'])->name('translations.publish');
+    Route::post('/translations/rollback', [TranslationController::class, 'rollback'])->name('translations.rollback');
+
+    // Restaurant POS (feature-gated on the 'pos' entitlement in the controller).
+    Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+    Route::post('/pos/orders', [PosController::class, 'openOrder'])->name('pos.orders.open');
+    Route::post('/pos/orders/{order}/items', [PosController::class, 'addItem'])->name('pos.orders.items');
+    Route::post('/pos/orders/{order}/send', [PosController::class, 'send'])->name('pos.orders.send');
+    Route::post('/pos/orders/{order}/discount', [PosController::class, 'discount'])->name('pos.orders.discount');
+    Route::post('/pos/orders/{order}/pay', [PosController::class, 'pay'])->name('pos.orders.pay');
+    Route::post('/pos/orders/{order}/refund', [PosController::class, 'refund'])->name('pos.orders.refund');
+    Route::post('/pos/shifts', [PosController::class, 'openShift'])->name('pos.shifts.open');
+    Route::post('/pos/shifts/{shift}/close', [PosController::class, 'closeShift'])->name('pos.shifts.close');
+
+    // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
+    Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');
+    Route::post('/kds/tickets/{ticket}/advance', [KdsController::class, 'advance'])->name('kds.advance');
+
+    // Hotel front desk (feature-gated on the 'pms' entitlement in the controller).
+    Route::get('/front-desk', [FrontDeskController::class, 'index'])->name('frontdesk.index');
+    Route::post('/front-desk/reservations', [FrontDeskController::class, 'book'])->name('frontdesk.book');
+    Route::post('/front-desk/reservations/{reservation}/check-in', [FrontDeskController::class, 'checkIn'])->name('frontdesk.checkin');
+    Route::post('/front-desk/reservations/{reservation}/pay', [FrontDeskController::class, 'pay'])->name('frontdesk.pay');
+    Route::post('/front-desk/reservations/{reservation}/check-out', [FrontDeskController::class, 'checkOut'])->name('frontdesk.checkout');
+    Route::post('/front-desk/night-audit', [FrontDeskController::class, 'nightAudit'])->name('frontdesk.nightaudit');
+});
+
+// Platform console — platform staff only (separate guard/boundary).
+Route::middleware(['auth'])->prefix('platform')->group(function () {
+    Route::get('/tenants', [PlatformTenantController::class, 'index'])->name('platform.tenants');
+});
+
+// Local-only Chapa SIMULATOR screens (never real money; disabled in production).
+if (! app()->environment('production')) {
+    Route::get('/_sim/chapa/checkout', [SimulatorController::class, 'checkout'])->name('sim.chapa.checkout');
+    Route::post('/_sim/chapa/pay', [SimulatorController::class, 'pay'])->name('sim.chapa.pay');
+}

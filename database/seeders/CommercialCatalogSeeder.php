@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Domain\Commercial\Models\CapacityMeter;
+use App\Domain\Commercial\Models\Feature;
+use App\Domain\Commercial\Models\Plan;
+use App\Domain\Commercial\Models\PlanVersion;
+use Illuminate\Database\Seeder;
+
+/**
+ * Seeds the feature catalogue, capacity meters and the default editable plans.
+ * Prices/limits are SAMPLE values — all owner-configurable, never hard-coded
+ * business rules (SRS §2, PLT-02/08). ETB prices are in integer minor units.
+ */
+class CommercialCatalogSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $features = [
+            'pos' => 'Restaurant POS', 'kds' => 'Kitchen Display', 'pms' => 'Hotel PMS',
+            'inventory' => 'Inventory & Stores', 'procurement' => 'Procurement',
+            'finance' => 'Finance & Control', 'events' => 'Events & Catering',
+            'loyalty' => 'CRM & Loyalty', 'multi_property' => 'Multi-property', 'lan_edge' => 'Managed LAN edge',
+        ];
+        foreach ($features as $key => $name) {
+            Feature::updateOrCreate(['key' => $key], ['name' => $name]);
+        }
+
+        $meters = [
+            'properties' => 'Properties', 'outlets' => 'Outlets', 'rooms' => 'Rooms',
+            'pos_devices' => 'POS devices', 'kds_devices' => 'KDS devices',
+            'active_staff' => 'Active staff', 'edge_sites' => 'Edge sites',
+            'storage_mb' => 'Storage (MB)', 'transactions' => 'Transactions / period',
+        ];
+        foreach ($meters as $key => $name) {
+            CapacityMeter::updateOrCreate(['key' => $key], ['name' => $name, 'unit' => 'count']);
+        }
+
+        // plan key => [name, price_minor, trial_days, features[], limits{meter=>[soft,hard]}]
+        $plans = [
+            'restaurant_lite' => [
+                'Restaurant Lite', 150000, 14, ['pos'],
+                ['outlets' => [null, 1], 'pos_devices' => [null, 2], 'active_staff' => [8, 10]],
+            ],
+            'restaurant_pro' => [
+                'Restaurant Pro', 350000, 14, ['pos', 'kds', 'inventory', 'procurement', 'loyalty'],
+                ['outlets' => [null, 1], 'pos_devices' => [4, 5], 'kds_devices' => [null, 2], 'active_staff' => [20, 25]],
+            ],
+            'hotel_essential' => [
+                'Hotel Essential', 400000, 14, ['pms'],
+                ['properties' => [null, 1], 'rooms' => [25, 30], 'pos_devices' => [null, 1]],
+            ],
+            'hotel_pro' => [
+                'Hotel Pro', 900000, 14, ['pms', 'pos', 'kds', 'inventory', 'procurement', 'finance', 'events', 'lan_edge'],
+                ['properties' => [null, 1], 'rooms' => [90, 100], 'pos_devices' => [null, 8], 'kds_devices' => [null, 3], 'edge_sites' => [null, 1]],
+            ],
+            'enterprise' => [
+                'Enterprise', 2500000, 30,
+                array_keys($features),
+                ['properties' => [null, null], 'rooms' => [null, null], 'pos_devices' => [null, null]],
+            ],
+        ];
+
+        foreach ($plans as $key => [$name, $price, $trial, $featureKeys, $limits]) {
+            $plan = Plan::updateOrCreate(['key' => $key], ['name' => $name, 'is_active' => true]);
+
+            $version = PlanVersion::updateOrCreate(
+                ['plan_id' => $plan->id, 'version' => 1],
+                [
+                    'currency' => 'ETB',
+                    'price_minor' => $price,
+                    'billing_period' => 'monthly',
+                    'trial_days' => $trial,
+                    'state' => 'published',
+                    'effective_at' => now(),
+                ],
+            );
+
+            $version->features()->sync(Feature::whereIn('key', $featureKeys)->pluck('id'));
+
+            foreach ($limits as $meterKey => [$soft, $hard]) {
+                $meter = CapacityMeter::where('key', $meterKey)->first();
+                if ($meter === null) {
+                    continue;
+                }
+                $version->limits()->updateOrCreate(
+                    ['capacity_meter_id' => $meter->id],
+                    ['soft_limit' => $soft, 'hard_limit' => $hard],
+                );
+            }
+        }
+    }
+}
