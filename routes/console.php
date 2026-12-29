@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Schedule;
+
+/*
+ * Single per-minute cron (HST-03): "* * * * * php artisan schedule:run".
+ * All work is bounded and overlap-protected so it is safe on shared hosting;
+ * no long-running daemon is required.
+ */
+
+// Heartbeat every minute so a missing cron is detectable (HST-05).
+Schedule::command('betanor:heartbeat')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+// Recover missed Chapa callbacks every five minutes (§8.8).
+Schedule::command('betanor:reconcile-billing')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
