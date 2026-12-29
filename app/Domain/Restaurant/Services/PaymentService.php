@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Restaurant\Services;
 
+use App\Domain\Restaurant\Events\OrderPaid;
 use App\Domain\Restaurant\Models\Order;
 use App\Domain\Restaurant\Models\Payment;
 use App\Domain\Restaurant\Models\Refund;
@@ -73,6 +74,9 @@ final class PaymentService
             $order->paid_at = now();
             $order->save();
             $this->receipts->issue($order->refresh());
+
+            // Let other modules react (e.g. inventory recipe depletion).
+            OrderPaid::dispatch($order->refresh());
 
             return;
         }

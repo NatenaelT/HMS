@@ -59,6 +59,21 @@ final class PermissionRegistry
             'pms.folio.manage' => ['module' => 'PMS', 'description' => 'Post charges and payments to guest folios'],
             'pms.nightaudit.run' => ['module' => 'PMS', 'description' => 'Run the hotel night audit and roll the business date'],
             'housekeeping.operate' => ['module' => 'PMS', 'description' => 'Update room cleaning and inspection status'],
+
+            // Inventory & procurement (Phase 4 — INV, PRC)
+            'inventory.view' => ['module' => 'Inventory', 'description' => 'View stock levels, cards and valuation'],
+            'inventory.manage' => ['module' => 'Inventory', 'description' => 'Manage items, recipes and stock locations'],
+            'inventory.count' => ['module' => 'Inventory', 'description' => 'Perform physical stock counts'],
+            'inventory.count.approve' => ['module' => 'Inventory', 'description' => 'Approve count variance and post adjustments'],
+            'inventory.transfer' => ['module' => 'Inventory', 'description' => 'Transfer stock between locations'],
+            'purchasing.manage' => ['module' => 'Procurement', 'description' => 'Create and approve purchase orders'],
+            'purchasing.receive' => ['module' => 'Procurement', 'description' => 'Receive goods against purchase orders'],
+
+            // Finance & control (Phase 5 — FIN, RPT)
+            'finance.view' => ['module' => 'Finance', 'description' => 'View the subledger and journals'],
+            'finance.periods.manage' => ['module' => 'Finance', 'description' => 'Lock and reopen accounting periods'],
+            'finance.payables.manage' => ['module' => 'Finance', 'description' => 'Enter, match and pay supplier invoices'],
+            'finance.reports.view' => ['module' => 'Finance', 'description' => 'View and export finance reports'],
         ];
     }
 
@@ -93,6 +108,9 @@ final class PermissionRegistry
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
+                    'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
+                    'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
+                    'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                 ],
             ],
             'manager' => [
@@ -103,6 +121,9 @@ final class PermissionRegistry
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
+                    'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
+                    'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
+                    'finance.reports.view',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
@@ -112,11 +133,18 @@ final class PermissionRegistry
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
             'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
             'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate']],
-            'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => []],
-            'purchasing' => ['name' => 'Purchasing', 'scope_level' => 'tenant', 'permissions' => []],
-            'finance' => ['name' => 'Finance / Accountant', 'scope_level' => 'tenant', 'permissions' => []],
+            'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => [
+                'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.transfer', 'purchasing.receive',
+            ]],
+            'purchasing' => ['name' => 'Purchasing', 'scope_level' => 'tenant', 'permissions' => [
+                'inventory.view', 'purchasing.manage', 'purchasing.receive',
+            ]],
+            'finance' => ['name' => 'Finance / Accountant', 'scope_level' => 'tenant', 'permissions' => [
+                'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
+                'billing.view', 'inventory.view',
+            ]],
             'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => []],
-            'auditor' => ['name' => 'Auditor', 'scope_level' => 'tenant', 'permissions' => ['config.view', 'translations.view']],
+            'auditor' => ['name' => 'Auditor', 'scope_level' => 'tenant', 'permissions' => ['config.view', 'translations.view', 'finance.view', 'finance.reports.view']],
         ];
     }
 }
