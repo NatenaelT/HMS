@@ -2,9 +2,20 @@
 @section('title', 'Book your stay — '.$tenant->name)
 @section('content')
     <div class="card">
-        <h1>Welcome to {{ $tenant->name }}</h1>
-        <p class="muted">Check availability and book your stay. Secure confirmation, no account needed.</p>
+        <h1>{{ $hero?->title ?? 'Welcome to '.$tenant->name }}</h1>
+        @if ($hero && $hero->body)
+            <p>{{ $hero->body }}</p>
+        @else
+            <p class="muted">Check availability and book your stay. Secure confirmation, no account needed.</p>
+        @endif
     </div>
+
+    @if ($about && $about->body)
+        <div class="card">
+            <h2>{{ $about->title ?? 'About us' }}</h2>
+            <p>{{ $about->body }}</p>
+        </div>
+    @endif
 
     <div class="card">
         <h2>Our rooms</h2>

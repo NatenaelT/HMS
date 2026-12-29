@@ -87,6 +87,9 @@ final class PermissionRegistry
             'hr.view' => ['module' => 'HR', 'description' => 'View the staff directory and schedule'],
             'hr.manage' => ['module' => 'HR', 'description' => 'Manage employees and work shifts'],
             'hr.payroll.run' => ['module' => 'HR', 'description' => 'Run and view payroll'],
+
+            // Public site content
+            'web.cms.manage' => ['module' => 'Website', 'description' => 'Edit and publish public-site content'],
         ];
     }
 
@@ -125,7 +128,7 @@ final class PermissionRegistry
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
-                    'hr.view', 'hr.manage', 'hr.payroll.run',
+                    'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
                 ],
             ],
             'manager' => [
@@ -140,7 +143,7 @@ final class PermissionRegistry
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
-                    'hr.view', 'hr.manage', 'hr.payroll.run',
+                    'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [

@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Domain\Restaurant\Models\MenuCategory;
 use App\Domain\Tenancy\Models\Outlet;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Web\Models\CmsPage;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -31,6 +32,17 @@ class WebDemoSeeder extends Seeder
                         $outlet->update(['menu_token' => Str::lower($tenant->slug).'-'.Str::random(16)]);
                     }
                 }
+
+                // Sample published public-site content block.
+                CmsPage::firstOrCreate(
+                    ['tenant_id' => $tenant->id, 'slug' => 'home', 'locale' => $tenant->default_locale],
+                    [
+                        'title' => 'Welcome to '.$tenant->name,
+                        'body' => 'Enjoy warm Ethiopian hospitality in the heart of the city. Book your stay in seconds.',
+                        'status' => 'published',
+                        'published_at' => now(),
+                    ],
+                );
             });
         }
     }

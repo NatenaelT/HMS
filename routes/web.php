@@ -7,6 +7,7 @@ use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\CmsController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
@@ -95,6 +96,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees', [HrController::class, 'storeEmployee'])->name('hr.employees.store');
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
+
+    // Public-site content (permission-gated).
+    Route::get('/cms', [CmsController::class, 'index'])->name('cms.index');
+    Route::post('/cms', [CmsController::class, 'save'])->name('cms.save');
+    Route::post('/cms/{cmsPage}/publish', [CmsController::class, 'publish'])->name('cms.publish');
+    Route::post('/cms/{cmsPage}/unpublish', [CmsController::class, 'unpublish'])->name('cms.unpublish');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

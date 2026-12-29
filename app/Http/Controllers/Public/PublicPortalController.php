@@ -8,6 +8,7 @@ use App\Domain\Commercial\QuotaService;
 use App\Domain\Messaging\Services\NotificationService;
 use App\Domain\Pms\Exceptions\RoomUnavailableException;
 use App\Domain\Pms\Models\RoomType;
+use App\Domain\Web\Services\CmsService;
 use App\Domain\Web\Services\GuestPortalService;
 use App\Domain\Web\Services\PublicBookingService;
 use App\Domain\Web\Services\PublicMenuService;
@@ -32,15 +33,20 @@ class PublicPortalController
         private readonly GuestPortalService $portal,
         private readonly PublicMenuService $menus,
         private readonly NotificationService $notifications,
+        private readonly CmsService $cms,
     ) {}
 
     public function property(): View
     {
         $tenant = $this->requireFeature('pms');
 
+        $locale = app()->getLocale();
+
         return view('public.property', [
             'tenant' => $tenant,
             'roomTypes' => RoomType::query()->where('is_active', true)->with('rooms')->get(),
+            'hero' => $this->cms->resolvePublished($tenant, 'home', $locale),
+            'about' => $this->cms->resolvePublished($tenant, 'about', $locale),
         ]);
     }
 

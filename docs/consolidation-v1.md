@@ -19,6 +19,7 @@ Local development only — no deployment, no real payments.
 | Deposits | FIN | Reservation / event deposits held as a liability (not revenue) until consumed | — |
 | HR & payroll | CRM-05, CRM-06 | Staff directory, shift scheduling, payroll (Ethiopian PAYE + pension) posting to the subledger | — |
 | Public portal | WEB | Guest booking, booking lookup, QR digital menu | AT-11 (WEB-02/03/06) |
+| Website CMS | WEB | Editable, localized public-site content blocks (published-only) | — |
 | CRM / loyalty / events | CRM-01..04 | Profiles + merge, loyalty ledger, coupons, consent gate, venue events | AT-01 (scoped) |
 
 Cross-module flow is event-driven and feature-gated: `OrderPaid` →
@@ -33,7 +34,9 @@ revenue posting.
 - **Real email/SMS delivery** — the consent-driven outbox and transport
   contract are built and run through a labelled *simulator*; a real provider
   adapter (with verified credentials) is not wired.
-- **CMS / marketing site** builder for the public portal (fixed templates only).
+- **CMS depth** — tenants can author/publish localized content blocks (hero,
+  about) shown on the public portal; a full page-builder / media library / menu
+  editor is not built (fixed templates with editable blocks).
 - **Printers, LAN edge, offline/queued operation** — deferred per direction.
 - **Real Chapa payments** — simulator only; live keys never in source.
 - **Formal UAT / load / security hardening passes.**
