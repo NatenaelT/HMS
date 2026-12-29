@@ -43,7 +43,11 @@ class ConsoleRendersTest extends TestCase
         $tenantId = Tenant::where('slug', 'addisgrand')->value('id');
         $base = 'http://hospitality-admin.betanor.et';
 
-        foreach (['/platform/tenants', '/platform/domains', "/platform/tenants/{$tenantId}/branding"] as $path) {
+        foreach ([
+            '/platform/tenants', '/platform/tenants/create', "/platform/tenants/{$tenantId}",
+            "/platform/tenants/{$tenantId}/edit", '/platform/plans', '/platform/health',
+            '/platform/domains', "/platform/tenants/{$tenantId}/branding",
+        ] as $path) {
             $this->actingAs($admin)->get($base.$path)->assertOk();
         }
     }

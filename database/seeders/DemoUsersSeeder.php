@@ -101,7 +101,7 @@ class DemoUsersSeeder extends Seeder
     private function strongPassword(): string
     {
         // 18 chars: upper + lower + digits + symbol, random per user.
-        return 'D' . bin2hex(random_bytes(7)) . '#' . random_int(10, 99);
+        return 'D'.bin2hex(random_bytes(7)).'#'.random_int(10, 99);
     }
 
     private function report(): void

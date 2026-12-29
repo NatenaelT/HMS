@@ -303,3 +303,107 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Amharic / Ethiopic script tuning (keeps localization + font support intact) */
 :lang(am) { line-height: 1.7; }
 [dir="rtl"] .sidebar { right: 0; left: auto; }
+
+/* =========================================================================
+   Console rework: icons, page headers, definition lists, embedded help
+   ========================================================================= */
+
+/* ---- Inline SVG icons --------------------------------------------------- */
+.icon { display: inline-block; vertical-align: -0.18em; flex: 0 0 auto; }
+.navlink .ic { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; opacity: .95; }
+.navlink .ic svg { width: 18px; height: 18px; }
+h1 .icon, h2 .icon, h3 .icon { color: var(--brand-primary); vertical-align: -0.12em; margin-right: 2px; }
+.btn .icon, button .icon { vertical-align: -0.16em; }
+
+/* ---- Page header ------------------------------------------------------- */
+.page-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4);
+    flex-wrap: wrap; margin-bottom: var(--space-5);
+}
+.page-head h1 { margin: 2px 0 2px; }
+.page-head > div:first-child { min-width: 0; }
+.page-head .btn-row { flex-shrink: 0; }
+.back-link {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600;
+    color: var(--muted); margin-bottom: 4px;
+}
+.back-link:hover { color: var(--brand-primary); text-decoration: none; }
+
+/* ---- Definition list (detail screens) ---------------------------------- */
+.deflist { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 8px 18px; margin: 0; }
+.deflist dt { color: var(--muted); font-size: 13px; font-weight: 600; }
+.deflist dd { margin: 0; font-size: 14px; }
+
+/* ---- Embedded role-based help ------------------------------------------ */
+.help {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--info-bg) 70%, var(--surface)), var(--surface));
+    border: 1px solid var(--info-line); border-radius: var(--radius);
+    margin-bottom: var(--space-4); overflow: hidden;
+}
+.help__summary {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer;
+    list-style: none; font-weight: 650; color: var(--info-fg); user-select: none;
+}
+.help__summary::-webkit-details-marker { display: none; }
+.help__icon { display: inline-flex; color: var(--info-fg); }
+.help__title { flex: 1; min-width: 0; }
+.help__role { flex: 0 0 auto; }
+.help__chev { transition: transform .2s ease; color: var(--info-fg); opacity: .7; display: inline-flex; }
+.help[open] .help__chev { transform: rotate(90deg); }
+.help__body { padding: 2px 16px 14px; }
+.help__tips { margin: 0 0 10px; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
+.help__tips li { margin-bottom: 6px; }
+.help__tips code { background: color-mix(in srgb, var(--info-fg) 10%, transparent); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+.help__support {
+    display: flex; align-items: center; gap: 6px; margin: 0; padding-top: 8px;
+    border-top: 1px dashed var(--info-line); font-size: 13px; color: var(--info-fg);
+}
+.help__support .icon { color: var(--brand-accent); }
+
+/* ---- Auth / onboarding split screens ----------------------------------- */
+.auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.auth-aside {
+    background:
+        radial-gradient(900px 500px at 10% 0%, color-mix(in srgb, var(--brand-accent) 28%, transparent), transparent),
+        linear-gradient(160deg, var(--brand-primary), var(--brand-primary-strong));
+    color: var(--brand-primary-contrast); padding: var(--space-8) var(--space-6);
+    display: flex; flex-direction: column; justify-content: space-between;
+}
+.auth-aside__brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 750; }
+.auth-aside__brand .sidebar__logo-fallback { width: 40px; height: 40px; font-size: 19px; }
+.auth-aside h1 { color: #fff; font-size: 30px; max-width: 15ch; }
+.auth-aside__points { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: 12px; }
+.auth-aside__points li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; opacity: .95; }
+.auth-aside__points .icon { color: var(--brand-accent); margin-top: 2px; flex: 0 0 auto; }
+.auth-main { display: flex; align-items: center; justify-content: center; padding: var(--space-6) var(--space-5); background: var(--bg); }
+.auth-card { width: 100%; max-width: 420px; }
+.auth-card .card { box-shadow: var(--shadow); }
+.auth-switch { text-align: center; margin-top: var(--space-4); font-size: 14px; color: var(--muted); }
+
+@media (max-width: 860px) {
+    .auth-wrap { grid-template-columns: 1fr; }
+    .auth-aside { display: none; }
+}
+
+/* Keep help readable on small screens */
+@media (max-width: 640px) {
+    .deflist { grid-template-columns: 1fr; gap: 2px 0; }
+    .deflist dt { margin-top: 8px; }
+    .page-head .btn-row { width: 100%; }
+}
+
+/* ---- Plan cards (self-service billing) ---------------------------------- */
+.grid--auto > .card { display: flex; flex-direction: column; }
+.plan-card--current { border-color: var(--brand-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 16%, transparent); }
+
+/* ---- Auth form extras --------------------------------------------------- */
+.checkbox { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ink-soft); cursor: pointer; margin: 0; }
+.checkbox input { width: auto; min-height: 0; }
+.rule { border: none; border-top: 1px solid var(--line); margin: 4px 0; }
+.input-affix { display: flex; align-items: stretch; }
+.input-affix input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.input-affix__suffix {
+    display: inline-flex; align-items: center; padding: 0 12px; font-size: 13px; color: var(--muted);
+    background: var(--surface-sunken); border: 1px solid var(--line); border-left: none;
+    border-top-right-radius: 10px; border-bottom-right-radius: 10px; white-space: nowrap;
+}
