@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureTenantMembership;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\ShareBranding;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Every web/api request resolves its host to a tenant/platform context.
         $middleware->appendToGroup('web', ResolveTenant::class);
         $middleware->appendToGroup('api', ResolveTenant::class);
+
+        // Web pages are themed per tenant; share resolved branding with views.
+        $middleware->appendToGroup('web', ShareBranding::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

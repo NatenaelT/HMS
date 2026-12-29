@@ -15,7 +15,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Domain extends Model
 {
-    protected $fillable = ['tenant_id', 'host', 'type', 'status'];
+    /** The custom-domain lifecycle, in order (DOM-02). */
+    public const STATUS_REQUESTED = 'requested';
+
+    public const STATUS_DNS_PENDING = 'dns_pending';
+
+    public const STATUS_TLS_PENDING = 'tls_pending';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_FAILED = 'failed';
+
+    public const STATUS_RETIRED = 'retired';
+
+    protected $fillable = [
+        'tenant_id', 'host', 'type', 'is_custom', 'status',
+        'verification_token', 'dns_verified_at', 'tls_issued_at', 'activated_at',
+        'last_checked_at', 'last_error', 'requested_by',
+    ];
+
+    protected $casts = [
+        'is_custom' => 'boolean',
+        'dns_verified_at' => 'datetime',
+        'tls_issued_at' => 'datetime',
+        'activated_at' => 'datetime',
+        'last_checked_at' => 'datetime',
+    ];
 
     public function tenant(): BelongsTo
     {
@@ -24,6 +49,20 @@ class Domain extends Model
 
     public function isActive(): bool
     {
-        return $this->status === 'active';
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    /** A user-facing label for the current lifecycle state. */
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_REQUESTED => 'Requested',
+            self::STATUS_DNS_PENDING => 'DNS pending',
+            self::STATUS_TLS_PENDING => 'TLS pending',
+            self::STATUS_ACTIVE => 'Active',
+            self::STATUS_FAILED => 'Failed',
+            self::STATUS_RETIRED => 'Retired',
+            default => ucfirst((string) $this->status),
+        };
     }
 }
