@@ -40,6 +40,9 @@
             <a href="{{ route('kds.board') }}">KDS</a>
             <a href="{{ route('inventory.index') }}">Inventory</a>
             <a href="{{ route('finance.index') }}">Finance</a>
+            <a href="{{ route('crm.index') }}">CRM</a>
+            <a href="{{ route('hr.index') }}">HR</a>
+            <a href="{{ route('cms.index') }}">Website</a>
             <a href="{{ route('translations.index') }}">Translations</a>
             <form class="inline" method="POST" action="{{ route('logout') }}">@csrf
                 <button class="btn-ghost" type="submit">Log out</button>

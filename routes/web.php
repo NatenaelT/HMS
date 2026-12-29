@@ -6,8 +6,12 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\CmsController;
+use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
+use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\PosController;
@@ -24,6 +28,12 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 // Personal locale selection (LOC-02).
 Route::post('/locale', [LandingController::class, 'setLocale'])->name('locale.set')
     ->middleware(['auth', 'tenant.member']);
+
+// Public guest portal — no auth; tenant resolved from host; feature-gated (WEB).
+Route::get('/stay', [PublicPortalController::class, 'property'])->name('public.property');
+Route::post('/stay/book', [PublicPortalController::class, 'book'])->name('public.booking.book');
+Route::get('/booking/{confirmation}', [PublicPortalController::class, 'showBooking'])->name('public.booking.show');
+Route::get('/m/{token}', [PublicPortalController::class, 'menu'])->name('public.menu');
 
 // Tenant console — requires auth + active membership in the resolved tenant.
 Route::middleware(['auth', 'tenant.member'])->group(function () {
@@ -69,6 +79,29 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/finance/periods/{period}/reopen', [FinanceController::class, 'reopenPeriod'])->name('finance.periods.reopen');
     Route::post('/finance/invoices', [FinanceController::class, 'enterInvoice'])->name('finance.invoices.enter');
     Route::post('/finance/invoices/{supplierInvoice}/pay', [FinanceController::class, 'payInvoice'])->name('finance.invoices.pay');
+
+    // CRM, loyalty & events (feature-gated on 'loyalty' / 'events' in the controller).
+    Route::get('/crm', [CrmController::class, 'index'])->name('crm.index');
+    Route::post('/crm/customers', [CrmController::class, 'storeCustomer'])->name('crm.customers.store');
+    Route::post('/crm/customers/merge', [CrmController::class, 'mergeCustomer'])->name('crm.customers.merge');
+    Route::post('/crm/customers/{customer}/loyalty', [CrmController::class, 'adjustLoyalty'])->name('crm.loyalty.adjust');
+    Route::post('/crm/feedback', [CrmController::class, 'storeFeedback'])->name('crm.feedback.store');
+    Route::post('/crm/feedback/{feedback}/resolve', [CrmController::class, 'resolveFeedback'])->name('crm.feedback.resolve');
+    Route::post('/crm/events', [CrmController::class, 'bookEvent'])->name('crm.events.book');
+    Route::post('/crm/customers/{customer}/message', [CrmController::class, 'sendMessage'])->name('crm.messages.send');
+    Route::post('/crm/events/{eventBooking}/deposit', [CrmController::class, 'payEventDeposit'])->name('crm.events.deposit');
+
+    // HR & payroll (feature-gated on the 'hr' entitlement in the controller).
+    Route::get('/hr', [HrController::class, 'index'])->name('hr.index');
+    Route::post('/hr/employees', [HrController::class, 'storeEmployee'])->name('hr.employees.store');
+    Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
+    Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
+
+    // Public-site content (permission-gated).
+    Route::get('/cms', [CmsController::class, 'index'])->name('cms.index');
+    Route::post('/cms', [CmsController::class, 'save'])->name('cms.save');
+    Route::post('/cms/{cmsPage}/publish', [CmsController::class, 'publish'])->name('cms.publish');
+    Route::post('/cms/{cmsPage}/unpublish', [CmsController::class, 'unpublish'])->name('cms.unpublish');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

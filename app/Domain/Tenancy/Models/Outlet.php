@@ -12,7 +12,7 @@ class Outlet extends Model
 {
     use BelongsToTenant;
 
-    protected $fillable = ['tenant_id', 'property_id', 'name', 'type', 'status'];
+    protected $fillable = ['tenant_id', 'property_id', 'name', 'type', 'status', 'menu_token'];
 
     public function tenant(): BelongsTo
     {

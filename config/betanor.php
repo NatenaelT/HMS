@@ -61,6 +61,17 @@ return [
         'currency' => env('BETANOR_BILLING_CURRENCY', 'ETB'),
     ],
 
+    'messaging' => [
+        /*
+         * driver:
+         *   "simulator" -> default. Records that a guest email/SMS would be sent
+         *                  and reports success; NEVER contacts a real provider.
+         *   (A real transport must be bound explicitly with verified credentials
+         *    before anything is actually delivered.)
+         */
+        'driver' => env('BETANOR_MESSAGING_DRIVER', 'simulator'),
+    ],
+
     // Localisation defaults (LOC-05 resolver tail).
     'default_locale' => env('BETANOR_DEFAULT_LOCALE', 'en'),
     'supported_locales' => ['en', 'am'],

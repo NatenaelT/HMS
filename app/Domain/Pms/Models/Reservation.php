@@ -20,7 +20,7 @@ class Reservation extends Model
 
     protected $fillable = [
         'tenant_id', 'property_id', 'room_type_id', 'room_id', 'guest_id',
-        'confirmation_number', 'source', 'status', 'arrival_date', 'departure_date',
+        'confirmation_number', 'public_token', 'source', 'status', 'arrival_date', 'departure_date',
         'adults', 'rate_minor', 'tax_rate_bps', 'deposit_minor', 'rate_plan_label',
         'hold_expires_at', 'checked_in_at', 'checked_out_at', 'notes',
     ];

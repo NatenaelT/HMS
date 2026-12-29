@@ -21,10 +21,16 @@ final class ChartOfAccounts
             '1100' => ['name' => 'Accounts receivable', 'type' => 'asset'],
             '1200' => ['name' => 'Inventory', 'type' => 'asset'],
             '2000' => ['name' => 'Accounts payable', 'type' => 'liability'],
+            '2200' => ['name' => 'Deposits held', 'type' => 'liability'],
             '2100' => ['name' => 'Tax payable', 'type' => 'tax'],
+            '2110' => ['name' => 'PAYE payable', 'type' => 'tax'],
+            '2300' => ['name' => 'Net wages payable', 'type' => 'liability'],
+            '2310' => ['name' => 'Pension payable', 'type' => 'liability'],
             '4000' => ['name' => 'Room revenue', 'type' => 'revenue'],
             '4100' => ['name' => 'Food & beverage revenue', 'type' => 'revenue'],
             '5000' => ['name' => 'Cost of goods', 'type' => 'expense'],
+            '5100' => ['name' => 'Salaries & wages', 'type' => 'expense'],
+            '5110' => ['name' => 'Employer pension', 'type' => 'expense'],
         ];
     }
 

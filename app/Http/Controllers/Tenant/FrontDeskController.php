@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Domain\Access\AccessManager;
 use App\Domain\Commercial\QuotaService;
+use App\Domain\Deposits\Models\Deposit;
+use App\Domain\Deposits\Services\DepositService;
 use App\Domain\Pms\Exceptions\PmsException;
 use App\Domain\Pms\Models\Guest;
 use App\Domain\Pms\Models\Reservation;
@@ -40,6 +42,7 @@ class FrontDeskController
         private readonly FolioService $folios,
         private readonly CheckoutService $checkout,
         private readonly NightAuditService $audit,
+        private readonly DepositService $deposits,
     ) {}
 
     public function index(Request $request): View
@@ -83,6 +86,10 @@ class FrontDeskController
                 Carbon::parse($data['arrival_date']), Carbon::parse($data['departure_date']),
                 ['guest_id' => $guest->id, 'adults' => $data['adults'] ?? null, 'deposit_minor' => $data['deposit_minor'] ?? 0],
             );
+
+            if (($data['deposit_minor'] ?? 0) > 0) {
+                $this->deposits->require(Deposit::HOLDER_RESERVATION, $reservation->id, (int) $data['deposit_minor']);
+            }
 
             return back()->with('status', "Reserved {$reservation->confirmation_number} (room {$reservation->room->number}).");
         });

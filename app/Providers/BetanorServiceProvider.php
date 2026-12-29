@@ -10,6 +10,8 @@ use App\Domain\Billing\Gateways\ChapaSimulatorGateway;
 use App\Domain\Finance\Listeners\PostFolioRevenue;
 use App\Domain\Finance\Listeners\PostPosRevenue;
 use App\Domain\Inventory\Listeners\DepleteStockForOrder;
+use App\Domain\Messaging\Contracts\MessageTransport;
+use App\Domain\Messaging\Transport\SimulatedTransport;
 use App\Domain\Pms\Events\ReservationCheckedOut;
 use App\Domain\Restaurant\Events\OrderPaid;
 use App\Support\Tenancy\TenantContext;
@@ -32,6 +34,17 @@ class BetanorServiceProvider extends ServiceProvider
             return $driver === 'simulator'
                 ? $app->make(ChapaSimulatorGateway::class)
                 : $app->make(ChapaHttpGateway::class);
+        });
+
+        // Guest messaging transport: SIMULATOR by default. A real email/SMS
+        // transport must be bound explicitly with verified credentials before
+        // anything is actually sent.
+        $this->app->singleton(MessageTransport::class, function ($app) {
+            $driver = (string) config('betanor.messaging.driver', 'simulator');
+
+            return $driver === 'simulator'
+                ? $app->make(SimulatedTransport::class)
+                : $app->make(SimulatedTransport::class); // no real transport wired yet
         });
     }
 
