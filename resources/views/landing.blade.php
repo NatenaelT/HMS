@@ -15,9 +15,9 @@
             <h1>Betanor Hospitality — Platform</h1>
             <p class="muted">Platform / billing context. No tenant is bound to this host.</p>
             @auth
-                <p>@t('home.signed_in_as') {{ auth()->user()->name }}</p>
+                <p>Signed in as {{ auth()->user()->name }}</p>
             @else
-                <p class="muted">@t('home.please_sign_in') <a href="{{ route('login') }}">@t('nav.login')</a></p>
+                <p class="muted">Please sign in to continue. <a href="{{ route('login') }}">Log in</a></p>
             @endauth
         @endif
     </div>
