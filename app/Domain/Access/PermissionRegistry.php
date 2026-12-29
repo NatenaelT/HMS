@@ -41,6 +41,15 @@ final class PermissionRegistry
             'translations.edit' => ['module' => 'Localization', 'description' => 'Edit tenant translation drafts'],
             'translations.publish' => ['module' => 'Localization', 'description' => 'Publish a translation version'],
             'translations.rollback' => ['module' => 'Localization', 'description' => 'Roll back to an earlier version'],
+
+            // Restaurant POS / KDS (Phase 2 — POS, KDS)
+            'pos.operate' => ['module' => 'POS', 'description' => 'Open orders, add items and send to kitchen'],
+            'pos.discount' => ['module' => 'POS', 'description' => 'Apply discounts to an order'],
+            'pos.void' => ['module' => 'POS', 'description' => 'Void order lines'],
+            'pos.payment' => ['module' => 'POS', 'description' => 'Capture tenders and settle bills'],
+            'pos.refund' => ['module' => 'POS', 'description' => 'Approve refunds against paid orders'],
+            'pos.shift.manage' => ['module' => 'POS', 'description' => 'Open, reconcile and close cashier shifts'],
+            'kds.operate' => ['module' => 'KDS', 'description' => 'Advance kitchen tickets on the display'],
         ];
     }
 
@@ -72,17 +81,21 @@ final class PermissionRegistry
                     'config.view', 'config.publish',
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
                     'billing.view',
+                    'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                 ],
             ],
             'manager' => [
                 'name' => 'Manager',
                 'scope_level' => 'property',
-                'permissions' => ['config.view', 'translations.view'],
+                'permissions' => [
+                    'config.view', 'translations.view',
+                    'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
+                ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => []],
-            'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => []],
-            'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => []],
-            'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => []],
+            'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => ['pos.operate']],
+            'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
+            'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
             'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => []],
             'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => []],
             'purchasing' => ['name' => 'Purchasing', 'scope_level' => 'tenant', 'permissions' => []],

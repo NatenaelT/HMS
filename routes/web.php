@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Tenant\KdsController;
+use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\TranslationController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +29,21 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/translations/draft/{version}/entry', [TranslationController::class, 'putEntry'])->name('translations.entry');
     Route::post('/translations/draft/{version}/publish', [TranslationController::class, 'publish'])->name('translations.publish');
     Route::post('/translations/rollback', [TranslationController::class, 'rollback'])->name('translations.rollback');
+
+    // Restaurant POS (feature-gated on the 'pos' entitlement in the controller).
+    Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+    Route::post('/pos/orders', [PosController::class, 'openOrder'])->name('pos.orders.open');
+    Route::post('/pos/orders/{order}/items', [PosController::class, 'addItem'])->name('pos.orders.items');
+    Route::post('/pos/orders/{order}/send', [PosController::class, 'send'])->name('pos.orders.send');
+    Route::post('/pos/orders/{order}/discount', [PosController::class, 'discount'])->name('pos.orders.discount');
+    Route::post('/pos/orders/{order}/pay', [PosController::class, 'pay'])->name('pos.orders.pay');
+    Route::post('/pos/orders/{order}/refund', [PosController::class, 'refund'])->name('pos.orders.refund');
+    Route::post('/pos/shifts', [PosController::class, 'openShift'])->name('pos.shifts.open');
+    Route::post('/pos/shifts/{shift}/close', [PosController::class, 'closeShift'])->name('pos.shifts.close');
+
+    // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
+    Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');
+    Route::post('/kds/tickets/{ticket}/advance', [KdsController::class, 'advance'])->name('kds.advance');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

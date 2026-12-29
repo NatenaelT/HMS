@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Restaurant\Services;
+
+use App\Domain\Configuration\SettingsResolver;
+use App\Domain\Restaurant\Models\MenuItem;
+use App\Domain\Restaurant\Models\Modifier;
+use App\Domain\Restaurant\Models\Order;
+use App\Domain\Restaurant\Models\OrderEvent;
+use App\Domain\Restaurant\Models\OrderLine;
+use App\Domain\Restaurant\Money;
+use App\Domain\Tenancy\Models\Tenant;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+/**
+ * Restaurant order lifecycle and money math (POS-01..06). Operates within the
+ * active tenant context. Totals are recomputed deterministically from snapshots
+ * on every change; paid bills are not mutated (corrections go through refunds).
+ */
+final class OrderService
+{
+    public function __construct(private readonly SettingsResolver $settings) {}
+
+    public function open(Tenant $tenant, int $outletId, string $type = 'dine_in', ?int $tableId = null, ?int $shiftId = null, int $covers = 1): Order
+    {
+        $order = Order::create([
+            'outlet_id' => $outletId,
+            'dining_table_id' => $tableId,
+            'shift_id' => $shiftId,
+            'number' => 'O-'.$outletId.'-'.now()->format('ymdHis').'-'.Str::upper(Str::random(3)),
+            'type' => $type,
+            'status' => 'open',
+            'covers' => $covers,
+            'opened_by' => Auth::id(),
+        ]);
+
+        $this->event($order, 'opened', ['type' => $type]);
+
+        return $order;
+    }
+
+    /** @param array<int,int> $modifierIds */
+    public function addItem(Order $order, MenuItem $item, int $quantity = 1, ?int $variantId = null, array $modifierIds = [], ?string $notes = null, int $course = 1): OrderLine
+    {
+        $this->assertMutable($order);
+
+        if (! $item->is_available) {
+            throw new RuntimeException("Menu item '{$item->name}' is unavailable.");
+        }
+
+        $unit = (int) $item->base_price_minor;
+        $name = $item->name;
+
+        if ($variantId !== null) {
+            $variant = $item->variants()->findOrFail($variantId);
+            $unit += (int) $variant->price_delta_minor;
+            $name .= ' ('.$variant->name.')';
+        }
+
+        $modifiers = Modifier::query()->whereIn('id', $modifierIds)->get();
+        $modTotal = (int) $modifiers->sum('price_delta_minor');
+
+        return DB::transaction(function () use ($order, $item, $variantId, $quantity, $unit, $modTotal, $name, $notes, $course, $modifiers) {
+            $line = OrderLine::create([
+                'order_id' => $order->id,
+                'menu_item_id' => $item->id,
+                'menu_item_variant_id' => $variantId,
+                'name' => $name,
+                'quantity' => $quantity,
+                'unit_price_minor' => $unit,
+                'line_total_minor' => ($unit + $modTotal) * $quantity,
+                'tax_class' => $item->tax_class,
+                'notes' => $notes,
+                'course' => $course,
+                'status' => 'draft',
+            ]);
+
+            foreach ($modifiers as $mod) {
+                $line->modifiers()->create([
+                    'modifier_id' => $mod->id,
+                    'name' => $mod->name,
+                    'price_delta_minor' => $mod->price_delta_minor,
+                ]);
+            }
+
+            $this->recalculate($order);
+
+            return $line;
+        });
+    }
+
+    public function voidLine(Order $order, OrderLine $line, ?string $reason = null): void
+    {
+        $this->assertMutable($order);
+        $line->update(['status' => 'void']);
+        $this->recalculate($order);
+        $this->event($order, 'line_voided', ['line_id' => $line->id, 'reason' => $reason]);
+    }
+
+    public function applyDiscount(Order $order, int $amountMinor): void
+    {
+        $this->assertMutable($order);
+
+        if ($amountMinor < 0 || $amountMinor > $order->subtotal_minor) {
+            throw new RuntimeException('Invalid discount amount.');
+        }
+
+        $order->discount_minor = $amountMinor;
+        $order->save();
+        $this->recalculate($order);
+        $this->event($order, 'discount_applied', ['amount_minor' => $amountMinor]);
+    }
+
+    /** Recompute subtotal/tax/total from active line snapshots (deterministic). */
+    public function recalculate(Order $order): Order
+    {
+        $subtotal = (int) $order->activeLines()->sum('line_total_minor');
+        $discount = min((int) $order->discount_minor, $subtotal);
+        $taxable = $subtotal - $discount;
+
+        $rateBps = (int) $this->settings->published(
+            Tenant::findOrFail($order->tenant_id),
+            'tax.vat_rate_bps',
+            1500, // default 15% VAT, configurable via the settings engine
+        );
+
+        $tax = Money::taxExclusive($taxable, $rateBps);
+
+        $order->forceFill([
+            'subtotal_minor' => $subtotal,
+            'discount_minor' => $discount,
+            'tax_minor' => $tax,
+            'total_minor' => $taxable + $tax,
+        ])->save();
+
+        return $order->refresh();
+    }
+
+    private function assertMutable(Order $order): void
+    {
+        if (in_array($order->status, ['paid', 'closed', 'void'], true)) {
+            throw new RuntimeException('A paid or closed order cannot be modified; use a refund.');
+        }
+    }
+
+    public function event(Order $order, string $type, array $data = []): void
+    {
+        OrderEvent::create([
+            'order_id' => $order->id,
+            'type' => $type,
+            'actor_id' => Auth::id(),
+            'data' => $data ?: null,
+            'occurred_at' => now(),
+        ]);
+    }
+}
