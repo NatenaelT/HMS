@@ -5,10 +5,14 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformDomainController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\CmsController;
 use App\Http\Controllers\Tenant\CrmController;
+use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
@@ -97,6 +101,15 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
 
+    // Tenant theme & branding (permission-gated, versioned via config engine).
+    Route::get('/branding', [BrandingController::class, 'index'])->name('branding.index');
+    Route::post('/branding', [BrandingController::class, 'save'])->name('branding.save');
+    Route::post('/branding/publish', [BrandingController::class, 'publish'])->name('branding.publish');
+
+    // Tenant custom domains (permission-gated; request + track status).
+    Route::get('/domains', [DomainController::class, 'index'])->name('domains.index');
+    Route::post('/domains', [DomainController::class, 'request'])->name('domains.request');
+
     // Public-site content (permission-gated).
     Route::get('/cms', [CmsController::class, 'index'])->name('cms.index');
     Route::post('/cms', [CmsController::class, 'save'])->name('cms.save');
@@ -107,6 +120,14 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
 // Platform console — platform staff only (separate guard/boundary).
 Route::middleware(['auth'])->prefix('platform')->group(function () {
     Route::get('/tenants', [PlatformTenantController::class, 'index'])->name('platform.tenants');
+
+    // Control-plane branding policy per tenant (allowed presets + override).
+    Route::get('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'edit'])->name('platform.branding.edit');
+    Route::post('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'update'])->name('platform.branding.update');
+
+    // Control-plane custom-domain lifecycle across tenants.
+    Route::get('/domains', [PlatformDomainController::class, 'index'])->name('platform.domains');
+    Route::post('/domains/{domain}/transition', [PlatformDomainController::class, 'transition'])->name('platform.domains.transition');
 });
 
 // Local-only Chapa SIMULATOR screens (never real money; disabled in production).
