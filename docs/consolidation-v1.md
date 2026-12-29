@@ -26,7 +26,9 @@ revenue posting.
 ## Deferred — honest gaps (not built)
 
 - **CRM-05 / CRM-06** — staff directory, scheduling, HR and payroll.
-- **Messaging transport** — email/SMS delivery (consent gate exists; no sender).
+- **Real email/SMS delivery** — the consent-driven outbox and transport
+  contract are built and run through a labelled *simulator*; a real provider
+  adapter (with verified credentials) is not wired.
 - **Deposits & prepayment** on reservations/events beyond a stored amount.
 - **CMS / marketing site** builder for the public portal (fixed templates only).
 - **Printers, LAN edge, offline/queued operation** — deferred per direction.

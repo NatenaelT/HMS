@@ -81,6 +81,24 @@
         </table>
     </div>
 
+    <div class="card">
+        <h2>Guest messages</h2>
+        <p class="muted">Delivery runs through a labelled simulator — no real email/SMS is sent. Marketing without consent is suppressed, never sent.</p>
+        <table>
+            <tr><th>To</th><th>Category</th><th>Subject</th><th>Status</th></tr>
+            @forelse ($messages as $message)
+                <tr>
+                    <td>{{ $message->to_address }}</td>
+                    <td>{{ $message->category }}</td>
+                    <td>{{ $message->subject ?? '—' }}</td>
+                    <td><span class="pill">{{ $message->status }}</span>{{ $message->reason ? ' · '.$message->reason : '' }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="4" class="muted">No messages yet.</td></tr>
+            @endforelse
+        </table>
+    </div>
+
     @if ($eventsFeature)
         <div class="card">
             <h2>Venues &amp; events</h2>

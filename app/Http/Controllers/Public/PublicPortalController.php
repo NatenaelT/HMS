@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Commercial\QuotaService;
+use App\Domain\Messaging\Services\NotificationService;
 use App\Domain\Pms\Exceptions\RoomUnavailableException;
 use App\Domain\Pms\Models\RoomType;
 use App\Domain\Web\Services\GuestPortalService;
@@ -30,6 +31,7 @@ class PublicPortalController
         private readonly PublicBookingService $booking,
         private readonly GuestPortalService $portal,
         private readonly PublicMenuService $menus,
+        private readonly NotificationService $notifications,
     ) {}
 
     public function property(): View
@@ -64,6 +66,18 @@ class PublicPortalController
             );
         } catch (RoomUnavailableException $e) {
             return back()->withErrors(['booking' => $e->getMessage()])->withInput();
+        }
+
+        // Transactional booking confirmation (service category — always allowed).
+        if (! empty($data['email'])) {
+            $this->notifications->queueServiceToAddress(
+                'email',
+                $data['email'],
+                "Your booking {$reservation->confirmation_number} is confirmed. "
+                    ."Arrival {$reservation->arrival_date}, departure {$reservation->departure_date}.",
+                'booking-confirm:'.$reservation->id,
+                'Booking confirmed — '.$tenant->name,
+            );
         }
 
         return redirect()->route('public.booking.show', [

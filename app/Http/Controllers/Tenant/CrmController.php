@@ -14,6 +14,8 @@ use App\Domain\Crm\Models\Venue;
 use App\Domain\Crm\Services\CustomerService;
 use App\Domain\Crm\Services\EventService;
 use App\Domain\Crm\Services\LoyaltyService;
+use App\Domain\Messaging\Models\OutboxMessage;
+use App\Domain\Messaging\Services\NotificationService;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +38,7 @@ class CrmController
         private readonly CustomerService $customers,
         private readonly LoyaltyService $loyalty,
         private readonly EventService $events,
+        private readonly NotificationService $notifications,
     ) {}
 
     public function index(): View
@@ -55,6 +58,7 @@ class CrmController
             'coupons' => Coupon::query()->orderByDesc('id')->take(25)->get(),
             'feedback' => Feedback::query()->orderByDesc('id')->take(25)->get(),
             'venues' => Venue::query()->where('is_active', true)->orderBy('name')->get(),
+            'messages' => OutboxMessage::query()->orderByDesc('id')->take(25)->get(),
             'eventsFeature' => $this->quota->isFeatureEnabled($this->context->tenant(), 'events'),
         ]);
     }
@@ -193,6 +197,34 @@ class CrmController
         }
 
         return back()->with('status', 'Event booked.');
+    }
+
+    public function sendMessage(Request $request, Customer $customer): RedirectResponse
+    {
+        $this->gate('loyalty', 'crm.messages.send');
+        $data = $request->validate([
+            'category' => ['required', 'in:marketing,service'],
+            'channel' => ['required', 'in:email,sms'],
+            'subject' => ['nullable', 'string', 'max:160'],
+            'body' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $message = $this->notifications->queueForCustomer(
+            $customer,
+            $data['category'],
+            $data['channel'],
+            $data['body'],
+            'manual:'.$customer->id.':'.now()->timestamp,
+            $data['subject'] ?? null,
+        );
+
+        $status = match ($message->status) {
+            OutboxMessage::STATUS_SENT => 'Message sent (simulated).',
+            OutboxMessage::STATUS_SUPPRESSED => 'Message suppressed — guest has not consented to '.$data['category'].'.',
+            default => 'Message '.$message->status.'.',
+        };
+
+        return back()->with('status', $status);
     }
 
     private function gate(string $feature, string $permission): void

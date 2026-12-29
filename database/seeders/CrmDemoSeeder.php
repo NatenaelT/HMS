@@ -8,6 +8,7 @@ use App\Domain\Crm\Models\Coupon;
 use App\Domain\Crm\Models\Customer;
 use App\Domain\Crm\Models\Venue;
 use App\Domain\Crm\Services\LoyaltyService;
+use App\Domain\Messaging\Services\NotificationService;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
@@ -43,6 +44,13 @@ class CrmDemoSeeder extends Seeder
             Venue::firstOrCreate(
                 ['tenant_id' => $tenant->id, 'name' => 'Grand Ballroom'],
                 ['capacity' => 300],
+            );
+
+            // Sample consent-driven message (simulated transport — nothing real is sent).
+            app(NotificationService::class)->queueForCustomer(
+                $guest, 'service', 'email',
+                'Thank you for staying with us — your loyalty balance is now 500 points.',
+                'seed:selam:thanks', 'A note from '.$tenant->name,
             );
         });
     }

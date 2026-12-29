@@ -81,6 +81,7 @@ final class PermissionRegistry
             'crm.loyalty.manage' => ['module' => 'CRM', 'description' => 'Adjust loyalty points and redeem coupons'],
             'crm.feedback.manage' => ['module' => 'CRM', 'description' => 'Triage and resolve guest feedback'],
             'crm.events.manage' => ['module' => 'Events', 'description' => 'Manage venues and event bookings'],
+            'crm.messages.send' => ['module' => 'CRM', 'description' => 'Send guest messages (consent-gated)'],
         ];
     }
 
@@ -118,7 +119,7 @@ final class PermissionRegistry
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
-                    'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage',
+                    'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                 ],
             ],
             'manager' => [
@@ -132,7 +133,7 @@ final class PermissionRegistry
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.reports.view',
-                    'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage',
+                    'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
