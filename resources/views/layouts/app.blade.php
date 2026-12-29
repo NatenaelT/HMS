@@ -38,6 +38,7 @@
             <a href="{{ route('frontdesk.index') }}">Front desk</a>
             <a href="{{ route('pos.index') }}">POS</a>
             <a href="{{ route('kds.board') }}">KDS</a>
+            <a href="{{ route('inventory.index') }}">Inventory</a>
             <a href="{{ route('translations.index') }}">Translations</a>
             <form class="inline" method="POST" action="{{ route('logout') }}">@csrf
                 <button class="btn-ghost" type="submit">Log out</button>

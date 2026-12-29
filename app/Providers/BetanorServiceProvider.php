@@ -7,8 +7,11 @@ namespace App\Providers;
 use App\Domain\Billing\Contracts\PaymentGateway;
 use App\Domain\Billing\Gateways\ChapaHttpGateway;
 use App\Domain\Billing\Gateways\ChapaSimulatorGateway;
+use App\Domain\Inventory\Listeners\DepleteStockForOrder;
+use App\Domain\Restaurant\Events\OrderPaid;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class BetanorServiceProvider extends ServiceProvider
@@ -35,5 +38,8 @@ class BetanorServiceProvider extends ServiceProvider
         Blade::directive('t', function (string $expression) {
             return "<?php echo e(\\App\\Support\\Localization\\t($expression)); ?>";
         });
+
+        // Inventory reacts to POS sales (recipe depletion) without POS coupling.
+        Event::listen(OrderPaid::class, DepleteStockForOrder::class);
     }
 }

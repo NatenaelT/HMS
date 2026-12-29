@@ -59,6 +59,15 @@ final class PermissionRegistry
             'pms.folio.manage' => ['module' => 'PMS', 'description' => 'Post charges and payments to guest folios'],
             'pms.nightaudit.run' => ['module' => 'PMS', 'description' => 'Run the hotel night audit and roll the business date'],
             'housekeeping.operate' => ['module' => 'PMS', 'description' => 'Update room cleaning and inspection status'],
+
+            // Inventory & procurement (Phase 4 — INV, PRC)
+            'inventory.view' => ['module' => 'Inventory', 'description' => 'View stock levels, cards and valuation'],
+            'inventory.manage' => ['module' => 'Inventory', 'description' => 'Manage items, recipes and stock locations'],
+            'inventory.count' => ['module' => 'Inventory', 'description' => 'Perform physical stock counts'],
+            'inventory.count.approve' => ['module' => 'Inventory', 'description' => 'Approve count variance and post adjustments'],
+            'inventory.transfer' => ['module' => 'Inventory', 'description' => 'Transfer stock between locations'],
+            'purchasing.manage' => ['module' => 'Procurement', 'description' => 'Create and approve purchase orders'],
+            'purchasing.receive' => ['module' => 'Procurement', 'description' => 'Receive goods against purchase orders'],
         ];
     }
 
@@ -93,6 +102,8 @@ final class PermissionRegistry
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
+                    'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
+                    'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                 ],
             ],
             'manager' => [
@@ -103,6 +114,8 @@ final class PermissionRegistry
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
+                    'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
+                    'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
@@ -112,8 +125,12 @@ final class PermissionRegistry
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
             'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
             'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate']],
-            'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => []],
-            'purchasing' => ['name' => 'Purchasing', 'scope_level' => 'tenant', 'permissions' => []],
+            'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => [
+                'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.transfer', 'purchasing.receive',
+            ]],
+            'purchasing' => ['name' => 'Purchasing', 'scope_level' => 'tenant', 'permissions' => [
+                'inventory.view', 'purchasing.manage', 'purchasing.receive',
+            ]],
             'finance' => ['name' => 'Finance / Accountant', 'scope_level' => 'tenant', 'permissions' => []],
             'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => []],
             'auditor' => ['name' => 'Auditor', 'scope_level' => 'tenant', 'permissions' => ['config.view', 'translations.view']],

@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             TenantsSeeder::class,           // two fictional tenants
             RestaurantDemoSeeder::class,    // sample menus + floor plans (POS/KDS)
             PmsDemoSeeder::class,           // sample rooms + rates (PMS)
+            InventoryDemoSeeder::class,     // sample ingredients, stock + recipes (INV)
         ]);
     }
 }
