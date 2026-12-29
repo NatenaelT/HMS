@@ -9,11 +9,15 @@ use App\Domain\Commercial\QuotaService;
 use App\Domain\Crm\Exceptions\CrmException;
 use App\Domain\Crm\Models\Coupon;
 use App\Domain\Crm\Models\Customer;
+use App\Domain\Crm\Models\EventBooking;
 use App\Domain\Crm\Models\Feedback;
 use App\Domain\Crm\Models\Venue;
 use App\Domain\Crm\Services\CustomerService;
 use App\Domain\Crm\Services\EventService;
 use App\Domain\Crm\Services\LoyaltyService;
+use App\Domain\Deposits\Exceptions\DepositException;
+use App\Domain\Deposits\Models\Deposit;
+use App\Domain\Deposits\Services\DepositService;
 use App\Domain\Messaging\Models\OutboxMessage;
 use App\Domain\Messaging\Services\NotificationService;
 use App\Support\Tenancy\TenantContext;
@@ -39,6 +43,7 @@ class CrmController
         private readonly LoyaltyService $loyalty,
         private readonly EventService $events,
         private readonly NotificationService $notifications,
+        private readonly DepositService $deposits,
     ) {}
 
     public function index(): View
@@ -59,6 +64,7 @@ class CrmController
             'feedback' => Feedback::query()->orderByDesc('id')->take(25)->get(),
             'venues' => Venue::query()->where('is_active', true)->orderBy('name')->get(),
             'messages' => OutboxMessage::query()->orderByDesc('id')->take(25)->get(),
+            'eventBookings' => $this->upcomingEventsWithDeposits(),
             'eventsFeature' => $this->quota->isFeatureEnabled($this->context->tenant(), 'events'),
         ]);
     }
@@ -178,10 +184,11 @@ class CrmController
             'end_at' => ['required', 'date', 'after:start_at'],
             'guest_count' => ['nullable', 'integer', 'min:0'],
             'quote_minor' => ['nullable', 'integer', 'min:0'],
+            'deposit_minor' => ['nullable', 'integer', 'min:0'],
         ]);
 
         try {
-            $this->events->book(
+            $booking = $this->events->book(
                 Venue::findOrFail($data['venue_id']),
                 Carbon::parse($data['start_at']),
                 Carbon::parse($data['end_at']),
@@ -190,13 +197,40 @@ class CrmController
                     'title' => $data['title'],
                     'guest_count' => $data['guest_count'] ?? 0,
                     'quote_minor' => $data['quote_minor'] ?? 0,
+                    'deposit_minor' => $data['deposit_minor'] ?? 0,
                 ],
             );
+
+            if (($data['deposit_minor'] ?? 0) > 0) {
+                $this->deposits->require(Deposit::HOLDER_EVENT, $booking->id, (int) $data['deposit_minor']);
+            }
         } catch (CrmException $e) {
             return back()->withErrors(['crm' => $e->getMessage()]);
         }
 
         return back()->with('status', 'Event booked.');
+    }
+
+    public function payEventDeposit(Request $request, EventBooking $eventBooking): RedirectResponse
+    {
+        $this->gate('events', 'crm.events.manage');
+        $data = $request->validate([
+            'amount_minor' => ['required', 'integer', 'min:1'],
+            'method' => ['required', 'in:cash,card_ref,mobile,bank'],
+        ]);
+
+        $deposit = Deposit::query()
+            ->where('holder_type', Deposit::HOLDER_EVENT)
+            ->where('holder_id', $eventBooking->id)
+            ->firstOrFail();
+
+        try {
+            $this->deposits->pay($deposit, (int) $data['amount_minor'], $data['method'], 'event-dep:'.$eventBooking->id.':'.now()->timestamp);
+        } catch (DepositException $e) {
+            return back()->withErrors(['crm' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Deposit recorded.');
     }
 
     public function sendMessage(Request $request, Customer $customer): RedirectResponse
@@ -225,6 +259,34 @@ class CrmController
         };
 
         return back()->with('status', $status);
+    }
+
+    /**
+     * Upcoming event bookings with their deposit required/paid figures for the console.
+     *
+     * @return array<int, array{booking: EventBooking, required: int, paid: int, status: string}>
+     */
+    private function upcomingEventsWithDeposits(): array
+    {
+        $bookings = EventBooking::query()
+            ->whereIn('status', EventBooking::ACTIVE_STATES)
+            ->orderBy('start_at')
+            ->take(25)
+            ->get();
+
+        return $bookings->map(function (EventBooking $booking) {
+            $deposit = Deposit::query()
+                ->where('holder_type', Deposit::HOLDER_EVENT)
+                ->where('holder_id', $booking->id)
+                ->first();
+
+            return [
+                'booking' => $booking,
+                'required' => (int) ($deposit?->required_minor ?? 0),
+                'paid' => $deposit ? $this->deposits->paid($deposit) : 0,
+                'status' => $deposit?->status ?? 'none',
+            ];
+        })->all();
     }
 
     private function gate(string $feature, string $permission): void

@@ -87,6 +87,7 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/crm/feedback/{feedback}/resolve', [CrmController::class, 'resolveFeedback'])->name('crm.feedback.resolve');
     Route::post('/crm/events', [CrmController::class, 'bookEvent'])->name('crm.events.book');
     Route::post('/crm/customers/{customer}/message', [CrmController::class, 'sendMessage'])->name('crm.messages.send');
+    Route::post('/crm/events/{eventBooking}/deposit', [CrmController::class, 'payEventDeposit'])->name('crm.events.deposit');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

@@ -113,8 +113,38 @@
                 <input name="start_at" type="datetime-local" required>
                 <input name="end_at" type="datetime-local" required>
                 <input name="guest_count" type="number" placeholder="Guests" min="0">
+                <input name="deposit_minor" type="number" placeholder="Deposit (minor)" min="0">
                 <button type="submit">Book</button>
             </form>
+
+            <table style="margin-top:12px">
+                <tr><th>Event</th><th>When</th><th>Deposit</th><th></th></tr>
+                @forelse ($eventBookings as $row)
+                    <tr>
+                        <td>{{ $row['booking']->title }}</td>
+                        <td class="muted">{{ $row['booking']->start_at->format('Y-m-d H:i') }}</td>
+                        <td>
+                            @if ($row['required'] > 0)
+                                {{ number_format($row['paid'] / 100, 2) }} / {{ number_format($row['required'] / 100, 2) }}
+                                <span class="pill">{{ $row['status'] }}</span>
+                            @else
+                                <span class="muted">none</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if ($row['required'] > $row['paid'])
+                                <form class="inline" method="POST" action="{{ route('crm.events.deposit', $row['booking']) }}">@csrf
+                                    <input name="amount_minor" type="number" placeholder="Amount" min="1" required>
+                                    <select name="method"><option value="cash">cash</option><option value="card_ref">card</option><option value="mobile">mobile</option><option value="bank">bank</option></select>
+                                    <button type="submit">Record deposit</button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" class="muted">No upcoming events.</td></tr>
+                @endforelse
+            </table>
         </div>
     @endif
 @endsection

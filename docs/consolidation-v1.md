@@ -16,6 +16,7 @@ Local development only — no deployment, no real payments.
 | Hotel PMS | PMS | Rooms, rates, reservations, check-in/out, folios, night audit | AT-06, AT-08 |
 | Inventory | INV, PRC (subset) | Stock ledger, recipes, depletion on sale, purchasing, counts | AT-05, AT-07 |
 | Finance / reporting | FIN, RPT | Double-entry subledger, period lock, payables, reports + CSV | AT-09, AT-10 |
+| Deposits | FIN | Reservation / event deposits held as a liability (not revenue) until consumed | — |
 | Public portal | WEB | Guest booking, booking lookup, QR digital menu | AT-11 (WEB-02/03/06) |
 | CRM / loyalty / events | CRM-01..04 | Profiles + merge, loyalty ledger, coupons, consent gate, venue events | AT-01 (scoped) |
 
@@ -29,7 +30,6 @@ revenue posting.
 - **Real email/SMS delivery** — the consent-driven outbox and transport
   contract are built and run through a labelled *simulator*; a real provider
   adapter (with verified credentials) is not wired.
-- **Deposits & prepayment** on reservations/events beyond a stored amount.
 - **CMS / marketing site** builder for the public portal (fixed templates only).
 - **Printers, LAN edge, offline/queued operation** — deferred per direction.
 - **Real Chapa payments** — simulator only; live keys never in source.
