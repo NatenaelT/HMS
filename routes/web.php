@@ -34,6 +34,7 @@ use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\RoleController;
+use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\TranslationController;
 use Illuminate\Support\Facades\Route;
 
@@ -134,6 +135,14 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
     Route::put('/roles/{role}', [RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
     Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
+
+    // Tenant staff & memberships (brief §19): invite, assign roles, enable/disable.
+    Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::put('/staff/{membership}', [StaffController::class, 'update'])->whereNumber('membership')->name('staff.update');
+    Route::post('/staff/{membership}/deactivate', [StaffController::class, 'deactivate'])->whereNumber('membership')->name('staff.deactivate');
+    Route::post('/staff/{membership}/activate', [StaffController::class, 'activate'])->whereNumber('membership')->name('staff.activate');
+    Route::post('/staff/{membership}/reset-password', [StaffController::class, 'resetPassword'])->whereNumber('membership')->name('staff.reset');
 
     // Business configuration structure (brief §18): properties, buildings,
     // floors, outlets, stations and departments. View vs manage split in-controller.
