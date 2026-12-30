@@ -30,6 +30,7 @@ use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
+use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\TranslationController;
 use Illuminate\Support\Facades\Route;
@@ -121,6 +122,9 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
+    // Tenant module control center (brief §21): read-only view of entitlements.
+    Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');
 
     // Tenant theme & branding (permission-gated, versioned via config engine).
     Route::get('/branding', [BrandingController::class, 'index'])->name('branding.index');
