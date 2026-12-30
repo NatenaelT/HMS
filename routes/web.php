@@ -66,6 +66,7 @@ use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\TreasuryController;
 use App\Http\Controllers\Tenant\VipController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
+use App\Http\Controllers\Tenant\WorkforceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -166,6 +167,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees', [HrController::class, 'storeEmployee'])->name('hr.employees.store');
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
+
+    // Workforce management (feature-gated on the 'workforce_management' entitlement).
+    Route::get('/workforce', [WorkforceController::class, 'index'])->name('workforce.index');
+    Route::post('/workforce/leave', [WorkforceController::class, 'requestLeave'])->name('workforce.leave.request');
+    Route::post('/workforce/leave/{leaveRequest}/decide', [WorkforceController::class, 'decideLeave'])->name('workforce.leave.decide');
 
     // Engineering & maintenance (feature-gated on the 'maintenance' entitlement).
     Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Hr\Models;
 
+use App\Domain\Workforce\Models\LeaveRequest;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,6 +34,11 @@ class Employee extends Model
     public function shifts(): HasMany
     {
         return $this->hasMany(WorkShift::class);
+    }
+
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class);
     }
 
     public function isActive(): bool

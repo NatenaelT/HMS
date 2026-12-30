@@ -133,7 +133,7 @@ class ErpModuleSeeder extends Seeder
 
             // Human resources & compliance
             ['hr', $P, 'Human Resource Management', 'የሰው ኃይል አስተዳደር', 'production_ready', 'implemented', 'hr', 'user-group'],
-            ['workforce_management', $P, 'Workforce Management', 'የሠራተኛ ኃይል አስተዳደር', 'beta', 'in_progress', 'hr', 'clock'],
+            ['workforce_management', $P, 'Workforce Management', 'የሠራተኛ ኃይል አስተዳደር', 'production_ready', 'implemented', 'workforce_management', 'clock'],
             ['payroll', $P, 'Payroll Management', 'የደመወዝ አስተዳደር', 'production_ready', 'implemented', 'hr', 'currency-dollar'],
             ['engineering_maintenance', $P, 'Engineering and Maintenance', 'ኢንጂነሪንግ እና ጥገና', 'production_ready', 'implemented', 'maintenance', 'wrench-screwdriver'],
             ['security_incident', $P, 'Security and Incident Management', 'ደህንነት እና አደጋ አስተዳደር', 'production_ready', 'implemented', 'security_incident', 'shield-exclamation'],
