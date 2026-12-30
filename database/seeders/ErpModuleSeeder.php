@@ -110,7 +110,7 @@ class ErpModuleSeeder extends Seeder
 
             // Finance & enterprise resources
             ['financial_accounting', $F, 'Financial Accounting', 'የፋይናንስ ሒሳብ', 'production_ready', 'implemented', 'finance', 'banknotes'],
-            ['accounts_receivable', $F, 'Accounts Receivable', 'የሚሰበሰብ ሒሳብ', 'under_development', 'in_progress', null, 'arrow-down-tray'],
+            ['accounts_receivable', $F, 'Accounts Receivable', 'የሚሰበሰብ ሒሳብ', 'production_ready', 'implemented', 'accounts_receivable', 'arrow-down-tray'],
             ['accounts_payable', $F, 'Accounts Payable', 'የሚከፈል ሒሳብ', 'production_ready', 'implemented', 'finance', 'arrow-up-tray'],
             ['cash_treasury', $F, 'Cash and Treasury', 'ገንዘብ እና ግምጃ ቤት', 'under_development', 'in_progress', null, 'wallet'],
             ['budget_cost_control', $F, 'Budget and Cost Control', 'በጀት እና ወጪ ቁጥጥር', 'planned', 'not_started', null, 'scale'],

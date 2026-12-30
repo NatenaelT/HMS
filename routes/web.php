@@ -45,6 +45,7 @@ use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\ReceivablesController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
@@ -188,6 +189,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     // Sustainability (feature-gated on the 'sustainability' entitlement).
     Route::get('/sustainability', [SustainabilityController::class, 'index'])->name('sustainability.index');
     Route::post('/sustainability/readings', [SustainabilityController::class, 'store'])->name('sustainability.readings.store');
+
+    // Accounts receivable (feature-gated on the 'accounts_receivable' entitlement).
+    Route::get('/receivables', [ReceivablesController::class, 'index'])->name('receivables.index');
+    Route::post('/receivables', [ReceivablesController::class, 'store'])->name('receivables.store');
+    Route::post('/receivables/{invoice}/pay', [ReceivablesController::class, 'pay'])->name('receivables.pay');
+    Route::post('/receivables/{invoice}/void', [ReceivablesController::class, 'void'])->name('receivables.void');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
