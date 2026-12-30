@@ -105,6 +105,18 @@ final class PermissionRegistry
             'maintenance.manage' => ['module' => 'Maintenance', 'description' => 'Raise, assign and progress maintenance work orders'],
             'maintenance.assets.manage' => ['module' => 'Maintenance', 'description' => 'Register and maintain the engineering asset register'],
 
+            // Laundry & valet
+            'laundry.view' => ['module' => 'Laundry', 'description' => 'View laundry and valet orders'],
+            'laundry.manage' => ['module' => 'Laundry', 'description' => 'Log and progress laundry and valet orders'],
+
+            // Minibar
+            'minibar.view' => ['module' => 'Minibar', 'description' => 'View minibar catalogue and consumption'],
+            'minibar.manage' => ['module' => 'Minibar', 'description' => 'Manage minibar items and post consumption'],
+
+            // Concierge & guest requests
+            'concierge.view' => ['module' => 'Concierge', 'description' => 'View guest service requests'],
+            'concierge.manage' => ['module' => 'Concierge', 'description' => 'Log, assign and complete guest service requests'],
+
             // Public site content
             'web.cms.manage' => ['module' => 'Website', 'description' => 'Edit and publish public-site content'],
         ];
@@ -188,6 +200,8 @@ final class PermissionRegistry
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
+                    'laundry.view', 'laundry.manage',
+                    'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
                 ],
             ],
             'manager' => [
@@ -204,16 +218,19 @@ final class PermissionRegistry
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
+                    'laundry.view', 'laundry.manage',
+                    'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
                 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate', 'pms.folio.manage',
                 'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.events.manage',
+                'concierge.view', 'concierge.manage', 'minibar.view', 'minibar.manage',
             ]],
             'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => ['pos.operate']],
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
             'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
-            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate', 'maintenance.view', 'maintenance.manage']],
+            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate', 'maintenance.view', 'maintenance.manage', 'laundry.view', 'laundry.manage']],
             'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => [
                 'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.transfer', 'purchasing.receive',
             ]],

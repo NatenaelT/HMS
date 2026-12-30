@@ -92,10 +92,10 @@ class ErpModuleSeeder extends Seeder
             ['revenue_management', $H, 'Revenue Management', 'የገቢ አስተዳደር', 'planned', 'not_started', null, 'chart-bar'],
             ['channel_management', $H, 'Channel Management', 'የማሰራጫ መስመሮች አስተዳደር', 'planned', 'not_started', null, 'share'],
             ['housekeeping', $H, 'Housekeeping', 'የክፍል ጽዳት', 'production_ready', 'implemented', 'pms', 'sparkles'],
-            ['laundry', $H, 'Laundry Management', 'የልብስ ማጠቢያ አስተዳደር', 'planned', 'not_started', null, 'beaker'],
-            ['minibar', $H, 'Minibar Management', 'ሚኒባር አስተዳደር', 'planned', 'not_started', null, 'cube'],
+            ['laundry', $H, 'Laundry Management', 'የልብስ ማጠቢያ አስተዳደር', 'production_ready', 'implemented', 'laundry', 'beaker'],
+            ['minibar', $H, 'Minibar Management', 'ሚኒባር አስተዳደር', 'production_ready', 'implemented', 'minibar', 'cube'],
             ['night_audit', $H, 'Night Audit', 'የሌሊት ኦዲት', 'production_ready', 'implemented', 'pms', 'moon'],
-            ['concierge', $H, 'Concierge and Butler Services', 'የኮንሲየርጅ እና አገልጋይ አገልግሎት', 'planned', 'not_started', null, 'bell'],
+            ['concierge', $H, 'Concierge and Butler Services', 'የኮንሲየርጅ እና አገልጋይ አገልግሎት', 'production_ready', 'implemented', 'concierge', 'bell'],
 
             // Restaurant operations
             ['pos', $R, 'Restaurant POS', 'የምግብ ቤት መሸጫ ነጥብ', 'production_ready', 'implemented', 'pos', 'calculator'],

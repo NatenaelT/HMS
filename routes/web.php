@@ -28,6 +28,7 @@ use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
+use App\Http\Controllers\Tenant\ConciergeController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
@@ -36,7 +37,9 @@ use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
+use App\Http\Controllers\Tenant\LaundryController;
 use App\Http\Controllers\Tenant\MaintenanceController;
+use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
@@ -145,6 +148,23 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/maintenance/work-orders/{order}/assign', [MaintenanceController::class, 'assign'])->name('maintenance.orders.assign');
     Route::post('/maintenance/work-orders/{order}/transition', [MaintenanceController::class, 'transition'])->name('maintenance.orders.transition');
     Route::post('/maintenance/preventive/run', [MaintenanceController::class, 'runPreventive'])->name('maintenance.preventive.run');
+
+    // Laundry & valet (feature-gated on the 'laundry' entitlement).
+    Route::get('/laundry', [LaundryController::class, 'index'])->name('laundry.index');
+    Route::post('/laundry/orders', [LaundryController::class, 'store'])->name('laundry.orders.store');
+    Route::post('/laundry/orders/{order}/transition', [LaundryController::class, 'transition'])->name('laundry.orders.transition');
+
+    // Minibar (feature-gated on the 'minibar' entitlement).
+    Route::get('/minibar', [MinibarController::class, 'index'])->name('minibar.index');
+    Route::post('/minibar/items', [MinibarController::class, 'storeItem'])->name('minibar.items.store');
+    Route::post('/minibar/consumptions', [MinibarController::class, 'postConsumption'])->name('minibar.consumptions.post');
+    Route::post('/minibar/consumptions/{consumption}', [MinibarController::class, 'updateConsumption'])->name('minibar.consumptions.update');
+
+    // Concierge & guest requests (feature-gated on the 'concierge' entitlement).
+    Route::get('/concierge', [ConciergeController::class, 'index'])->name('concierge.index');
+    Route::post('/concierge/requests', [ConciergeController::class, 'store'])->name('concierge.requests.store');
+    Route::post('/concierge/requests/{conciergeRequest}/assign', [ConciergeController::class, 'assign'])->name('concierge.requests.assign');
+    Route::post('/concierge/requests/{conciergeRequest}/transition', [ConciergeController::class, 'transition'])->name('concierge.requests.transition');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

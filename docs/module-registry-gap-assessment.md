@@ -60,6 +60,18 @@ functionality**, which this programme builds out slice by slice.
 
 ## 4. Delivered in this effort
 
+Each slice ships an additive migration, tenant-owned models with composite FKs +
+a negative cross-tenant test, a domain service, controller, Blade console, nav,
+permissions, an entitlement flag, and feature tests — green on MariaDB and
+Pint-clean. Registry status flips to `production_ready` only when the slice lands.
+
+| Slice | Module | Entitlement | Plans |
+|-------|--------|-------------|-------|
+| 1 | Engineering & Maintenance | `maintenance` | Hotel Pro, Enterprise |
+| 2 | Laundry & Valet | `laundry` | Hotel Essential, Hotel Pro, Enterprise |
+| 3 | Minibar | `minibar` | Hotel Pro, Enterprise |
+| 4 | Concierge & Guest Requests | `concierge` | Hotel Pro, Enterprise |
+
 ### Slice 1 — Engineering & Maintenance (`engineering_maintenance`)
 
 Benchmarked against the maintenance/job-ticket modules in Oracle OPERA, Mews and
@@ -80,12 +92,30 @@ Cloudbeds. Ships:
 Tenant isolation held: both new tables are `BelongsToTenant` with composite
 tenant-aware FKs; costs are integer minor units; every mutation is audited.
 
+### Slice 2 — Laundry & Valet (`laundry`)
+
+Guest and in-house laundry orders with line items (garment/linen + service type),
+a server-computed total, a controlled lifecycle (`received → processing → ready
+→ delivered`, plus cancel) and an optional charge-to-folio flag.
+
+### Slice 3 — Minibar (`minibar`)
+
+A priced minibar catalogue and consumption posting per room/location. The unit
+price is snapshotted from the catalogue at posting time (the browser cannot set
+the amount), with charge/void handling and no double-charging.
+
+### Slice 4 — Concierge & Guest Requests (`concierge`)
+
+Guest service requests (transport, dining, wake-up, amenities, …) with priority,
+assignment to staff and a request lifecycle (`open → in_progress → completed`,
+plus cancel), mirroring OPERA concierge / HotSOS service-request flows.
+
 ## 5. Recommended delivery order for the remaining modules
 
 Prioritised by hotel value and by how self-contained each slice is:
 
-1. **Laundry**, **Minibar**, **Concierge / guest requests** — small, high-use
-   operational modules that complete the rooms-division suite.
+1. ~~**Laundry**, **Minibar**, **Concierge / guest requests**~~ — **delivered**
+   (slices 2–4). Rooms-division operational suite complete.
 2. **Accounts Receivable**, **Cash & Treasury**, **Budget & Cost Control**,
    **Fixed Assets**, **Tax & Fiscal** — round out Finance (AP/GL already exist).
 3. **Table Reservation**, **Room Service**, **Bar Management**, **Food Safety** —

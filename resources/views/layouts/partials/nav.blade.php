@@ -26,6 +26,15 @@
     @if ($can('kds.operate'))
         <a class="navlink {{ $active('kds.*') }}" href="{{ route('kds.board') }}"><span class="ic"><x-icon name="kds"/></span> Kitchen display</a>
     @endif
+    @if ($can('laundry.view'))
+        <a class="navlink {{ $active('laundry.*') }}" href="{{ route('laundry.index') }}"><span class="ic"><x-icon name="laundry"/></span> Laundry</a>
+    @endif
+    @if ($can('minibar.view'))
+        <a class="navlink {{ $active('minibar.*') }}" href="{{ route('minibar.index') }}"><span class="ic"><x-icon name="minibar"/></span> Minibar</a>
+    @endif
+    @if ($can('concierge.view'))
+        <a class="navlink {{ $active('concierge.*') }}" href="{{ route('concierge.index') }}"><span class="ic"><x-icon name="concierge"/></span> Concierge</a>
+    @endif
 
     @if ($can('inventory.view') || $can('finance.view') || $can('crm.customers.view') || $can('hr.view') || $can('maintenance.view'))
         <div class="sidebar__section">Back office</div>
