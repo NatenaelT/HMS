@@ -73,6 +73,11 @@
                         <x-icon name="help" size="16"/> <span class="help-toggle__label">Help</span>
                     </button>
                     @auth
+                        @php($nUnread = app(\App\Domain\Notifications\NotificationService::class)->unreadCount(auth()->user()))
+                        <a class="icon-btn notif-bell" href="{{ route('notifications.index') }}" aria-label="Notifications">
+                            <x-icon name="bell" size="16"/>
+                            @if ($nUnread)<span class="notif-dot">{{ $nUnread > 9 ? '9+' : $nUnread }}</span>@endif
+                        </a>
                         <div class="account" data-account>
                             <button type="button" class="account__btn" data-account-toggle aria-haspopup="true" aria-expanded="false">
                                 <span class="account__avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>

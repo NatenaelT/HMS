@@ -29,6 +29,8 @@ final class PermissionRegistry
             'platform.health.view' => ['module' => 'SaaS', 'description' => 'View platform health and metrics'],
             'platform.audit.view' => ['module' => 'SaaS', 'description' => 'View the platform audit log'],
             'platform.users.manage' => ['module' => 'SaaS', 'description' => 'Manage platform staff accounts and roles'],
+            'platform.masterdata.manage' => ['module' => 'SaaS', 'description' => 'Manage platform reference catalogues (master data)'],
+            'platform.cms.manage' => ['module' => 'SaaS', 'description' => 'Manage the commercial website content (platform CMS)'],
 
             // Billing
             'billing.view' => ['module' => 'Billing', 'description' => 'View invoices and payment attempts'],
@@ -131,6 +133,7 @@ final class PermissionRegistry
                     'platform.tenants.view', 'platform.tenants.manage', 'platform.plans.manage',
                     'platform.modules.view', 'platform.modules.manage', 'platform.domains.manage',
                     'platform.health.view', 'platform.audit.view', 'billing.view', 'billing.manage',
+                    'platform.masterdata.manage', 'platform.cms.manage',
                 ],
             ],
             'billing_officer' => [
@@ -155,7 +158,7 @@ final class PermissionRegistry
                 'name' => 'Content Manager',
                 'scope_level' => 'platform',
                 'platform' => true,
-                'permissions' => ['platform.tenants.view', 'platform.modules.view'],
+                'permissions' => ['platform.tenants.view', 'platform.modules.view', 'platform.cms.manage'],
             ],
             'platform_auditor' => [
                 'name' => 'Platform Auditor',

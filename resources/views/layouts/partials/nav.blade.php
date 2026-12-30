@@ -8,7 +8,10 @@
 @endphp
 
 @if ($tenant)
-    <a class="navlink {{ $active('home') }}" href="{{ route('home') }}"><span class="ic"><x-icon name="overview"/></span> Overview</a>
+    <a class="navlink {{ $active('tenant.dashboard') }}" href="{{ route('tenant.dashboard') }}"><span class="ic"><x-icon name="overview"/></span> Dashboard</a>
+    @if ($can('tenant.settings.manage'))
+        <a class="navlink {{ $active('onboarding.*') }}" href="{{ route('onboarding.index') }}"><span class="ic"><x-icon name="sparkle"/></span> Getting started</a>
+    @endif
     @if ($can('modules.view'))
         <a class="navlink {{ $active('modules.*') }}" href="{{ route('modules.index') }}"><span class="ic"><x-icon name="registry"/></span> My modules</a>
     @endif
@@ -37,12 +40,14 @@
         <a class="navlink {{ $active('billing.*') }}" href="{{ route('billing.index') }}"><span class="ic"><x-icon name="billing"/></span> Subscription</a>
     @endif
 
-    @if ($can('structure.view') || $can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
+    @if ($can('tenant.settings.manage') || $can('structure.view') || $can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
         <div class="sidebar__section">Site &amp; settings</div>
+        @if ($can('tenant.settings.manage'))<a class="navlink {{ $active('business-profile.*') }}" href="{{ route('business-profile.edit') }}"><span class="ic"><x-icon name="settings"/></span> Business profile</a>@endif
         @if ($can('structure.view'))<a class="navlink {{ $active('structure.*') }}" href="{{ route('structure.index') }}"><span class="ic"><x-icon name="tenants"/></span> Business structure</a>@endif
         @if ($can('tenant.users.manage'))<a class="navlink {{ $active('staff.*') }}" href="{{ route('staff.index') }}"><span class="ic"><x-icon name="hr"/></span> Team &amp; staff</a>@endif
         @if ($can('tenant.roles.manage'))<a class="navlink {{ $active('roles.*') }}" href="{{ route('roles.index') }}"><span class="ic"><x-icon name="shield"/></span> Roles &amp; permissions</a>@endif
         @if ($can('web.cms.manage'))<a class="navlink {{ $active('cms.*') }}" href="{{ route('cms.index') }}"><span class="ic"><x-icon name="website"/></span> Website</a>@endif
+        @if ($can('web.cms.manage'))<a class="navlink {{ $active('website.*') }}" href="{{ route('website.index') }}"><span class="ic"><x-icon name="registry"/></span> Website builder</a>@endif
         @if ($can('branding.manage'))<a class="navlink {{ $active('branding.*') }}" href="{{ route('branding.index') }}"><span class="ic"><x-icon name="branding"/></span> Theme &amp; branding</a>@endif
         @if ($can('domains.manage'))<a class="navlink {{ $active('domains.*') }}" href="{{ route('domains.index') }}"><span class="ic"><x-icon name="domains"/></span> Custom domains</a>@endif
         @if ($can('translations.view'))<a class="navlink {{ $active('translations.*') }}" href="{{ route('translations.index') }}"><span class="ic"><x-icon name="translations"/></span> Translations</a>@endif
@@ -76,5 +81,11 @@
     @endif
     @if ($canPlatform('platform.users.manage'))
         <a class="navlink {{ $active('platform.users', 'platform.users.*') }}" href="{{ route('platform.users') }}"><span class="ic"><x-icon name="user"/></span> Platform users</a>
+    @endif
+    @if ($canPlatform('platform.cms.manage'))
+        <a class="navlink {{ $active('platform.cms', 'platform.cms.*') }}" href="{{ route('platform.cms') }}"><span class="ic"><x-icon name="website"/></span> Website content</a>
+    @endif
+    @if ($canPlatform('platform.masterdata.manage'))
+        <a class="navlink {{ $active('platform.masterdata', 'platform.masterdata.*') }}" href="{{ route('platform.masterdata') }}"><span class="ic"><x-icon name="registry"/></span> Master data</a>
     @endif
 @endif

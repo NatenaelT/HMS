@@ -6,12 +6,15 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
 use App\Http\Controllers\Platform\PlatformHealthController;
+use App\Http\Controllers\Platform\PlatformMasterDataController;
 use App\Http\Controllers\Platform\PlatformModuleController;
 use App\Http\Controllers\Platform\PlatformPackageController;
 use App\Http\Controllers\Platform\PlatformPlanController;
@@ -23,8 +26,10 @@ use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
+use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
 use App\Http\Controllers\Tenant\CrmController;
+use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
@@ -32,10 +37,12 @@ use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\ModuleController;
+use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\TranslationController;
+use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -60,6 +67,15 @@ Route::get('/booking/{confirmation}', [PublicPortalController::class, 'showBooki
 Route::get('/m/{token}', [PublicPortalController::class, 'menu'])->name('public.menu');
 
 // Tenant console — requires auth + active membership in the resolved tenant.
+// In-app notification center (brief §28) — available to any signed-in user on
+// any host (tenant context is resolved from the host when present).
+Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->whereNumber('id')->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+    Route::post('/notifications/announce', [NotificationController::class, 'announce'])->name('notifications.announce');
+});
+
 Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/translations', [TranslationController::class, 'index'])->name('translations.index');
     Route::post('/translations/draft', [TranslationController::class, 'startDraft'])->name('translations.draft');
@@ -126,6 +142,18 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
 
+    // Tenant admin dashboard (brief §17): live overview for the acting tenant.
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');
+
+    // Tenant onboarding wizard (brief §16): guided, resumable first-run checklist.
+    Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::post('/onboarding/step', [OnboardingController::class, 'step'])->name('onboarding.step');
+    Route::post('/onboarding/dismiss', [OnboardingController::class, 'dismiss'])->name('onboarding.dismiss');
+
+    // Tenant business profile (brief §18): business identity + localisation.
+    Route::get('/business-profile', [BusinessProfileController::class, 'edit'])->name('business-profile.edit');
+    Route::put('/business-profile', [BusinessProfileController::class, 'update'])->name('business-profile.update');
+
     // Tenant module control center (brief §21): read-only view of entitlements.
     Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');
 
@@ -165,6 +193,19 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/cms', [CmsController::class, 'save'])->name('cms.save');
     Route::post('/cms/{cmsPage}/publish', [CmsController::class, 'publish'])->name('cms.publish');
     Route::post('/cms/{cmsPage}/unpublish', [CmsController::class, 'unpublish'])->name('cms.unpublish');
+
+    // Tenant website builder (brief §23): section-based public pages.
+    Route::get('/website', [WebsiteBuilderController::class, 'index'])->name('website.index');
+    Route::post('/website', [WebsiteBuilderController::class, 'store'])->name('website.store');
+    Route::get('/website/{page}', [WebsiteBuilderController::class, 'show'])->whereNumber('page')->name('website.show');
+    Route::post('/website/{page}/sections', [WebsiteBuilderController::class, 'addSection'])->whereNumber('page')->name('website.sections.add');
+    Route::post('/website/{page}/sections/move', [WebsiteBuilderController::class, 'moveSection'])->whereNumber('page')->name('website.sections.move');
+    Route::post('/website/{page}/sections/remove', [WebsiteBuilderController::class, 'removeSection'])->whereNumber('page')->name('website.sections.remove');
+    Route::post('/website/{page}/publish', [WebsiteBuilderController::class, 'publish'])->whereNumber('page')->name('website.publish');
+    Route::post('/website/{page}/unpublish', [WebsiteBuilderController::class, 'unpublish'])->whereNumber('page')->name('website.unpublish');
+    Route::post('/website/{page}/rollback', [WebsiteBuilderController::class, 'rollback'])->whereNumber('page')->name('website.rollback');
+    Route::post('/website/{page}/duplicate', [WebsiteBuilderController::class, 'duplicate'])->whereNumber('page')->name('website.duplicate');
+    Route::post('/website/{page}/archive', [WebsiteBuilderController::class, 'archive'])->whereNumber('page')->name('website.archive');
 });
 
 // Platform console — platform staff only (separate guard/boundary).
@@ -249,6 +290,19 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
     Route::post('/users/{user}/deactivate', [PlatformUserController::class, 'deactivate'])->name('platform.users.deactivate');
     Route::post('/users/{user}/activate', [PlatformUserController::class, 'activate'])->name('platform.users.activate');
     Route::post('/users/{user}/reset-password', [PlatformUserController::class, 'resetPassword'])->name('platform.users.reset');
+
+    // Platform marketing CMS (brief §15, §34 Platform CMS).
+    Route::get('/cms', [PlatformCmsController::class, 'index'])->name('platform.cms');
+    Route::post('/cms', [PlatformCmsController::class, 'save'])->name('platform.cms.save');
+    Route::post('/cms/{page}/publish', [PlatformCmsController::class, 'publish'])->whereNumber('page')->name('platform.cms.publish');
+    Route::post('/cms/{page}/unpublish', [PlatformCmsController::class, 'unpublish'])->whereNumber('page')->name('platform.cms.unpublish');
+    Route::post('/cms/{page}/rollback', [PlatformCmsController::class, 'rollback'])->whereNumber('page')->name('platform.cms.rollback');
+
+    // Platform reference catalogues / master data (brief §27, §34 Administration).
+    Route::get('/master-data', [PlatformMasterDataController::class, 'index'])->name('platform.masterdata');
+    Route::post('/master-data/{catalog}', [PlatformMasterDataController::class, 'store'])->name('platform.masterdata.store');
+    Route::put('/master-data/item/{item}', [PlatformMasterDataController::class, 'update'])->whereNumber('item')->name('platform.masterdata.update');
+    Route::delete('/master-data/item/{item}', [PlatformMasterDataController::class, 'destroy'])->whereNumber('item')->name('platform.masterdata.destroy');
 
     // Control-plane custom-domain lifecycle across tenants.
     Route::get('/domains', [PlatformDomainController::class, 'index'])->name('platform.domains');
