@@ -61,10 +61,51 @@
         });
     }
 
+    /* Opt-in help: reveal the page's help panel only when the user taps Help.
+       The panel ships hidden; if a page has none, the toggle removes itself. */
+    function setupHelpToggle() {
+        var toggle = document.querySelector('[data-help-toggle]');
+        if (!toggle) return;
+        var panel = document.querySelector('[data-help]');
+        if (!panel) { toggle.remove(); return; }
+        toggle.hidden = false;
+        toggle.addEventListener('click', function () {
+            var show = panel.hasAttribute('hidden');
+            if (show) {
+                panel.removeAttribute('hidden');
+                panel.setAttribute('open', '');
+                panel.classList.add('help--revealed');
+                toggle.setAttribute('aria-pressed', 'true');
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+                panel.setAttribute('hidden', '');
+                panel.removeAttribute('open');
+                toggle.setAttribute('aria-pressed', 'false');
+            }
+        });
+    }
+
+    /* Topbar account menu (logout lives here, reachable on every screen size). */
+    function setupAccountMenu() {
+        var wrap = document.querySelector('[data-account]');
+        if (!wrap) return;
+        var btn = wrap.querySelector('[data-account-toggle]');
+        function close() { wrap.removeAttribute('data-open'); btn.setAttribute('aria-expanded', 'false'); }
+        function open() { wrap.setAttribute('data-open', ''); btn.setAttribute('aria-expanded', 'true'); }
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            wrap.hasAttribute('data-open') ? close() : open();
+        });
+        document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupSidebar();
         setupConfirm();
         setupToasts();
         setupBrandingPreview();
+        setupHelpToggle();
+        setupAccountMenu();
     });
 })();

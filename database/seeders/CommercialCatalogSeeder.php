@@ -31,8 +31,10 @@ class CommercialCatalogSeeder extends Seeder
         }
 
         $meters = [
-            'properties' => 'Properties', 'outlets' => 'Outlets', 'rooms' => 'Rooms',
-            'pos_devices' => 'POS devices', 'kds_devices' => 'KDS devices',
+            'properties' => 'Properties', 'branches' => 'Branches', 'outlets' => 'Outlets',
+            'restaurants' => 'Restaurants', 'rooms' => 'Rooms',
+            'pos_devices' => 'POS devices', 'waiter_devices' => 'Waiter devices',
+            'kds_devices' => 'KDS devices', 'delivery_personnel' => 'Delivery personnel',
             'active_staff' => 'Active staff', 'edge_sites' => 'Edge sites',
             'storage_mb' => 'Storage (MB)', 'transactions' => 'Transactions / period',
         ];

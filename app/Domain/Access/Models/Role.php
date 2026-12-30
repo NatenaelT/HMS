@@ -8,6 +8,7 @@ use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A role is either a platform/system role (tenant_id null) or a tenant role.
@@ -28,6 +29,11 @@ class Role extends Model
     public function permissions(): BelongsToMany
     {
         return $this->belongsToMany(Permission::class);
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(RoleAssignment::class);
     }
 
     public function isPlatformRole(): bool

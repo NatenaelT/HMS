@@ -78,4 +78,11 @@ return [
 
     // Scheduler heartbeat key written to cache each run (HST-03 / HST-05).
     'heartbeat_cache_key' => 'betanor:scheduler:heartbeat',
+
+    // Renewal reminder lead times in days (spec §17). Configurable without code
+    // via the environment; admins can tune these without a deploy.
+    'renewal_reminder_days' => array_values(array_filter(array_map(
+        'intval',
+        explode(',', (string) env('BETANOR_RENEWAL_REMINDER_DAYS', '30,14,7,3,1')),
+    ), fn ($d) => $d > 0)),
 ];

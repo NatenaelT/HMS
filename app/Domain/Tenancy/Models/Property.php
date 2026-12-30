@@ -24,4 +24,9 @@ class Property extends Model
     {
         return $this->hasMany(Outlet::class);
     }
+
+    public function buildings(): HasMany
+    {
+        return $this->hasMany(Building::class);
+    }
 }

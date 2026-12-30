@@ -10,6 +10,7 @@ use App\Domain\Billing\Models\BillingInvoice;
 use App\Domain\Billing\Models\EntitlementLease;
 use App\Domain\Billing\Models\PaymentAttempt;
 use App\Domain\Billing\Models\ProviderEvent;
+use App\Domain\Billing\Models\SubscriptionReceipt;
 use App\Domain\Commercial\Models\PlanVersion;
 use App\Domain\Commercial\Models\Subscription;
 use App\Domain\Tenancy\Models\Tenant;
@@ -183,6 +184,7 @@ final class SubscriptionBilling
 
                 $this->activateSubscription($tenant, $locked->planVersion);
                 $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                $this->issueReceipt($tenant, $locked, $attempt);
 
                 Audit::record(
                     action: 'billing.activated',
@@ -215,6 +217,34 @@ final class SubscriptionBilling
             });
 
         return $recovered;
+    }
+
+    /**
+     * Issue the receipt for a verified payment, exactly once per invoice (spec
+     * §23). The unique (tenant_id, billing_invoice_id) key makes this idempotent
+     * under duplicate callbacks; runs inside the activation transaction.
+     */
+    private function issueReceipt(Tenant $tenant, BillingInvoice $invoice, PaymentAttempt $attempt): SubscriptionReceipt
+    {
+        return SubscriptionReceipt::firstOrCreate(
+            ['tenant_id' => $tenant->id, 'billing_invoice_id' => $invoice->id],
+            [
+                'payment_attempt_id' => $attempt->id,
+                'receipt_no' => 'RCPT-'.$tenant->id.'-'.now()->format('ymdHis').'-'.Str::upper(Str::random(4)),
+                'amount_minor' => $invoice->amount_minor,
+                'currency' => $invoice->currency,
+                'method' => 'chapa',
+                'provider_reference' => $attempt->tx_ref,
+                'snapshot' => [
+                    'invoice_no' => $invoice->invoice_no,
+                    'tx_ref' => $attempt->tx_ref,
+                    'amount_minor' => $invoice->amount_minor,
+                    'currency' => $invoice->currency,
+                    'paid_at' => now()->toIso8601String(),
+                ],
+                'issued_at' => now(),
+            ],
+        );
     }
 
     private function activateSubscription(Tenant $tenant, PlanVersion $planVersion): Subscription

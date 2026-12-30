@@ -3,23 +3,47 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Commercial\CommercialController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Platform\PlatformAddonController;
+use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformCmsController;
+use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
+use App\Http\Controllers\Platform\PlatformHealthController;
+use App\Http\Controllers\Platform\PlatformMasterDataController;
+use App\Http\Controllers\Platform\PlatformModuleController;
+use App\Http\Controllers\Platform\PlatformPackageController;
+use App\Http\Controllers\Platform\PlatformPlanController;
+use App\Http\Controllers\Platform\PlatformProvisioningController;
+use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
+use App\Http\Controllers\Tenant\BusinessConfigController;
+use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
 use App\Http\Controllers\Tenant\CrmController;
+use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
+use App\Http\Controllers\Tenant\ModuleController;
+use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\RoleController;
+use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\TranslationController;
+use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -29,9 +53,20 @@ Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+// Self-service business signup (throttled to deter abuse).
+Route::get('/register', [RegisterController::class, 'show'])->name('register');
+Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
+
 // Personal locale selection (LOC-02).
 Route::post('/locale', [LandingController::class, 'setLocale'])->name('locale.set')
     ->middleware(['auth', 'tenant.member']);
+
+// Public commercial website (hospitality.betanor.et) — no auth. Marketing copy
+// from the platform CMS; pricing built live from published plans (spec §3/§4).
+Route::get('/welcome', [CommercialController::class, 'home'])->name('commercial.home');
+Route::get('/pricing', [CommercialController::class, 'pricing'])->name('commercial.pricing');
+Route::get('/for/{industry}', [CommercialController::class, 'industry'])->name('commercial.industry');
+Route::get('/info/{slug}', [CommercialController::class, 'page'])->name('commercial.page');
 
 // Public guest portal — no auth; tenant resolved from host; feature-gated (WEB).
 Route::get('/stay', [PublicPortalController::class, 'property'])->name('public.property');
@@ -40,6 +75,15 @@ Route::get('/booking/{confirmation}', [PublicPortalController::class, 'showBooki
 Route::get('/m/{token}', [PublicPortalController::class, 'menu'])->name('public.menu');
 
 // Tenant console — requires auth + active membership in the resolved tenant.
+// In-app notification center (brief §28) — available to any signed-in user on
+// any host (tenant context is resolved from the host when present).
+Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->whereNumber('id')->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+    Route::post('/notifications/announce', [NotificationController::class, 'announce'])->name('notifications.announce');
+});
+
 Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/translations', [TranslationController::class, 'index'])->name('translations.index');
     Route::post('/translations/draft', [TranslationController::class, 'startDraft'])->name('translations.draft');
@@ -101,6 +145,48 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
 
+    // Tenant self-service subscription & billing (permission-gated, BIL).
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
+    Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
+    // Tenant admin dashboard (brief §17): live overview for the acting tenant.
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');
+
+    // Tenant onboarding wizard (brief §16): guided, resumable first-run checklist.
+    Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');
+    Route::post('/onboarding/step', [OnboardingController::class, 'step'])->name('onboarding.step');
+    Route::post('/onboarding/dismiss', [OnboardingController::class, 'dismiss'])->name('onboarding.dismiss');
+
+    // Tenant business profile (brief §18): business identity + localisation.
+    Route::get('/business-profile', [BusinessProfileController::class, 'edit'])->name('business-profile.edit');
+    Route::put('/business-profile', [BusinessProfileController::class, 'update'])->name('business-profile.update');
+
+    // Tenant module control center (brief §21): read-only view of entitlements.
+    Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');
+
+    // Tenant roles & permissions console (brief §20): custom roles from the
+    // tenant-grantable permission catalogue. System roles are read-only.
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::put('/roles/{role}', [RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
+
+    // Tenant staff & memberships (brief §19): invite, assign roles, enable/disable.
+    Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::put('/staff/{membership}', [StaffController::class, 'update'])->whereNumber('membership')->name('staff.update');
+    Route::post('/staff/{membership}/deactivate', [StaffController::class, 'deactivate'])->whereNumber('membership')->name('staff.deactivate');
+    Route::post('/staff/{membership}/activate', [StaffController::class, 'activate'])->whereNumber('membership')->name('staff.activate');
+    Route::post('/staff/{membership}/reset-password', [StaffController::class, 'resetPassword'])->whereNumber('membership')->name('staff.reset');
+
+    // Business configuration structure (brief §18): properties, buildings,
+    // floors, outlets, stations and departments. View vs manage split in-controller.
+    Route::get('/structure', [BusinessConfigController::class, 'index'])->name('structure.index');
+    Route::post('/structure/{type}', [BusinessConfigController::class, 'store'])->name('structure.store');
+    Route::put('/structure/{type}/{id}', [BusinessConfigController::class, 'update'])->whereNumber('id')->name('structure.update');
+    Route::delete('/structure/{type}/{id}', [BusinessConfigController::class, 'destroy'])->whereNumber('id')->name('structure.destroy');
+
     // Tenant theme & branding (permission-gated, versioned via config engine).
     Route::get('/branding', [BrandingController::class, 'index'])->name('branding.index');
     Route::post('/branding', [BrandingController::class, 'save'])->name('branding.save');
@@ -115,15 +201,116 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/cms', [CmsController::class, 'save'])->name('cms.save');
     Route::post('/cms/{cmsPage}/publish', [CmsController::class, 'publish'])->name('cms.publish');
     Route::post('/cms/{cmsPage}/unpublish', [CmsController::class, 'unpublish'])->name('cms.unpublish');
+
+    // Tenant website builder (brief §23): section-based public pages.
+    Route::get('/website', [WebsiteBuilderController::class, 'index'])->name('website.index');
+    Route::post('/website', [WebsiteBuilderController::class, 'store'])->name('website.store');
+    Route::get('/website/{page}', [WebsiteBuilderController::class, 'show'])->whereNumber('page')->name('website.show');
+    Route::post('/website/{page}/sections', [WebsiteBuilderController::class, 'addSection'])->whereNumber('page')->name('website.sections.add');
+    Route::post('/website/{page}/sections/move', [WebsiteBuilderController::class, 'moveSection'])->whereNumber('page')->name('website.sections.move');
+    Route::post('/website/{page}/sections/remove', [WebsiteBuilderController::class, 'removeSection'])->whereNumber('page')->name('website.sections.remove');
+    Route::post('/website/{page}/publish', [WebsiteBuilderController::class, 'publish'])->whereNumber('page')->name('website.publish');
+    Route::post('/website/{page}/unpublish', [WebsiteBuilderController::class, 'unpublish'])->whereNumber('page')->name('website.unpublish');
+    Route::post('/website/{page}/rollback', [WebsiteBuilderController::class, 'rollback'])->whereNumber('page')->name('website.rollback');
+    Route::post('/website/{page}/duplicate', [WebsiteBuilderController::class, 'duplicate'])->whereNumber('page')->name('website.duplicate');
+    Route::post('/website/{page}/archive', [WebsiteBuilderController::class, 'archive'])->whereNumber('page')->name('website.archive');
 });
 
 // Platform console — platform staff only (separate guard/boundary).
 Route::middleware(['auth'])->prefix('platform')->group(function () {
+    // Control-plane dashboard — live DB metrics (brief §6).
+    Route::get('/', [PlatformDashboardController::class, 'index'])->name('platform.dashboard');
+
+    // Audit log viewer — append-only, read-only (brief §29).
+    Route::get('/audit', [PlatformAuditController::class, 'index'])->name('platform.audit');
+
+    // Subscription administration (brief §11, §34 Billing → Subscriptions).
+    Route::get('/subscriptions', [PlatformSubscriptionController::class, 'index'])->name('platform.subscriptions');
+    Route::get('/subscriptions/{subscription}', [PlatformSubscriptionController::class, 'show'])->whereNumber('subscription')->name('platform.subscriptions.show');
+    Route::post('/subscriptions/{subscription}/plan', [PlatformSubscriptionController::class, 'changePlan'])->whereNumber('subscription')->name('platform.subscriptions.plan');
+    Route::post('/subscriptions/{subscription}/grace', [PlatformSubscriptionController::class, 'extendGrace'])->whereNumber('subscription')->name('platform.subscriptions.grace');
+    Route::post('/subscriptions/{subscription}/state', [PlatformSubscriptionController::class, 'transition'])->whereNumber('subscription')->name('platform.subscriptions.state');
+    Route::post('/subscriptions/{subscription}/invoice', [PlatformSubscriptionController::class, 'invoice'])->whereNumber('subscription')->name('platform.subscriptions.invoice');
+
+    // Tenant lifecycle: full CRUD + onboarding + subscription assignment (PLT-01).
     Route::get('/tenants', [PlatformTenantController::class, 'index'])->name('platform.tenants');
+    Route::get('/tenants/create', [PlatformTenantController::class, 'create'])->name('platform.tenants.create');
+    Route::post('/tenants', [PlatformTenantController::class, 'store'])->name('platform.tenants.store');
+    Route::get('/tenants/{tenant}', [PlatformTenantController::class, 'show'])->name('platform.tenants.show');
+    Route::get('/tenants/{tenant}/edit', [PlatformTenantController::class, 'edit'])->name('platform.tenants.edit');
+    Route::put('/tenants/{tenant}', [PlatformTenantController::class, 'update'])->name('platform.tenants.update');
+    Route::post('/tenants/{tenant}/suspend', [PlatformTenantController::class, 'suspend'])->name('platform.tenants.suspend');
+    Route::post('/tenants/{tenant}/activate', [PlatformTenantController::class, 'activate'])->name('platform.tenants.activate');
+    Route::post('/tenants/{tenant}/subscription', [PlatformTenantController::class, 'assignPlan'])->name('platform.tenants.subscription');
+    Route::delete('/tenants/{tenant}', [PlatformTenantController::class, 'destroy'])->name('platform.tenants.destroy');
+
+    // Guided, idempotent tenant provisioning (brief §12, §34 Tenants → Provisioning).
+    Route::get('/provisioning', [PlatformProvisioningController::class, 'index'])->name('platform.provisioning');
+    Route::get('/provisioning/create', [PlatformProvisioningController::class, 'create'])->name('platform.provisioning.create');
+    Route::post('/provisioning', [PlatformProvisioningController::class, 'store'])->name('platform.provisioning.store');
+    Route::post('/provisioning/{provisioning}/retry', [PlatformProvisioningController::class, 'retry'])->name('platform.provisioning.retry');
+
+    // Plans & pricing catalogue (read + version lifecycle).
+    Route::get('/plans', [PlatformPlanController::class, 'index'])->name('platform.plans');
+
+    // Central ERP Module Registry (brief §8, §34 Products → Module Registry).
+    Route::get('/modules', [PlatformModuleController::class, 'index'])->name('platform.modules');
+    Route::get('/modules/create', [PlatformModuleController::class, 'create'])->name('platform.modules.create');
+    Route::post('/modules', [PlatformModuleController::class, 'store'])->name('platform.modules.store');
+    Route::get('/modules/{module}/edit', [PlatformModuleController::class, 'edit'])->name('platform.modules.edit');
+    Route::put('/modules/{module}', [PlatformModuleController::class, 'update'])->name('platform.modules.update');
+
+    // No-code subscription package builder (brief §9, §34 Products → Packages).
+    Route::get('/packages', [PlatformPackageController::class, 'index'])->name('platform.packages');
+    Route::get('/packages/create', [PlatformPackageController::class, 'create'])->name('platform.packages.create');
+    Route::post('/packages', [PlatformPackageController::class, 'store'])->name('platform.packages.store');
+    Route::get('/packages/{plan}', [PlatformPackageController::class, 'show'])->name('platform.packages.show');
+    Route::get('/packages/{plan}/versions/{version}/edit', [PlatformPackageController::class, 'editVersion'])->name('platform.packages.version.edit');
+    Route::put('/packages/{plan}/versions/{version}', [PlatformPackageController::class, 'updateVersion'])->name('platform.packages.version.update');
+    Route::post('/packages/{plan}/versions/{version}/publish', [PlatformPackageController::class, 'publishVersion'])->name('platform.packages.version.publish');
+    Route::post('/packages/{plan}/new-version', [PlatformPackageController::class, 'newVersion'])->name('platform.packages.new-version');
+    Route::post('/packages/{plan}/duplicate', [PlatformPackageController::class, 'duplicate'])->name('platform.packages.duplicate');
+    Route::post('/packages/{plan}/activate', [PlatformPackageController::class, 'activate'])->name('platform.packages.activate');
+    Route::post('/packages/{plan}/deactivate', [PlatformPackageController::class, 'deactivate'])->name('platform.packages.deactivate');
+
+    // Add-on catalogue (brief §10, §34 Products → Add-ons).
+    Route::get('/addons', [PlatformAddonController::class, 'index'])->name('platform.addons');
+    Route::get('/addons/create', [PlatformAddonController::class, 'create'])->name('platform.addons.create');
+    Route::post('/addons', [PlatformAddonController::class, 'store'])->name('platform.addons.store');
+    Route::get('/addons/{addon}/edit', [PlatformAddonController::class, 'edit'])->name('platform.addons.edit');
+    Route::put('/addons/{addon}', [PlatformAddonController::class, 'update'])->name('platform.addons.update');
+    Route::post('/addons/{addon}/activate', [PlatformAddonController::class, 'activate'])->name('platform.addons.activate');
+    Route::post('/addons/{addon}/deactivate', [PlatformAddonController::class, 'deactivate'])->name('platform.addons.deactivate');
+
+    // Platform health & metrics overview.
+    Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
 
     // Control-plane branding policy per tenant (allowed presets + override).
     Route::get('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'edit'])->name('platform.branding.edit');
     Route::post('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'update'])->name('platform.branding.update');
+
+    // Platform staff management (brief §14, §34 Administration → Platform Users).
+    Route::get('/users', [PlatformUserController::class, 'index'])->name('platform.users');
+    Route::get('/users/create', [PlatformUserController::class, 'create'])->name('platform.users.create');
+    Route::post('/users', [PlatformUserController::class, 'store'])->name('platform.users.store');
+    Route::get('/users/{user}/edit', [PlatformUserController::class, 'edit'])->name('platform.users.edit');
+    Route::put('/users/{user}', [PlatformUserController::class, 'update'])->name('platform.users.update');
+    Route::post('/users/{user}/deactivate', [PlatformUserController::class, 'deactivate'])->name('platform.users.deactivate');
+    Route::post('/users/{user}/activate', [PlatformUserController::class, 'activate'])->name('platform.users.activate');
+    Route::post('/users/{user}/reset-password', [PlatformUserController::class, 'resetPassword'])->name('platform.users.reset');
+
+    // Platform marketing CMS (brief §15, §34 Platform CMS).
+    Route::get('/cms', [PlatformCmsController::class, 'index'])->name('platform.cms');
+    Route::post('/cms', [PlatformCmsController::class, 'save'])->name('platform.cms.save');
+    Route::post('/cms/{page}/publish', [PlatformCmsController::class, 'publish'])->whereNumber('page')->name('platform.cms.publish');
+    Route::post('/cms/{page}/unpublish', [PlatformCmsController::class, 'unpublish'])->whereNumber('page')->name('platform.cms.unpublish');
+    Route::post('/cms/{page}/rollback', [PlatformCmsController::class, 'rollback'])->whereNumber('page')->name('platform.cms.rollback');
+
+    // Platform reference catalogues / master data (brief §27, §34 Administration).
+    Route::get('/master-data', [PlatformMasterDataController::class, 'index'])->name('platform.masterdata');
+    Route::post('/master-data/{catalog}', [PlatformMasterDataController::class, 'store'])->name('platform.masterdata.store');
+    Route::put('/master-data/item/{item}', [PlatformMasterDataController::class, 'update'])->whereNumber('item')->name('platform.masterdata.update');
+    Route::delete('/master-data/item/{item}', [PlatformMasterDataController::class, 'destroy'])->whereNumber('item')->name('platform.masterdata.destroy');
 
     // Control-plane custom-domain lifecycle across tenants.
     Route::get('/domains', [PlatformDomainController::class, 'index'])->name('platform.domains');

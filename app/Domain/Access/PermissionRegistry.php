@@ -23,8 +23,14 @@ final class PermissionRegistry
             'platform.tenants.view' => ['module' => 'SaaS', 'description' => 'View tenants in the platform console'],
             'platform.tenants.manage' => ['module' => 'SaaS', 'description' => 'Create and manage tenants'],
             'platform.plans.manage' => ['module' => 'SaaS', 'description' => 'Create/version plans and capacity'],
+            'platform.modules.view' => ['module' => 'SaaS', 'description' => 'View the central ERP module registry'],
+            'platform.modules.manage' => ['module' => 'SaaS', 'description' => 'Register and configure ERP modules'],
             'platform.domains.manage' => ['module' => 'SaaS', 'description' => 'Manage the hostname registry'],
             'platform.health.view' => ['module' => 'SaaS', 'description' => 'View platform health and metrics'],
+            'platform.audit.view' => ['module' => 'SaaS', 'description' => 'View the platform audit log'],
+            'platform.users.manage' => ['module' => 'SaaS', 'description' => 'Manage platform staff accounts and roles'],
+            'platform.masterdata.manage' => ['module' => 'SaaS', 'description' => 'Manage platform reference catalogues (master data)'],
+            'platform.cms.manage' => ['module' => 'SaaS', 'description' => 'Manage the commercial website content (platform CMS)'],
 
             // Billing
             'billing.view' => ['module' => 'Billing', 'description' => 'View invoices and payment attempts'],
@@ -32,9 +38,13 @@ final class PermissionRegistry
 
             // Tenant administration
             'tenant.settings.manage' => ['module' => 'Admin', 'description' => 'Manage tenant profile and settings'],
+            'modules.view' => ['module' => 'Admin', 'description' => 'View the tenant module control center'],
             'tenant.roles.manage' => ['module' => 'Admin', 'description' => 'Manage tenant roles and assignments'],
+            'tenant.users.manage' => ['module' => 'Admin', 'description' => 'Invite staff, assign roles and manage memberships'],
             'config.view' => ['module' => 'Admin', 'description' => 'View configuration versions'],
             'config.publish' => ['module' => 'Admin', 'description' => 'Publish and roll back configuration'],
+            'structure.view' => ['module' => 'Admin', 'description' => 'View the business configuration structure'],
+            'structure.manage' => ['module' => 'Admin', 'description' => 'Manage properties, buildings, floors, outlets, stations and departments'],
             'branding.manage' => ['module' => 'Admin', 'description' => 'Configure the tenant theme, branding and logo'],
             'domains.manage' => ['module' => 'Admin', 'description' => 'Request and manage the tenant custom domains'],
 
@@ -113,16 +123,57 @@ final class PermissionRegistry
                 'name' => 'Platform Billing / Support',
                 'scope_level' => 'platform',
                 'platform' => true,
+                'permissions' => ['platform.tenants.view', 'billing.view', 'billing.manage', 'platform.health.view', 'platform.modules.view', 'platform.audit.view'],
+            ],
+            'platform_admin' => [
+                'name' => 'Platform Administrator',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => [
+                    'platform.tenants.view', 'platform.tenants.manage', 'platform.plans.manage',
+                    'platform.modules.view', 'platform.modules.manage', 'platform.domains.manage',
+                    'platform.health.view', 'platform.audit.view', 'billing.view', 'billing.manage',
+                    'platform.masterdata.manage', 'platform.cms.manage',
+                ],
+            ],
+            'billing_officer' => [
+                'name' => 'Billing Officer',
+                'scope_level' => 'platform',
+                'platform' => true,
                 'permissions' => ['platform.tenants.view', 'billing.view', 'billing.manage', 'platform.health.view'],
+            ],
+            'sales_officer' => [
+                'name' => 'Sales Officer',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.tenants.manage', 'platform.health.view'],
+            ],
+            'support_officer' => [
+                'name' => 'Technical Support Officer',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.health.view', 'platform.audit.view'],
+            ],
+            'content_manager' => [
+                'name' => 'Content Manager',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.modules.view', 'platform.cms.manage'],
+            ],
+            'platform_auditor' => [
+                'name' => 'Platform Auditor',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.health.view', 'platform.audit.view', 'billing.view'],
             ],
             'tenant_owner' => [
                 'name' => 'Tenant Owner',
                 'scope_level' => 'tenant',
                 'permissions' => [
-                    'tenant.settings.manage', 'tenant.roles.manage',
-                    'config.view', 'config.publish', 'branding.manage', 'domains.manage',
+                    'tenant.settings.manage', 'tenant.roles.manage', 'tenant.users.manage', 'modules.view',
+                    'config.view', 'config.publish', 'structure.view', 'structure.manage', 'branding.manage', 'domains.manage',
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
-                    'billing.view',
+                    'billing.view', 'billing.manage',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
@@ -137,7 +188,7 @@ final class PermissionRegistry
                 'name' => 'Manager',
                 'scope_level' => 'property',
                 'permissions' => [
-                    'config.view', 'translations.view', 'branding.manage',
+                    'config.view', 'structure.view', 'structure.manage', 'tenant.users.manage', 'translations.view', 'branding.manage', 'modules.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
