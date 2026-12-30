@@ -80,12 +80,26 @@ Pint-clean. Registry status flips to `production_ready` only when the slice land
 | 11 | Budget & Cost Control | `budget_cost_control` | Hotel Pro, Enterprise |
 | 12 | Fixed Asset Management | `fixed_assets` | Hotel Pro, Enterprise |
 | 13 | Tax & Fiscal Management | `tax_fiscal` | Hotel Pro, Enterprise |
+| 14 | Table Reservation | `table_reservation` | Restaurant Pro, Hotel Pro, Enterprise |
+| 15 | Room Service | `room_service` | Hotel Pro, Enterprise |
+| 16 | Bar Management | `bar_management` | Restaurant Pro, Hotel Pro, Enterprise |
+| 17 | Spa & Wellness | `spa_wellness` | Hotel Pro, Enterprise |
+| 18 | Gym & Recreation | `gym_recreation` | Hotel Pro, Enterprise |
+| 19 | VIP Guest Management | `vip_guest` | Hotel Pro, Enterprise |
+| 20 | Transportation & Fleet | `transportation_fleet` | Hotel Pro, Enterprise |
 
 **Increment 1** (slices 1–8) is merged (PR #26) and **live in production**.
-**Increment 2** (slices 9–13, the Finance set) is in PR #27, full suite green
-(287 tests / 892 assertions on MariaDB, Pint clean). Slices 9–13 are GL-aware:
-AR, Budget (live GL variance), and Tax (GL tax-payable reconciliation) read from
-the double-entry ledger, so the figures reconcile to the books.
+**Increment 2** (slices 9–13, the Finance set) is in PR #27, full suite green.
+Slices 9–13 are GL-aware: AR, Budget (live GL variance), and Tax (GL tax-payable
+reconciliation) read from the double-entry ledger, so the figures reconcile to
+the books.
+
+**Increment 3** (slices 14–16, restaurant operations) is built and green
+locally (300 tests / 927 assertions on MariaDB, Pint clean), held from push
+until increment 2 merges so the deploy pin stays unambiguous. Table Reservation
+adds an overlap + capacity guard against existing dining tables; Room Service
+and Bar reuse the orders+items pattern with server-computed totals and menu
+price snapshots.
 
 ### Slice 1 — Engineering & Maintenance (`engineering_maintenance`)
 
@@ -169,3 +183,22 @@ Blade console, nav, permissions, entitlement flag, feature tests — green on
 MariaDB and Pint-clean before merge. A module's registry status flips to
 `implemented` / `production_ready` **only** when its slice lands, so nothing is
 ever advertised as ready before it is.
+
+## 6. Status after increments 1–4 (20 modules delivered)
+
+Delivered and tested: slices 1–20 above. Increments 1–2 (slices 1–13) are
+merged; increment 3/4 (slices 14–20) is in PR #31. Full suite green at 370
+tests / 1112 assertions on MariaDB.
+
+**Remaining registry modules and how they should be scoped (honesty rule — do
+not flip to `production_ready` until genuinely ready):**
+
+- **Honest additive slices, buildable in-house the same way** — Workforce
+  Management (rostering/shifts), Food Delivery & Tracking (delivery orders +
+  driver dispatch), Guest Experience Portal (self-service requests), BI &
+  Analytics (dashboards over existing tenant data).
+- **Need external integration or a larger scoping decision — left `planned`
+  deliberately** — Channel Management (OTA/channel sync needs third-party OTA
+  APIs), Revenue Management (dynamic pricing/rate optimisation), and any true
+  Central Reservation/OTA distribution. A thin stub of these would misrepresent
+  readiness, so they stay roadmap until scoped with real integrations.

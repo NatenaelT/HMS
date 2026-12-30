@@ -42,6 +42,9 @@
         'minibar'    => '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 9h12M10 5.5v2M10 12.5h.01"/>',
         'leaf'       => '<path d="M11 20A7 7 0 0 1 4 13c0-5 5-9 16-9 0 10-4 15-9 16ZM4 20c3-5 6-7 10-8"/>',
         'scale'      => '<path d="M12 3v18M7 21h10M6 7h12M6 7l-3 6a3 3 0 0 0 6 0ZM18 7l-3 6a3 3 0 0 0 6 0Z"/>',
+        'calendar'   => '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+        'bolt'       => '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+        'star'       => '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/>',
         'dot'        => '<circle cx="12" cy="12" r="4"/>',
     ];
     $d = $paths[$name] ?? $paths['dot'];

@@ -25,8 +25,8 @@ use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\BarController;
 use App\Http\Controllers\Tenant\BillingController;
-use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BudgetController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
@@ -39,6 +39,7 @@ use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FixedAssetController;
+use App\Http\Controllers\Tenant\FleetController;
 use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
@@ -51,13 +52,19 @@ use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\ReceivablesController;
+use App\Http\Controllers\Tenant\RecreationController;
+use App\Http\Controllers\Tenant\ReservationController;
 use App\Http\Controllers\Tenant\RoleController;
+use App\Http\Controllers\Tenant\RoomServiceController;
 use App\Http\Controllers\Tenant\SecurityController;
+use App\Http\Controllers\Tenant\SpaController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\SustainabilityController;
 use App\Http\Controllers\Tenant\TaxController;
+use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\TreasuryController;
+use App\Http\Controllers\Tenant\VipController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
 
@@ -233,6 +240,47 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/tax/rates', [TaxController::class, 'storeRate'])->name('tax.rates.store');
     Route::post('/tax/filings', [TaxController::class, 'storeFiling'])->name('tax.filings.store');
     Route::post('/tax/filings/{filing}/advance', [TaxController::class, 'advanceFiling'])->name('tax.filings.advance');
+
+    // Table reservations (feature-gated on the 'table_reservation' entitlement).
+    Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::post('/reservations/{reservation}/transition', [ReservationController::class, 'transition'])->name('reservations.transition');
+
+    // Room service (feature-gated on the 'room_service' entitlement).
+    Route::get('/room-service', [RoomServiceController::class, 'index'])->name('room-service.index');
+    Route::post('/room-service', [RoomServiceController::class, 'store'])->name('room-service.store');
+    Route::post('/room-service/{order}/transition', [RoomServiceController::class, 'transition'])->name('room-service.transition');
+
+    // Bar management (feature-gated on the 'bar_management' entitlement).
+    Route::get('/bar', [BarController::class, 'index'])->name('bar.index');
+    Route::post('/bar', [BarController::class, 'store'])->name('bar.store');
+    Route::post('/bar/{tab}/items', [BarController::class, 'addItem'])->name('bar.items.add');
+    Route::post('/bar/{tab}/action', [BarController::class, 'action'])->name('bar.action');
+
+    // Spa & wellness (feature-gated on the 'spa_wellness' entitlement).
+    Route::get('/spa', [SpaController::class, 'index'])->name('spa.index');
+    Route::post('/spa/treatments', [SpaController::class, 'storeTreatment'])->name('spa.treatments.store');
+    Route::post('/spa/appointments', [SpaController::class, 'storeAppointment'])->name('spa.appointments.store');
+    Route::post('/spa/appointments/{appointment}/transition', [SpaController::class, 'transition'])->name('spa.appointments.transition');
+
+    // Gym & recreation (feature-gated on the 'gym_recreation' entitlement).
+    Route::get('/recreation', [RecreationController::class, 'index'])->name('recreation.index');
+    Route::post('/recreation/classes', [RecreationController::class, 'storeClass'])->name('recreation.classes.store');
+    Route::post('/recreation/classes/{gymClass}/book', [RecreationController::class, 'book'])->name('recreation.book');
+    Route::post('/recreation/bookings/{booking}/status', [RecreationController::class, 'bookingStatus'])->name('recreation.bookings.status');
+
+    // VIP guests (feature-gated on the 'vip_guest' entitlement).
+    Route::get('/vip', [VipController::class, 'index'])->name('vip.index');
+    Route::post('/vip', [VipController::class, 'store'])->name('vip.store');
+    Route::post('/vip/{vipGuest}/tier', [VipController::class, 'setTier'])->name('vip.tier');
+    Route::post('/vip/{vipGuest}/notes', [VipController::class, 'addNote'])->name('vip.notes.add');
+
+    // Transportation & fleet (feature-gated on the 'transportation_fleet' entitlement).
+    Route::get('/fleet', [FleetController::class, 'index'])->name('fleet.index');
+    Route::post('/fleet/vehicles', [FleetController::class, 'storeVehicle'])->name('fleet.vehicles.store');
+    Route::post('/fleet/vehicles/{vehicle}/status', [FleetController::class, 'vehicleStatus'])->name('fleet.vehicles.status');
+    Route::post('/fleet/trips', [FleetController::class, 'bookTrip'])->name('fleet.trips.store');
+    Route::post('/fleet/trips/{trip}/transition', [FleetController::class, 'transitionTrip'])->name('fleet.trips.transition');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
