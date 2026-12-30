@@ -75,6 +75,7 @@
     <a class="navlink {{ $active('platform.packages', 'platform.packages.*') }}" href="{{ route('platform.packages') }}"><span class="ic"><x-icon name="plans"/></span> Packages</a>
     <a class="navlink {{ $active('platform.addons', 'platform.addons.*') }}" href="{{ route('platform.addons') }}"><span class="ic"><x-icon name="sparkle"/></span> Add-ons</a>
     @if ($canPlatform('billing.view') || $canPlatform('billing.manage'))
+        <a class="navlink {{ $active('platform.billing.dashboard', 'platform.billing.*') }}" href="{{ route('platform.billing.dashboard') }}"><span class="ic"><x-icon name="billing"/></span> Billing dashboard</a>
         <a class="navlink {{ $active('platform.subscriptions', 'platform.subscriptions.*') }}" href="{{ route('platform.subscriptions') }}"><span class="ic"><x-icon name="billing"/></span> Subscriptions</a>
         <a class="navlink {{ $active('platform.integrations.chapa') }}" href="{{ route('platform.integrations.chapa') }}"><span class="ic"><x-icon name="billing"/></span> Chapa integration</a>
     @endif

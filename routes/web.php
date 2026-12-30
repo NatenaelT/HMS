@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformBillingDashboardController;
 use App\Http\Controllers\Platform\PlatformChapaController;
 use App\Http\Controllers\Platform\PlatformSalesController;
 use App\Http\Controllers\Platform\PlatformSupportController;
@@ -303,6 +304,10 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
+
+    // Platform billing dashboard (§30) + financial reports/exports (§32).
+    Route::get('/billing-dashboard', [PlatformBillingDashboardController::class, 'index'])->name('platform.billing.dashboard');
+    Route::get('/billing-dashboard/export/{report}', [PlatformBillingDashboardController::class, 'export'])->name('platform.billing.export');
 
     // Platform support desk — cross-tenant ticket triage (spec §29).
     Route::get('/support', [PlatformSupportController::class, 'index'])->name('platform.support');
