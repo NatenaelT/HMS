@@ -135,7 +135,7 @@ class ErpModuleSeeder extends Seeder
             ['hr', $P, 'Human Resource Management', 'የሰው ኃይል አስተዳደር', 'production_ready', 'implemented', 'hr', 'user-group'],
             ['workforce_management', $P, 'Workforce Management', 'የሠራተኛ ኃይል አስተዳደር', 'beta', 'in_progress', 'hr', 'clock'],
             ['payroll', $P, 'Payroll Management', 'የደመወዝ አስተዳደር', 'production_ready', 'implemented', 'hr', 'currency-dollar'],
-            ['engineering_maintenance', $P, 'Engineering and Maintenance', 'ኢንጂነሪንግ እና ጥገና', 'planned', 'not_started', null, 'wrench-screwdriver'],
+            ['engineering_maintenance', $P, 'Engineering and Maintenance', 'ኢንጂነሪንግ እና ጥገና', 'production_ready', 'implemented', 'maintenance', 'wrench-screwdriver'],
             ['security_incident', $P, 'Security and Incident Management', 'ደህንነት እና አደጋ አስተዳደር', 'planned', 'not_started', null, 'shield-exclamation'],
             ['quality_compliance', $P, 'Quality and Compliance Management', 'ጥራት እና ተገዢነት አስተዳደር', 'planned', 'not_started', null, 'clipboard-check'],
             ['sustainability', $P, 'Sustainability Management', 'የዘላቂነት አስተዳደር', 'planned', 'not_started', null, 'leaf'],

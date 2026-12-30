@@ -36,6 +36,7 @@ use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
+use App\Http\Controllers\Tenant\MaintenanceController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
@@ -136,6 +137,14 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees', [HrController::class, 'storeEmployee'])->name('hr.employees.store');
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
+
+    // Engineering & maintenance (feature-gated on the 'maintenance' entitlement).
+    Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
+    Route::post('/maintenance/assets', [MaintenanceController::class, 'storeAsset'])->name('maintenance.assets.store');
+    Route::post('/maintenance/work-orders', [MaintenanceController::class, 'storeOrder'])->name('maintenance.orders.store');
+    Route::post('/maintenance/work-orders/{order}/assign', [MaintenanceController::class, 'assign'])->name('maintenance.orders.assign');
+    Route::post('/maintenance/work-orders/{order}/transition', [MaintenanceController::class, 'transition'])->name('maintenance.orders.transition');
+    Route::post('/maintenance/preventive/run', [MaintenanceController::class, 'runPreventive'])->name('maintenance.preventive.run');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

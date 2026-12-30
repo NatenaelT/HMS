@@ -100,6 +100,11 @@ final class PermissionRegistry
             'hr.manage' => ['module' => 'HR', 'description' => 'Manage employees and work shifts'],
             'hr.payroll.run' => ['module' => 'HR', 'description' => 'Run and view payroll'],
 
+            // Engineering & maintenance
+            'maintenance.view' => ['module' => 'Maintenance', 'description' => 'View the asset register and work orders'],
+            'maintenance.manage' => ['module' => 'Maintenance', 'description' => 'Raise, assign and progress maintenance work orders'],
+            'maintenance.assets.manage' => ['module' => 'Maintenance', 'description' => 'Register and maintain the engineering asset register'],
+
             // Public site content
             'web.cms.manage' => ['module' => 'Website', 'description' => 'Edit and publish public-site content'],
         ];
@@ -182,6 +187,7 @@ final class PermissionRegistry
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
+                    'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                 ],
             ],
             'manager' => [
@@ -197,6 +203,7 @@ final class PermissionRegistry
                     'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
+                    'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
@@ -206,7 +213,7 @@ final class PermissionRegistry
             'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => ['pos.operate']],
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
             'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
-            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate']],
+            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate', 'maintenance.view', 'maintenance.manage']],
             'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => [
                 'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.transfer', 'purchasing.receive',
             ]],
