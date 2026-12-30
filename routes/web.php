@@ -25,6 +25,7 @@ use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
+use App\Http\Controllers\Tenant\BudgetController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
@@ -202,6 +203,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/treasury/accounts', [TreasuryController::class, 'storeAccount'])->name('treasury.accounts.store');
     Route::post('/treasury/accounts/{account}/transactions', [TreasuryController::class, 'storeTransaction'])->name('treasury.transactions.store');
     Route::post('/treasury/transfer', [TreasuryController::class, 'transfer'])->name('treasury.transfer');
+
+    // Budget & cost control (feature-gated on the 'budget_cost_control' entitlement).
+    Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::post('/budgets', [BudgetController::class, 'store'])->name('budgets.store');
+    Route::get('/budgets/{budget}', [BudgetController::class, 'show'])->name('budgets.show');
+    Route::post('/budgets/{budget}/lines', [BudgetController::class, 'storeLine'])->name('budgets.lines.store');
+    Route::patch('/budgets/{budget}/status', [BudgetController::class, 'updateStatus'])->name('budgets.status');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

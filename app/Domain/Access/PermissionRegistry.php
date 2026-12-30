@@ -90,6 +90,8 @@ final class PermissionRegistry
             'receivables.manage' => ['module' => 'Finance', 'description' => 'Issue AR invoices and record receipts'],
             'treasury.view' => ['module' => 'Finance', 'description' => 'View cash/bank accounts and balances'],
             'treasury.manage' => ['module' => 'Finance', 'description' => 'Manage treasury accounts, movements and transfers'],
+            'budget.view' => ['module' => 'Finance', 'description' => 'View budgets and GL variance'],
+            'budget.manage' => ['module' => 'Finance', 'description' => 'Create budgets and set budgeted amounts'],
 
             // CRM / events / loyalty
             'crm.customers.view' => ['module' => 'CRM', 'description' => 'View guest profiles and history'],
@@ -218,6 +220,7 @@ final class PermissionRegistry
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                     'receivables.view', 'receivables.manage', 'treasury.view', 'treasury.manage',
+                    'budget.view', 'budget.manage',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
@@ -265,6 +268,7 @@ final class PermissionRegistry
             'finance' => ['name' => 'Finance / Accountant', 'scope_level' => 'tenant', 'permissions' => [
                 'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                 'receivables.view', 'receivables.manage', 'treasury.view', 'treasury.manage',
+                'budget.view', 'budget.manage',
                 'billing.view', 'inventory.view',
             ]],
             'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => ['hr.view', 'hr.manage', 'hr.payroll.run']],

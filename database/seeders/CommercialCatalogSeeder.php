@@ -29,6 +29,7 @@ class CommercialCatalogSeeder extends Seeder
             'security_incident' => 'Security & Incident', 'food_safety' => 'Food Safety (HACCP)',
             'quality_compliance' => 'Quality & Compliance', 'sustainability' => 'Sustainability',
             'accounts_receivable' => 'Accounts Receivable', 'cash_treasury' => 'Cash & Treasury',
+            'budget_cost_control' => 'Budget & Cost Control',
         ];
         foreach ($features as $key => $name) {
             Feature::updateOrCreate(['key' => $key], ['name' => $name]);
@@ -61,7 +62,7 @@ class CommercialCatalogSeeder extends Seeder
                 ['properties' => [null, 1], 'rooms' => [25, 30], 'pos_devices' => [null, 1]],
             ],
             'hotel_pro' => [
-                'Hotel Pro', 900000, 14, ['pms', 'pos', 'kds', 'inventory', 'procurement', 'finance', 'events', 'lan_edge', 'hr', 'maintenance', 'laundry', 'minibar', 'concierge', 'security_incident', 'food_safety', 'quality_compliance', 'sustainability', 'accounts_receivable', 'cash_treasury'],
+                'Hotel Pro', 900000, 14, ['pms', 'pos', 'kds', 'inventory', 'procurement', 'finance', 'events', 'lan_edge', 'hr', 'maintenance', 'laundry', 'minibar', 'concierge', 'security_incident', 'food_safety', 'quality_compliance', 'sustainability', 'accounts_receivable', 'cash_treasury', 'budget_cost_control'],
                 ['properties' => [null, 1], 'rooms' => [90, 100], 'pos_devices' => [null, 8], 'kds_devices' => [null, 3], 'edge_sites' => [null, 1]],
             ],
             'enterprise' => [

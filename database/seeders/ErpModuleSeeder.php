@@ -113,7 +113,7 @@ class ErpModuleSeeder extends Seeder
             ['accounts_receivable', $F, 'Accounts Receivable', 'የሚሰበሰብ ሒሳብ', 'production_ready', 'implemented', 'accounts_receivable', 'arrow-down-tray'],
             ['accounts_payable', $F, 'Accounts Payable', 'የሚከፈል ሒሳብ', 'production_ready', 'implemented', 'finance', 'arrow-up-tray'],
             ['cash_treasury', $F, 'Cash and Treasury', 'ገንዘብ እና ግምጃ ቤት', 'production_ready', 'implemented', 'cash_treasury', 'wallet'],
-            ['budget_cost_control', $F, 'Budget and Cost Control', 'በጀት እና ወጪ ቁጥጥር', 'planned', 'not_started', null, 'scale'],
+            ['budget_cost_control', $F, 'Budget and Cost Control', 'በጀት እና ወጪ ቁጥጥር', 'production_ready', 'implemented', 'budget_cost_control', 'scale'],
             ['procurement', $F, 'Procurement', 'ግዥ', 'production_ready', 'implemented', 'procurement', 'shopping-cart'],
             ['supplier_management', $F, 'Supplier Management', 'የአቅራቢ አስተዳደር', 'beta', 'implemented', 'procurement', 'truck'],
             ['inventory', $F, 'Inventory and Warehouse', 'የቁሳቁስ እና መጋዘን', 'production_ready', 'implemented', 'inventory', 'archive-box'],
