@@ -35,7 +35,7 @@
         @endforelse
     </div>
 
-    <div class="card stack">
+    <div class="card stack" id="reports">
         <div class="row between"><h2>Financial reports</h2>
             @if ($canExport)
                 <div class="row" style="gap:6px">
