@@ -21,6 +21,48 @@ class NotificationService
 {
     public const LEVELS = ['info', 'success', 'warning', 'security'];
 
+    public function __construct(private readonly NotificationComposer $composer) {}
+
+    /**
+     * Fan a bilingual Phase 2 event (spec §33) out to a tenant's members,
+     * rendered in the tenant's default locale (English fallback).
+     *
+     * @param  array<string, scalar|null>  $params
+     */
+    public function notifyTenantMembersTemplated(Tenant $tenant, string $eventKey, array $params = [], array $opts = []): int
+    {
+        $rendered = $this->composer->render($eventKey, (string) ($tenant->default_locale ?? 'en'), $params);
+
+        return $this->notifyTenantMembers($tenant, $eventKey, $rendered['title'], array_merge($opts, [
+            'tenant_id' => $tenant->id,
+            'body' => $rendered['body'],
+        ]));
+    }
+
+    /**
+     * Notify a single user of a Phase 2 event in a chosen locale.
+     *
+     * @param  array<string, scalar|null>  $params
+     */
+    public function notifyUserTemplated(User $user, string $eventKey, string $locale, array $params = [], array $opts = []): AppNotification
+    {
+        $rendered = $this->composer->render($eventKey, $locale, $params);
+
+        return $this->notify($user, $eventKey, $rendered['title'], array_merge($opts, ['body' => $rendered['body']]));
+    }
+
+    /**
+     * Notify platform staff of a Phase 2 event (always in English).
+     *
+     * @param  array<string, scalar|null>  $params
+     */
+    public function notifyPlatformStaffTemplated(string $eventKey, array $params = [], array $opts = []): int
+    {
+        $rendered = $this->composer->render($eventKey, 'en', $params);
+
+        return $this->notifyPlatformStaff($eventKey, $rendered['title'], array_merge($opts, ['body' => $rendered['body']]));
+    }
+
     public function notify(User $user, string $type, string $title, array $opts = []): AppNotification
     {
         return AppNotification::create([
