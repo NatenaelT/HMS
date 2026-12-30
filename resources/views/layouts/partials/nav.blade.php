@@ -9,6 +9,9 @@
 
 @if ($tenant)
     <a class="navlink {{ $active('home') }}" href="{{ route('home') }}"><span class="ic"><x-icon name="overview"/></span> Overview</a>
+    @if ($can('modules.view'))
+        <a class="navlink {{ $active('modules.*') }}" href="{{ route('modules.index') }}"><span class="ic"><x-icon name="registry"/></span> My modules</a>
+    @endif
 
     @if ($can('pms.frontdesk.operate') || $can('pms.reservations.view'))
         <div class="sidebar__section">Operations</div>

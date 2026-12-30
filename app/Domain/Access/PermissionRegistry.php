@@ -36,6 +36,7 @@ final class PermissionRegistry
 
             // Tenant administration
             'tenant.settings.manage' => ['module' => 'Admin', 'description' => 'Manage tenant profile and settings'],
+            'modules.view' => ['module' => 'Admin', 'description' => 'View the tenant module control center'],
             'tenant.roles.manage' => ['module' => 'Admin', 'description' => 'Manage tenant roles and assignments'],
             'config.view' => ['module' => 'Admin', 'description' => 'View configuration versions'],
             'config.publish' => ['module' => 'Admin', 'description' => 'Publish and roll back configuration'],
@@ -163,7 +164,7 @@ final class PermissionRegistry
                 'name' => 'Tenant Owner',
                 'scope_level' => 'tenant',
                 'permissions' => [
-                    'tenant.settings.manage', 'tenant.roles.manage',
+                    'tenant.settings.manage', 'tenant.roles.manage', 'modules.view',
                     'config.view', 'config.publish', 'branding.manage', 'domains.manage',
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
                     'billing.view', 'billing.manage',
@@ -181,7 +182,7 @@ final class PermissionRegistry
                 'name' => 'Manager',
                 'scope_level' => 'property',
                 'permissions' => [
-                    'config.view', 'translations.view', 'branding.manage',
+                    'config.view', 'translations.view', 'branding.manage', 'modules.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
