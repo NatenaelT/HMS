@@ -12,6 +12,7 @@ use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
 use App\Http\Controllers\Platform\PlatformHealthController;
+use App\Http\Controllers\Platform\PlatformMasterDataController;
 use App\Http\Controllers\Platform\PlatformModuleController;
 use App\Http\Controllers\Platform\PlatformPackageController;
 use App\Http\Controllers\Platform\PlatformPlanController;
@@ -264,6 +265,12 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
     Route::post('/users/{user}/deactivate', [PlatformUserController::class, 'deactivate'])->name('platform.users.deactivate');
     Route::post('/users/{user}/activate', [PlatformUserController::class, 'activate'])->name('platform.users.activate');
     Route::post('/users/{user}/reset-password', [PlatformUserController::class, 'resetPassword'])->name('platform.users.reset');
+
+    // Platform reference catalogues / master data (brief §27, §34 Administration).
+    Route::get('/master-data', [PlatformMasterDataController::class, 'index'])->name('platform.masterdata');
+    Route::post('/master-data/{catalog}', [PlatformMasterDataController::class, 'store'])->name('platform.masterdata.store');
+    Route::put('/master-data/item/{item}', [PlatformMasterDataController::class, 'update'])->whereNumber('item')->name('platform.masterdata.update');
+    Route::delete('/master-data/item/{item}', [PlatformMasterDataController::class, 'destroy'])->whereNumber('item')->name('platform.masterdata.destroy');
 
     // Control-plane custom-domain lifecycle across tenants.
     Route::get('/domains', [PlatformDomainController::class, 'index'])->name('platform.domains');

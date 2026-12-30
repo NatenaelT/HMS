@@ -81,4 +81,7 @@
     @if ($canPlatform('platform.users.manage'))
         <a class="navlink {{ $active('platform.users', 'platform.users.*') }}" href="{{ route('platform.users') }}"><span class="ic"><x-icon name="user"/></span> Platform users</a>
     @endif
+    @if ($canPlatform('platform.masterdata.manage'))
+        <a class="navlink {{ $active('platform.masterdata', 'platform.masterdata.*') }}" href="{{ route('platform.masterdata') }}"><span class="ic"><x-icon name="registry"/></span> Master data</a>
+    @endif
 @endif
