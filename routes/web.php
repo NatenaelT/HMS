@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformChapaController;
 use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
@@ -284,6 +285,11 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
+
+    // Chapa payment-integration administration (spec §13).
+    Route::get('/integrations/chapa', [PlatformChapaController::class, 'index'])->name('platform.integrations.chapa');
+    Route::post('/integrations/chapa/test', [PlatformChapaController::class, 'test'])->name('platform.integrations.chapa.test');
+    Route::post('/integrations/chapa/retry', [PlatformChapaController::class, 'retry'])->name('platform.integrations.chapa.retry');
 
     // Control-plane branding policy per tenant (allowed presets + override).
     Route::get('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'edit'])->name('platform.branding.edit');
