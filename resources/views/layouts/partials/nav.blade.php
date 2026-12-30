@@ -50,6 +50,9 @@
     @endif
     <a class="navlink {{ $active('platform.tenants', 'platform.tenants.*') }}" href="{{ route('platform.tenants') }}"><span class="ic"><x-icon name="tenants"/></span> Tenants</a>
     <a class="navlink {{ $active('platform.plans') }}" href="{{ route('platform.plans') }}"><span class="ic"><x-icon name="plans"/></span> Plans &amp; pricing</a>
+    @if ($canPlatform('platform.modules.view') || $canPlatform('platform.modules.manage'))
+        <a class="navlink {{ $active('platform.modules', 'platform.modules.*') }}" href="{{ route('platform.modules') }}"><span class="ic"><x-icon name="registry"/></span> Module registry</a>
+    @endif
     @if ($canPlatform('platform.domains.manage'))
         <a class="navlink {{ $active('platform.domains') }}" href="{{ route('platform.domains') }}"><span class="ic"><x-icon name="domains"/></span> Domains</a>
     @endif

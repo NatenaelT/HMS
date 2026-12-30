@@ -9,6 +9,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformDomainController;
 use App\Http\Controllers\Platform\PlatformHealthController;
+use App\Http\Controllers\Platform\PlatformModuleController;
 use App\Http\Controllers\Platform\PlatformPlanController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
@@ -146,6 +147,13 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Plans & pricing catalogue (read + version lifecycle).
     Route::get('/plans', [PlatformPlanController::class, 'index'])->name('platform.plans');
+
+    // Central ERP Module Registry (brief §8, §34 Products → Module Registry).
+    Route::get('/modules', [PlatformModuleController::class, 'index'])->name('platform.modules');
+    Route::get('/modules/create', [PlatformModuleController::class, 'create'])->name('platform.modules.create');
+    Route::post('/modules', [PlatformModuleController::class, 'store'])->name('platform.modules.store');
+    Route::get('/modules/{module}/edit', [PlatformModuleController::class, 'edit'])->name('platform.modules.edit');
+    Route::put('/modules/{module}', [PlatformModuleController::class, 'update'])->name('platform.modules.update');
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
