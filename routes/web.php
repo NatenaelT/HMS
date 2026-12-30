@@ -15,6 +15,7 @@ use App\Http\Controllers\Platform\PlatformHealthController;
 use App\Http\Controllers\Platform\PlatformModuleController;
 use App\Http\Controllers\Platform\PlatformPackageController;
 use App\Http\Controllers\Platform\PlatformPlanController;
+use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
@@ -142,6 +143,14 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Audit log viewer — append-only, read-only (brief §29).
     Route::get('/audit', [PlatformAuditController::class, 'index'])->name('platform.audit');
+
+    // Subscription administration (brief §11, §34 Billing → Subscriptions).
+    Route::get('/subscriptions', [PlatformSubscriptionController::class, 'index'])->name('platform.subscriptions');
+    Route::get('/subscriptions/{subscription}', [PlatformSubscriptionController::class, 'show'])->whereNumber('subscription')->name('platform.subscriptions.show');
+    Route::post('/subscriptions/{subscription}/plan', [PlatformSubscriptionController::class, 'changePlan'])->whereNumber('subscription')->name('platform.subscriptions.plan');
+    Route::post('/subscriptions/{subscription}/grace', [PlatformSubscriptionController::class, 'extendGrace'])->whereNumber('subscription')->name('platform.subscriptions.grace');
+    Route::post('/subscriptions/{subscription}/state', [PlatformSubscriptionController::class, 'transition'])->whereNumber('subscription')->name('platform.subscriptions.state');
+    Route::post('/subscriptions/{subscription}/invoice', [PlatformSubscriptionController::class, 'invoice'])->whereNumber('subscription')->name('platform.subscriptions.invoice');
 
     // Tenant lifecycle: full CRUD + onboarding + subscription assignment (PLT-01).
     Route::get('/tenants', [PlatformTenantController::class, 'index'])->name('platform.tenants');
