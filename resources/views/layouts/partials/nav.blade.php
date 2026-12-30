@@ -9,6 +9,9 @@
 
 @if ($tenant)
     <a class="navlink {{ $active('home') }}" href="{{ route('home') }}"><span class="ic"><x-icon name="overview"/></span> Overview</a>
+    @if ($can('tenant.settings.manage'))
+        <a class="navlink {{ $active('onboarding.*') }}" href="{{ route('onboarding.index') }}"><span class="ic"><x-icon name="sparkle"/></span> Getting started</a>
+    @endif
     @if ($can('modules.view'))
         <a class="navlink {{ $active('modules.*') }}" href="{{ route('modules.index') }}"><span class="ic"><x-icon name="registry"/></span> My modules</a>
     @endif
@@ -37,8 +40,9 @@
         <a class="navlink {{ $active('billing.*') }}" href="{{ route('billing.index') }}"><span class="ic"><x-icon name="billing"/></span> Subscription</a>
     @endif
 
-    @if ($can('structure.view') || $can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
+    @if ($can('tenant.settings.manage') || $can('structure.view') || $can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
         <div class="sidebar__section">Site &amp; settings</div>
+        @if ($can('tenant.settings.manage'))<a class="navlink {{ $active('business-profile.*') }}" href="{{ route('business-profile.edit') }}"><span class="ic"><x-icon name="settings"/></span> Business profile</a>@endif
         @if ($can('structure.view'))<a class="navlink {{ $active('structure.*') }}" href="{{ route('structure.index') }}"><span class="ic"><x-icon name="tenants"/></span> Business structure</a>@endif
         @if ($can('tenant.users.manage'))<a class="navlink {{ $active('staff.*') }}" href="{{ route('staff.index') }}"><span class="ic"><x-icon name="hr"/></span> Team &amp; staff</a>@endif
         @if ($can('tenant.roles.manage'))<a class="navlink {{ $active('roles.*') }}" href="{{ route('roles.index') }}"><span class="ic"><x-icon name="shield"/></span> Roles &amp; permissions</a>@endif
