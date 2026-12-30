@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
@@ -64,6 +65,15 @@ Route::get('/booking/{confirmation}', [PublicPortalController::class, 'showBooki
 Route::get('/m/{token}', [PublicPortalController::class, 'menu'])->name('public.menu');
 
 // Tenant console — requires auth + active membership in the resolved tenant.
+// In-app notification center (brief §28) — available to any signed-in user on
+// any host (tenant context is resolved from the host when present).
+Route::middleware(['auth'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->whereNumber('id')->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+    Route::post('/notifications/announce', [NotificationController::class, 'announce'])->name('notifications.announce');
+});
+
 Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/translations', [TranslationController::class, 'index'])->name('translations.index');
     Route::post('/translations/draft', [TranslationController::class, 'startDraft'])->name('translations.draft');

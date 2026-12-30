@@ -6,6 +6,7 @@ namespace App\Domain\Tenancy;
 
 use App\Domain\Access\Audit;
 use App\Domain\Access\Models\Role;
+use App\Domain\Notifications\NotificationService;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Models\User;
@@ -23,6 +24,8 @@ use RuntimeException;
  */
 class TenantStaffService
 {
+    public function __construct(private readonly NotificationService $notifications) {}
+
     /** @return Collection<int, Membership> */
     public function staff(Tenant $tenant): Collection
     {
@@ -65,6 +68,12 @@ class TenantStaffService
 
         $this->setRoles($tenant, $membership, $roleIds);
         Audit::record('tenant.user.invited', $tenant->id, 'membership', (string) $membership->id, null, ['email' => $user->email]);
+
+        $this->notifications->notify($user, 'employee_invitation', "You've been added to {$tenant->name}", [
+            'tenant_id' => $tenant->id,
+            'level' => 'success',
+            'body' => 'An administrator has given you access. Sign in to get started.',
+        ]);
 
         return ['membership' => $membership, 'temp_password' => $tempPassword];
     }
