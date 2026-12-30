@@ -63,6 +63,7 @@ use App\Http\Controllers\Tenant\TaxController;
 use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\TreasuryController;
+use App\Http\Controllers\Tenant\VipController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
 
@@ -266,6 +267,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/recreation/classes', [RecreationController::class, 'storeClass'])->name('recreation.classes.store');
     Route::post('/recreation/classes/{gymClass}/book', [RecreationController::class, 'book'])->name('recreation.book');
     Route::post('/recreation/bookings/{booking}/status', [RecreationController::class, 'bookingStatus'])->name('recreation.bookings.status');
+
+    // VIP guests (feature-gated on the 'vip_guest' entitlement).
+    Route::get('/vip', [VipController::class, 'index'])->name('vip.index');
+    Route::post('/vip', [VipController::class, 'store'])->name('vip.store');
+    Route::post('/vip/{vipGuest}/tier', [VipController::class, 'setTier'])->name('vip.tier');
+    Route::post('/vip/{vipGuest}/notes', [VipController::class, 'addNote'])->name('vip.notes.add');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

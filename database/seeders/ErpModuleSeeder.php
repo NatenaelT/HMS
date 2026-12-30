@@ -122,7 +122,7 @@ class ErpModuleSeeder extends Seeder
 
             // Luxury guest experience
             ['guest_crm', $G, 'Guest CRM', 'የእንግዳ ግንኙነት አስተዳደር', 'production_ready', 'implemented', 'loyalty', 'users'],
-            ['vip_guest', $G, 'VIP Guest Management', 'የቪአይፒ እንግዳ አስተዳደር', 'planned', 'not_started', null, 'star'],
+            ['vip_guest', $G, 'VIP Guest Management', 'የቪአይፒ እንግዳ አስተዳደር', 'production_ready', 'implemented', 'vip_guest', 'star'],
             ['loyalty', $G, 'Loyalty and Membership', 'ታማኝነት እና አባልነት', 'production_ready', 'implemented', 'loyalty', 'gift'],
             ['spa_wellness', $G, 'Spa and Wellness', 'ስፓ እና ጤና', 'production_ready', 'implemented', 'spa_wellness', 'heart'],
             ['gym_recreation', $G, 'Gym and Recreation', 'ጂም እና መዝናኛ', 'production_ready', 'implemented', 'gym_recreation', 'bolt'],
