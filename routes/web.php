@@ -26,6 +26,7 @@ use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
 use App\Http\Controllers\Tenant\CrmController;
+use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FrontDeskController;
@@ -127,6 +128,9 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
+    // Tenant admin dashboard (brief §17): live overview for the acting tenant.
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');
 
     // Tenant onboarding wizard (brief §16): guided, resumable first-run checklist.
     Route::get('/onboarding', [OnboardingController::class, 'index'])->name('onboarding.index');

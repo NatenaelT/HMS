@@ -8,7 +8,7 @@
 @endphp
 
 @if ($tenant)
-    <a class="navlink {{ $active('home') }}" href="{{ route('home') }}"><span class="ic"><x-icon name="overview"/></span> Overview</a>
+    <a class="navlink {{ $active('tenant.dashboard') }}" href="{{ route('tenant.dashboard') }}"><span class="ic"><x-icon name="overview"/></span> Dashboard</a>
     @if ($can('tenant.settings.manage'))
         <a class="navlink {{ $active('onboarding.*') }}" href="{{ route('onboarding.index') }}"><span class="ic"><x-icon name="sparkle"/></span> Getting started</a>
     @endif

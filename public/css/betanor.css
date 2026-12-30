@@ -252,6 +252,12 @@ textarea { min-height: 96px; resize: vertical; }
 .onboard-step__mark { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; background: var(--line); font-size: 13px; }
 .onboard-step.is-done .onboard-step__mark { background: var(--ok-bg); color: var(--ok-fg); }
 .onboard-step__body { flex: 1; min-width: 0; }
+
+/* Tenant dashboard (§17). */
+.cap-row { margin-bottom: var(--space-3); }
+.cap-row__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.list-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.list-row:last-child { border-bottom: 0; }
 form.inline { display: inline; }
 
 /* ---- Tables ------------------------------------------------------------ */
