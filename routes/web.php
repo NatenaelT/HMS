@@ -42,6 +42,7 @@ use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\TranslationController;
+use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -192,6 +193,19 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/cms', [CmsController::class, 'save'])->name('cms.save');
     Route::post('/cms/{cmsPage}/publish', [CmsController::class, 'publish'])->name('cms.publish');
     Route::post('/cms/{cmsPage}/unpublish', [CmsController::class, 'unpublish'])->name('cms.unpublish');
+
+    // Tenant website builder (brief §23): section-based public pages.
+    Route::get('/website', [WebsiteBuilderController::class, 'index'])->name('website.index');
+    Route::post('/website', [WebsiteBuilderController::class, 'store'])->name('website.store');
+    Route::get('/website/{page}', [WebsiteBuilderController::class, 'show'])->whereNumber('page')->name('website.show');
+    Route::post('/website/{page}/sections', [WebsiteBuilderController::class, 'addSection'])->whereNumber('page')->name('website.sections.add');
+    Route::post('/website/{page}/sections/move', [WebsiteBuilderController::class, 'moveSection'])->whereNumber('page')->name('website.sections.move');
+    Route::post('/website/{page}/sections/remove', [WebsiteBuilderController::class, 'removeSection'])->whereNumber('page')->name('website.sections.remove');
+    Route::post('/website/{page}/publish', [WebsiteBuilderController::class, 'publish'])->whereNumber('page')->name('website.publish');
+    Route::post('/website/{page}/unpublish', [WebsiteBuilderController::class, 'unpublish'])->whereNumber('page')->name('website.unpublish');
+    Route::post('/website/{page}/rollback', [WebsiteBuilderController::class, 'rollback'])->whereNumber('page')->name('website.rollback');
+    Route::post('/website/{page}/duplicate', [WebsiteBuilderController::class, 'duplicate'])->whereNumber('page')->name('website.duplicate');
+    Route::post('/website/{page}/archive', [WebsiteBuilderController::class, 'archive'])->whereNumber('page')->name('website.archive');
 });
 
 // Platform console — platform staff only (separate guard/boundary).

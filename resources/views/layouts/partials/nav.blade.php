@@ -47,6 +47,7 @@
         @if ($can('tenant.users.manage'))<a class="navlink {{ $active('staff.*') }}" href="{{ route('staff.index') }}"><span class="ic"><x-icon name="hr"/></span> Team &amp; staff</a>@endif
         @if ($can('tenant.roles.manage'))<a class="navlink {{ $active('roles.*') }}" href="{{ route('roles.index') }}"><span class="ic"><x-icon name="shield"/></span> Roles &amp; permissions</a>@endif
         @if ($can('web.cms.manage'))<a class="navlink {{ $active('cms.*') }}" href="{{ route('cms.index') }}"><span class="ic"><x-icon name="website"/></span> Website</a>@endif
+        @if ($can('web.cms.manage'))<a class="navlink {{ $active('website.*') }}" href="{{ route('website.index') }}"><span class="ic"><x-icon name="registry"/></span> Website builder</a>@endif
         @if ($can('branding.manage'))<a class="navlink {{ $active('branding.*') }}" href="{{ route('branding.index') }}"><span class="ic"><x-icon name="branding"/></span> Theme &amp; branding</a>@endif
         @if ($can('domains.manage'))<a class="navlink {{ $active('domains.*') }}" href="{{ route('domains.index') }}"><span class="ic"><x-icon name="domains"/></span> Custom domains</a>@endif
         @if ($can('translations.view'))<a class="navlink {{ $active('translations.*') }}" href="{{ route('translations.index') }}"><span class="ic"><x-icon name="translations"/></span> Translations</a>@endif
