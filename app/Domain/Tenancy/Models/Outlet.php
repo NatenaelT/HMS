@@ -7,6 +7,7 @@ namespace App\Domain\Tenancy\Models;
 use App\Support\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Outlet extends Model
 {
@@ -22,5 +23,10 @@ class Outlet extends Model
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
+    }
+
+    public function stations(): HasMany
+    {
+        return $this->hasMany(Station::class);
     }
 }

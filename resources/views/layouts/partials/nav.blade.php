@@ -37,8 +37,9 @@
         <a class="navlink {{ $active('billing.*') }}" href="{{ route('billing.index') }}"><span class="ic"><x-icon name="billing"/></span> Subscription</a>
     @endif
 
-    @if ($can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
+    @if ($can('structure.view') || $can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
         <div class="sidebar__section">Site &amp; settings</div>
+        @if ($can('structure.view'))<a class="navlink {{ $active('structure.*') }}" href="{{ route('structure.index') }}"><span class="ic"><x-icon name="tenants"/></span> Business structure</a>@endif
         @if ($can('web.cms.manage'))<a class="navlink {{ $active('cms.*') }}" href="{{ route('cms.index') }}"><span class="ic"><x-icon name="website"/></span> Website</a>@endif
         @if ($can('branding.manage'))<a class="navlink {{ $active('branding.*') }}" href="{{ route('branding.index') }}"><span class="ic"><x-icon name="branding"/></span> Theme &amp; branding</a>@endif
         @if ($can('domains.manage'))<a class="navlink {{ $active('domains.*') }}" href="{{ route('domains.index') }}"><span class="ic"><x-icon name="domains"/></span> Custom domains</a>@endif
