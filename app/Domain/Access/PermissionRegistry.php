@@ -128,6 +128,7 @@ final class PermissionRegistry
 
             'workforce.view' => ['module' => 'HR', 'description' => 'View leave requests and the roster'],
             'workforce.manage' => ['module' => 'HR', 'description' => 'Request and decide staff leave'],
+            'analytics.view' => ['module' => 'Analytics', 'description' => 'View BI dashboards and GL analytics'],
             // Engineering & maintenance
             'maintenance.view' => ['module' => 'Maintenance', 'description' => 'View the asset register and work orders'],
             'maintenance.manage' => ['module' => 'Maintenance', 'description' => 'Raise, assign and progress maintenance work orders'],
@@ -246,7 +247,7 @@ final class PermissionRegistry
                     'budget.view', 'budget.manage',
                     'assets.view', 'assets.manage', 'tax.view', 'tax.manage',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
-                    'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'web.cms.manage',
+                    'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'analytics.view', 'web.cms.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
@@ -267,7 +268,7 @@ final class PermissionRegistry
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
-                    'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'web.cms.manage',
+                    'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'analytics.view', 'web.cms.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',

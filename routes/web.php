@@ -25,6 +25,7 @@ use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\AnalyticsController;
 use App\Http\Controllers\Tenant\BarController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
@@ -269,6 +270,9 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/delivery', [DeliveryController::class, 'store'])->name('delivery.store');
     Route::post('/delivery/{order}/driver', [DeliveryController::class, 'assignDriver'])->name('delivery.driver');
     Route::post('/delivery/{order}/transition', [DeliveryController::class, 'transition'])->name('delivery.transition');
+
+    // BI & analytics (feature-gated on the 'bi_analytics' entitlement, read-only).
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
 
     // Spa & wellness (feature-gated on the 'spa_wellness' entitlement).
     Route::get('/spa', [SpaController::class, 'index'])->name('spa.index');

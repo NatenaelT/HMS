@@ -142,7 +142,7 @@ class ErpModuleSeeder extends Seeder
 
             // Digital & enterprise administration
             ['website_cms', $D, 'Website Builder and CMS', 'ድረ-ገጽ ገንቢ እና CMS', 'production_ready', 'implemented', null, 'window'],
-            ['bi_analytics', $D, 'Business Intelligence and Analytics', 'የንግድ ኢንተለጀንስ እና ትንታኔ', 'planned', 'not_started', null, 'presentation-chart'],
+            ['bi_analytics', $D, 'Business Intelligence and Analytics', 'የንግድ ኢንተለጀንስ እና ትንታኔ', 'production_ready', 'implemented', 'bi_analytics', 'presentation-chart'],
             ['multi_property', $D, 'Multi-Property Management', 'የብዙ ንብረት አስተዳደር', 'beta', 'in_progress', 'multi_property', 'building-office-2'],
             ['integration_devices', $D, 'Integration and Device Management', 'ውህደት እና መሣሪያ አስተዳደር', 'beta', 'in_progress', 'lan_edge', 'cpu-chip'],
             ['saas_admin', $D, 'SaaS Administration', 'የSaaS አስተዳደር', 'production_ready', 'implemented', null, 'cog'],
