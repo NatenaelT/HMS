@@ -26,6 +26,7 @@ use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
+use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
@@ -150,6 +151,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
+    // Tenant add-on lifecycle: buy / change qty / renew / cancel (spec §21).
+    Route::get('/addons', [TenantAddonController::class, 'index'])->name('addons.index');
+    Route::post('/addons/purchase', [TenantAddonController::class, 'purchase'])->name('addons.purchase');
+    Route::post('/addons/{tenantAddon}/quantity', [TenantAddonController::class, 'changeQuantity'])->whereNumber('tenantAddon')->name('addons.quantity');
+    Route::post('/addons/{tenantAddon}/renew', [TenantAddonController::class, 'renew'])->whereNumber('tenantAddon')->name('addons.renew');
+    Route::post('/addons/{tenantAddon}/cancel', [TenantAddonController::class, 'cancel'])->whereNumber('tenantAddon')->name('addons.cancel');
 
     // Tenant admin dashboard (brief §17): live overview for the acting tenant.
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');

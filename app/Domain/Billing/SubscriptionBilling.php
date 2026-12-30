@@ -11,6 +11,7 @@ use App\Domain\Billing\Models\EntitlementLease;
 use App\Domain\Billing\Models\PaymentAttempt;
 use App\Domain\Billing\Models\ProviderEvent;
 use App\Domain\Billing\Models\SubscriptionReceipt;
+use App\Domain\Commercial\AddonLifecycleService;
 use App\Domain\Commercial\Models\PlanVersion;
 use App\Domain\Commercial\Models\Subscription;
 use App\Domain\Tenancy\Models\Tenant;
@@ -33,6 +34,7 @@ final class SubscriptionBilling
     public function __construct(
         private readonly PaymentGateway $gateway,
         private readonly TenantContext $context,
+        private readonly AddonLifecycleService $addons,
     ) {}
 
     /** Server-priced invoice with an immutable snapshot of plan terms (BIL-01). */
@@ -182,8 +184,12 @@ final class SubscriptionBilling
                 $attempt->update(['status' => 'confirmed']);
                 $locked->update(['status' => 'paid', 'paid_at' => now()]);
 
-                $this->activateSubscription($tenant, $locked->planVersion);
-                $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                if ($this->isAddonInvoice($locked)) {
+                    $this->addons->activateForInvoice($tenant, $locked);
+                } else {
+                    $this->activateSubscription($tenant, $locked->planVersion);
+                    $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                }
                 $this->issueReceipt($tenant, $locked, $attempt);
 
                 Audit::record(
@@ -218,8 +224,12 @@ final class SubscriptionBilling
                 }
 
                 $locked->update(['status' => 'paid', 'paid_at' => now()]);
-                $this->activateSubscription($tenant, $locked->planVersion);
-                $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                if ($this->isAddonInvoice($locked)) {
+                    $this->addons->activateForInvoice($tenant, $locked);
+                } else {
+                    $this->activateSubscription($tenant, $locked->planVersion);
+                    $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                }
                 $this->issueReceipt($tenant, $locked, null, $method, $reference);
 
                 Audit::record(
@@ -333,6 +343,12 @@ final class SubscriptionBilling
             'issued_at' => now(),
             'expires_at' => $this->nextPeriodEnd($planVersion->billing_period),
         ]);
+    }
+
+    /** An add-on invoice activates a tenant add-on, not the subscription plan. */
+    private function isAddonInvoice(BillingInvoice $invoice): bool
+    {
+        return ($invoice->snapshot['kind'] ?? null) === 'addon';
     }
 
     private function nextPeriodEnd(string $period): Carbon
