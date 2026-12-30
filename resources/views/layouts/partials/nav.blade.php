@@ -40,6 +40,9 @@
         <a class="navlink {{ $active('billing.*') }}" href="{{ route('billing.index') }}"><span class="ic"><x-icon name="billing"/></span> Subscription</a>
         <a class="navlink {{ $active('addons.*') }}" href="{{ route('addons.index') }}"><span class="ic"><x-icon name="plans"/></span> Add-ons</a>
     @endif
+    @if ($can('support.view'))
+        <a class="navlink {{ $active('support.*') }}" href="{{ route('support.index') }}"><span class="ic"><x-icon name="sparkle"/></span> Support</a>
+    @endif
 
     @if ($can('tenant.settings.manage') || $can('structure.view') || $can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
         <div class="sidebar__section">Site &amp; settings</div>
@@ -56,6 +59,7 @@
 @endif
 
 @if ($canPlatform('platform.tenants.view'))
+    {{-- Spec §38: grouped platform navigation. --}}
     <div class="sidebar__section">Platform</div>
     @if ($canPlatform('platform.health.view'))
         <a class="navlink {{ $active('platform.dashboard') }}" href="{{ route('platform.dashboard') }}"><span class="ic"><x-icon name="overview"/></span> Dashboard</a>
@@ -65,29 +69,59 @@
     @if ($canPlatform('platform.tenants.manage'))
         <a class="navlink {{ $active('platform.provisioning', 'platform.provisioning.*') }}" href="{{ route('platform.provisioning') }}"><span class="ic"><x-icon name="sparkle"/></span> Provisioning</a>
     @endif
+
+    <div class="sidebar__section">Products</div>
     <a class="navlink {{ $active('platform.plans') }}" href="{{ route('platform.plans') }}"><span class="ic"><x-icon name="plans"/></span> Plans &amp; pricing</a>
     @if ($canPlatform('platform.modules.view') || $canPlatform('platform.modules.manage'))
         <a class="navlink {{ $active('platform.modules', 'platform.modules.*') }}" href="{{ route('platform.modules') }}"><span class="ic"><x-icon name="registry"/></span> Module registry</a>
     @endif
     <a class="navlink {{ $active('platform.packages', 'platform.packages.*') }}" href="{{ route('platform.packages') }}"><span class="ic"><x-icon name="plans"/></span> Packages</a>
     <a class="navlink {{ $active('platform.addons', 'platform.addons.*') }}" href="{{ route('platform.addons') }}"><span class="ic"><x-icon name="sparkle"/></span> Add-ons</a>
+
     @if ($canPlatform('billing.view') || $canPlatform('billing.manage'))
+        <div class="sidebar__section">Billing</div>
         <a class="navlink {{ $active('platform.subscriptions', 'platform.subscriptions.*') }}" href="{{ route('platform.subscriptions') }}"><span class="ic"><x-icon name="billing"/></span> Subscriptions</a>
-        <a class="navlink {{ $active('platform.integrations.chapa') }}" href="{{ route('platform.integrations.chapa') }}"><span class="ic"><x-icon name="billing"/></span> Chapa integration</a>
+        <a class="navlink {{ $active('platform.billing.dashboard') }}" href="{{ route('platform.billing.dashboard') }}"><span class="ic"><x-icon name="overview"/></span> Billing dashboard</a>
     @endif
-    @if ($canPlatform('platform.domains.manage'))
-        <a class="navlink {{ $active('platform.domains') }}" href="{{ route('platform.domains') }}"><span class="ic"><x-icon name="domains"/></span> Domains</a>
+
+    @if ($canPlatform('platform.sales.view'))
+        <div class="sidebar__section">Sales CRM</div>
+        <a class="navlink {{ $active('platform.sales', 'platform.sales.*') }}" href="{{ route('platform.sales') }}"><span class="ic"><x-icon name="sparkle"/></span> Pipeline</a>
     @endif
-    @if ($canPlatform('platform.audit.view'))
-        <a class="navlink {{ $active('platform.audit') }}" href="{{ route('platform.audit') }}"><span class="ic"><x-icon name="shield"/></span> Audit logs</a>
+
+    @if ($canPlatform('platform.support.view'))
+        <div class="sidebar__section">Support</div>
+        <a class="navlink {{ $active('platform.support', 'platform.support.*') }}" href="{{ route('platform.support') }}"><span class="ic"><x-icon name="sparkle"/></span> Support desk</a>
     @endif
-    @if ($canPlatform('platform.users.manage'))
-        <a class="navlink {{ $active('platform.users', 'platform.users.*') }}" href="{{ route('platform.users') }}"><span class="ic"><x-icon name="user"/></span> Platform users</a>
+
+    @if (($canPlatform('billing.view') || $canPlatform('billing.manage')) || $canPlatform('platform.domains.manage'))
+        <div class="sidebar__section">Integrations</div>
+        @if ($canPlatform('billing.view') || $canPlatform('billing.manage'))
+            <a class="navlink {{ $active('platform.integrations.chapa') }}" href="{{ route('platform.integrations.chapa') }}"><span class="ic"><x-icon name="billing"/></span> Chapa integration</a>
+        @endif
+        @if ($canPlatform('platform.domains.manage'))
+            <a class="navlink {{ $active('platform.domains') }}" href="{{ route('platform.domains') }}"><span class="ic"><x-icon name="domains"/></span> Domains</a>
+        @endif
     @endif
-    @if ($canPlatform('platform.cms.manage'))
-        <a class="navlink {{ $active('platform.cms', 'platform.cms.*') }}" href="{{ route('platform.cms') }}"><span class="ic"><x-icon name="website"/></span> Website content</a>
+
+    @if ($canPlatform('billing.view') || $canPlatform('billing.manage'))
+        <div class="sidebar__section">Reports</div>
+        <a class="navlink {{ $active('platform.billing.export') }}" href="{{ route('platform.billing.dashboard') }}#reports"><span class="ic"><x-icon name="finance"/></span> Financial reports</a>
     @endif
-    @if ($canPlatform('platform.masterdata.manage'))
-        <a class="navlink {{ $active('platform.masterdata', 'platform.masterdata.*') }}" href="{{ route('platform.masterdata') }}"><span class="ic"><x-icon name="registry"/></span> Master data</a>
+
+    @if ($canPlatform('platform.audit.view') || $canPlatform('platform.users.manage') || $canPlatform('platform.cms.manage') || $canPlatform('platform.masterdata.manage'))
+        <div class="sidebar__section">Administration</div>
+        @if ($canPlatform('platform.users.manage'))
+            <a class="navlink {{ $active('platform.users', 'platform.users.*') }}" href="{{ route('platform.users') }}"><span class="ic"><x-icon name="user"/></span> Platform users</a>
+        @endif
+        @if ($canPlatform('platform.cms.manage'))
+            <a class="navlink {{ $active('platform.cms', 'platform.cms.*') }}" href="{{ route('platform.cms') }}"><span class="ic"><x-icon name="website"/></span> Website content</a>
+        @endif
+        @if ($canPlatform('platform.masterdata.manage'))
+            <a class="navlink {{ $active('platform.masterdata', 'platform.masterdata.*') }}" href="{{ route('platform.masterdata') }}"><span class="ic"><x-icon name="registry"/></span> Master data</a>
+        @endif
+        @if ($canPlatform('platform.audit.view'))
+            <a class="navlink {{ $active('platform.audit') }}" href="{{ route('platform.audit') }}"><span class="ic"><x-icon name="shield"/></span> Audit logs</a>
+        @endif
     @endif
 @endif

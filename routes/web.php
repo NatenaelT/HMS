@@ -11,7 +11,10 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformBillingDashboardController;
 use App\Http\Controllers\Platform\PlatformChapaController;
+use App\Http\Controllers\Platform\PlatformSalesController;
+use App\Http\Controllers\Platform\PlatformSupportController;
 use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
@@ -26,6 +29,7 @@ use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
+use App\Http\Controllers\Tenant\SupportController;
 use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
@@ -151,6 +155,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
+    // Tenant support centre (spec §29).
+    Route::get('/support', [SupportController::class, 'index'])->name('support.index');
+    Route::post('/support', [SupportController::class, 'store'])->name('support.store');
+    Route::get('/support/{ticket}', [SupportController::class, 'show'])->whereNumber('ticket')->name('support.show');
+    Route::post('/support/{ticket}/reply', [SupportController::class, 'reply'])->whereNumber('ticket')->name('support.reply');
+    Route::post('/support/{ticket}/rate', [SupportController::class, 'rate'])->whereNumber('ticket')->name('support.rate');
 
     // Tenant add-on lifecycle: buy / change qty / renew / cancel (spec §21).
     Route::get('/addons', [TenantAddonController::class, 'index'])->name('addons.index');
@@ -293,6 +304,30 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
+
+    // Platform billing dashboard (§30) + financial reports/exports (§32).
+    Route::get('/billing-dashboard', [PlatformBillingDashboardController::class, 'index'])->name('platform.billing.dashboard');
+    Route::get('/billing-dashboard/export/{report}', [PlatformBillingDashboardController::class, 'export'])->name('platform.billing.export');
+
+    // Platform support desk — cross-tenant ticket triage (spec §29).
+    Route::get('/support', [PlatformSupportController::class, 'index'])->name('platform.support');
+    Route::get('/support/{ticket}', [PlatformSupportController::class, 'show'])->whereNumber('ticket')->name('platform.support.show');
+    Route::post('/support/{ticket}/reply', [PlatformSupportController::class, 'reply'])->whereNumber('ticket')->name('platform.support.reply');
+    Route::post('/support/{ticket}/assign', [PlatformSupportController::class, 'assign'])->whereNumber('ticket')->name('platform.support.assign');
+    Route::post('/support/{ticket}/resolve', [PlatformSupportController::class, 'resolve'])->whereNumber('ticket')->name('platform.support.resolve');
+    Route::post('/support/{ticket}/close', [PlatformSupportController::class, 'close'])->whereNumber('ticket')->name('platform.support.close');
+
+    // Betanor sales CRM: leads → opportunities → quotations/contracts → tenant (§27, §28).
+    Route::get('/sales', [PlatformSalesController::class, 'index'])->name('platform.sales');
+    Route::post('/sales/leads', [PlatformSalesController::class, 'storeLead'])->name('platform.sales.leads.store');
+    Route::post('/sales/leads/{lead}/qualify', [PlatformSalesController::class, 'qualifyLead'])->whereNumber('lead')->name('platform.sales.leads.qualify');
+    Route::post('/sales/leads/{lead}/opportunity', [PlatformSalesController::class, 'openOpportunity'])->whereNumber('lead')->name('platform.sales.leads.opportunity');
+    Route::get('/sales/opportunities/{opportunity}', [PlatformSalesController::class, 'show'])->whereNumber('opportunity')->name('platform.sales.opportunity');
+    Route::post('/sales/opportunities/{opportunity}/advance', [PlatformSalesController::class, 'advance'])->whereNumber('opportunity')->name('platform.sales.advance');
+    Route::post('/sales/opportunities/{opportunity}/quotations', [PlatformSalesController::class, 'storeQuotation'])->whereNumber('opportunity')->name('platform.sales.quotations.store');
+    Route::post('/sales/quotations/{quotation}/send', [PlatformSalesController::class, 'sendQuotation'])->whereNumber('quotation')->name('platform.sales.quotations.send');
+    Route::post('/sales/quotations/{quotation}/decide', [PlatformSalesController::class, 'decideQuotation'])->whereNumber('quotation')->name('platform.sales.quotations.decide');
+    Route::post('/sales/opportunities/{opportunity}/convert', [PlatformSalesController::class, 'convert'])->whereNumber('opportunity')->name('platform.sales.convert');
 
     // Chapa payment-integration administration (spec §13).
     Route::get('/integrations/chapa', [PlatformChapaController::class, 'index'])->name('platform.integrations.chapa');
