@@ -94,6 +94,8 @@ final class PermissionRegistry
             'budget.manage' => ['module' => 'Finance', 'description' => 'Create budgets and set budgeted amounts'],
             'assets.view' => ['module' => 'Finance', 'description' => 'View the fixed-asset register and depreciation'],
             'assets.manage' => ['module' => 'Finance', 'description' => 'Register and dispose of fixed assets'],
+            'tax.view' => ['module' => 'Finance', 'description' => 'View tax rates and returns'],
+            'tax.manage' => ['module' => 'Finance', 'description' => 'Configure tax rates and file returns'],
 
             // CRM / events / loyalty
             'crm.customers.view' => ['module' => 'CRM', 'description' => 'View guest profiles and history'],
@@ -223,7 +225,7 @@ final class PermissionRegistry
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                     'receivables.view', 'receivables.manage', 'treasury.view', 'treasury.manage',
                     'budget.view', 'budget.manage',
-                    'assets.view', 'assets.manage',
+                    'assets.view', 'assets.manage', 'tax.view', 'tax.manage',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
@@ -271,7 +273,7 @@ final class PermissionRegistry
             'finance' => ['name' => 'Finance / Accountant', 'scope_level' => 'tenant', 'permissions' => [
                 'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                 'receivables.view', 'receivables.manage', 'treasury.view', 'treasury.manage',
-                'budget.view', 'budget.manage', 'assets.view', 'assets.manage',
+                'budget.view', 'budget.manage', 'assets.view', 'assets.manage', 'tax.view', 'tax.manage',
                 'billing.view', 'inventory.view',
             ]],
             'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => ['hr.view', 'hr.manage', 'hr.payroll.run']],

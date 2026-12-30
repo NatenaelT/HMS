@@ -52,6 +52,7 @@ use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\SustainabilityController;
+use App\Http\Controllers\Tenant\TaxController;
 use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\TreasuryController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
@@ -216,6 +217,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/fixed-assets', [FixedAssetController::class, 'index'])->name('assets.index');
     Route::post('/fixed-assets', [FixedAssetController::class, 'store'])->name('assets.store');
     Route::post('/fixed-assets/{asset}/dispose', [FixedAssetController::class, 'dispose'])->name('assets.dispose');
+
+    // Tax & fiscal (feature-gated on the 'tax_fiscal' entitlement).
+    Route::get('/tax', [TaxController::class, 'index'])->name('tax.index');
+    Route::post('/tax/rates', [TaxController::class, 'storeRate'])->name('tax.rates.store');
+    Route::post('/tax/filings', [TaxController::class, 'storeFiling'])->name('tax.filings.store');
+    Route::post('/tax/filings/{filing}/advance', [TaxController::class, 'advanceFiling'])->name('tax.filings.advance');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
