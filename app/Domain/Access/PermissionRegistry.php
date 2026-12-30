@@ -31,6 +31,8 @@ final class PermissionRegistry
             'platform.users.manage' => ['module' => 'SaaS', 'description' => 'Manage platform staff accounts and roles'],
             'platform.masterdata.manage' => ['module' => 'SaaS', 'description' => 'Manage platform reference catalogues (master data)'],
             'platform.cms.manage' => ['module' => 'SaaS', 'description' => 'Manage the commercial website content (platform CMS)'],
+            'platform.sales.view' => ['module' => 'Sales', 'description' => 'View the Betanor sales CRM (leads, opportunities, quotations, contracts)'],
+            'platform.sales.manage' => ['module' => 'Sales', 'description' => 'Manage the sales pipeline and convert won deals to tenants'],
 
             // Billing
             'billing.view' => ['module' => 'Billing', 'description' => 'View invoices and payment attempts'],
@@ -134,6 +136,7 @@ final class PermissionRegistry
                     'platform.modules.view', 'platform.modules.manage', 'platform.domains.manage',
                     'platform.health.view', 'platform.audit.view', 'billing.view', 'billing.manage',
                     'platform.masterdata.manage', 'platform.cms.manage',
+                    'platform.sales.view', 'platform.sales.manage',
                 ],
             ],
             'billing_officer' => [
@@ -146,7 +149,7 @@ final class PermissionRegistry
                 'name' => 'Sales Officer',
                 'scope_level' => 'platform',
                 'platform' => true,
-                'permissions' => ['platform.tenants.view', 'platform.tenants.manage', 'platform.health.view'],
+                'permissions' => ['platform.tenants.view', 'platform.tenants.manage', 'platform.health.view', 'platform.sales.view', 'platform.sales.manage'],
             ],
             'support_officer' => [
                 'name' => 'Technical Support Officer',
