@@ -35,6 +35,7 @@ use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
+use App\Http\Controllers\Tenant\FixedAssetController;
 use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
@@ -210,6 +211,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/budgets/{budget}', [BudgetController::class, 'show'])->name('budgets.show');
     Route::post('/budgets/{budget}/lines', [BudgetController::class, 'storeLine'])->name('budgets.lines.store');
     Route::patch('/budgets/{budget}/status', [BudgetController::class, 'updateStatus'])->name('budgets.status');
+
+    // Fixed assets (feature-gated on the 'fixed_assets' entitlement).
+    Route::get('/fixed-assets', [FixedAssetController::class, 'index'])->name('assets.index');
+    Route::post('/fixed-assets', [FixedAssetController::class, 'store'])->name('assets.store');
+    Route::post('/fixed-assets/{asset}/dispose', [FixedAssetController::class, 'dispose'])->name('assets.dispose');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

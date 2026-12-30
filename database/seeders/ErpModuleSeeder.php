@@ -117,7 +117,7 @@ class ErpModuleSeeder extends Seeder
             ['procurement', $F, 'Procurement', 'ግዥ', 'production_ready', 'implemented', 'procurement', 'shopping-cart'],
             ['supplier_management', $F, 'Supplier Management', 'የአቅራቢ አስተዳደር', 'beta', 'implemented', 'procurement', 'truck'],
             ['inventory', $F, 'Inventory and Warehouse', 'የቁሳቁስ እና መጋዘን', 'production_ready', 'implemented', 'inventory', 'archive-box'],
-            ['fixed_assets', $F, 'Fixed Asset Management', 'የቋሚ ንብረት አስተዳደር', 'planned', 'not_started', null, 'wrench'],
+            ['fixed_assets', $F, 'Fixed Asset Management', 'የቋሚ ንብረት አስተዳደር', 'production_ready', 'implemented', 'fixed_assets', 'wrench'],
             ['tax_fiscal', $F, 'Tax and Fiscal Management', 'የግብር እና ፊስካል አስተዳደር', 'planned', 'not_started', null, 'receipt-percent'],
 
             // Luxury guest experience
