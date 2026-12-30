@@ -8,12 +8,14 @@ use App\Domain\Commercial\Exceptions\FeatureNotEntitledException;
 use App\Domain\Commercial\Exceptions\QuotaExceededException;
 use App\Domain\Commercial\Models\CapacityMeter;
 use App\Domain\Commercial\Models\Subscription;
+use App\Domain\Commercial\Models\TenantAddon;
 use App\Domain\Commercial\Models\UsageMeterEvent;
 use App\Domain\Tenancy\Models\Outlet;
 use App\Domain\Tenancy\Models\Property;
 use App\Domain\Tenancy\Models\Tenant;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * Enforces feature entitlements and capacity limits on the SERVER (SRS §4,
@@ -47,9 +49,13 @@ final class QuotaService
     {
         $subscription = $this->activeSubscription($tenant);
 
-        return $subscription !== null
-            && $subscription->isEntitled()
-            && $subscription->planVersion->hasFeature($featureKey);
+        if ($subscription === null || ! $subscription->isEntitled()) {
+            return false;
+        }
+
+        // Plan grant, or an active module add-on that unlocks this feature (§21).
+        return $subscription->planVersion->hasFeature($featureKey)
+            || $this->activeAddonFeatureKeys($tenant)->contains($featureKey);
     }
 
     public function requireFeature(Tenant $tenant, string $featureKey): void
@@ -160,12 +166,35 @@ final class QuotaService
             ->first();
 
         if ($override !== null && $override->{$column} !== null) {
-            return (int) $override->{$column};
+            $base = (int) $override->{$column};
+        } else {
+            $planLimit = $subscription->planVersion->limits->firstWhere('capacity_meter_id', $meter->id);
+            if ($planLimit?->{$column} === null) {
+                return null; // unlimited — an add-on top-up cannot narrow it
+            }
+            $base = (int) $planLimit->{$column};
         }
 
-        $planLimit = $subscription->planVersion->limits->firstWhere('capacity_meter_id', $meter->id);
+        // Active capacity add-ons top up this meter's limit by their quantity (§21).
+        return $base + $this->addonCapacityBonus($tenant, $meterKey);
+    }
 
-        return $planLimit?->{$column} !== null ? (int) $planLimit->{$column} : null;
+    /** Units of extra capacity on `$meterKey` granted by active add-ons. */
+    private function addonCapacityBonus(Tenant $tenant, string $meterKey): int
+    {
+        return (int) $this->context->withTenant($tenant, fn () => TenantAddon::query()
+            ->whereIn('state', TenantAddon::ACTIVE_STATES)
+            ->where('capacity_meter_key', $meterKey)
+            ->sum('quantity'));
+    }
+
+    /** @return Collection<int, string> feature keys from active module add-ons */
+    private function activeAddonFeatureKeys(Tenant $tenant): Collection
+    {
+        return $this->context->withTenant($tenant, fn () => TenantAddon::query()
+            ->whereIn('state', TenantAddon::ACTIVE_STATES)
+            ->whereNotNull('feature_key')
+            ->pluck('feature_key'));
     }
 
     /** @var array<string, CapacityMeter|null> */

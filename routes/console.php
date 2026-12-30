@@ -24,3 +24,9 @@ Schedule::command('betanor:reconcile-billing')
 Schedule::command('betanor:expire-holds')
     ->everyFiveMinutes()
     ->withoutOverlapping();
+
+// Daily subscription lifecycle automation: expiry, grace policy, renewal
+// reminders (spec §17/§18/§34). Idempotent + overlap-protected.
+Schedule::command('betanor:subscription-maintenance')
+    ->dailyAt('02:00')
+    ->withoutOverlapping();

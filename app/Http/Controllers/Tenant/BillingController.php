@@ -8,9 +8,12 @@ use App\Domain\Access\AccessManager;
 use App\Domain\Billing\Models\BillingInvoice;
 use App\Domain\Billing\Models\PaymentAttempt;
 use App\Domain\Billing\SubscriptionBilling;
+use App\Domain\Commercial\CheckoutService;
+use App\Domain\Commercial\Exceptions\CheckoutException;
 use App\Domain\Commercial\Models\Plan;
 use App\Domain\Commercial\Models\PlanVersion;
 use App\Domain\Commercial\Models\Subscription;
+use App\Domain\Commercial\PricingCalculator;
 use App\Domain\Commercial\SubscriptionPortalService;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +35,7 @@ class BillingController
         private readonly SubscriptionBilling $billing,
         private readonly TenantContext $context,
         private readonly SubscriptionPortalService $portal,
+        private readonly CheckoutService $checkout,
     ) {}
 
     public function index(): View
@@ -71,11 +75,26 @@ class BillingController
                 'required', 'integer',
                 Rule::exists('plan_versions', 'id')->where('state', 'published'),
             ],
+            'billing_cycle' => ['nullable', 'string', Rule::in(PricingCalculator::CYCLES)],
+            'addons' => ['nullable', 'array'],
+            'addons.*.code' => ['required_with:addons', 'string'],
+            'addons.*.quantity' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'promo_code' => ['nullable', 'string', 'max:64'],
         ]);
 
         $planVersion = PlanVersion::findOrFail((int) $data['plan_version_id']);
+        $cycle = $data['billing_cycle'] ?? 'monthly';
+        $addons = array_values($data['addons'] ?? []);
 
-        $invoice = $this->billing->createInvoice($tenant, $planVersion);
+        try {
+            // Store a permanent, server-priced quotation snapshot before payment
+            // (spec §6/§9), then invoice its total. The browser never sets a price.
+            $quotation = $this->checkout->quote($tenant, $planVersion, $cycle, $addons, Auth::id(), $data['promo_code'] ?? null);
+            $invoice = $this->checkout->convertToInvoice($quotation);
+        } catch (CheckoutException $e) {
+            return back()->withErrors(['plan_version_id' => $e->getMessage()]);
+        }
+
         $attempt = $this->billing->startCheckout($invoice);
 
         // Redirect to the hosted checkout (the labelled simulator in non-prod).

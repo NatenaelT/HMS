@@ -21,12 +21,13 @@ use Illuminate\Support\Carbon;
  */
 class SubscriptionAdminService
 {
-    /** State machine the admin may drive directly (billing verifies real payment). */
-    public const STATES = ['trial', 'active', 'grace', 'restricted', 'suspended', 'canceled', 'expired'];
+    /** Full lifecycle state set (spec §16); transitions are guarded by SubscriptionLifecycle. */
+    public const STATES = SubscriptionLifecycle::STATES;
 
     public function __construct(
         private readonly TenantContext $context,
         private readonly SubscriptionBilling $billing,
+        private readonly SubscriptionLifecycle $lifecycle,
     ) {}
 
     public function changePlan(Subscription $subscription, PlanVersion $target, ?string $reason = null): Subscription
@@ -71,19 +72,9 @@ class SubscriptionAdminService
 
     public function transition(Subscription $subscription, string $state, ?string $reason = null): Subscription
     {
-        if (! in_array($state, self::STATES, true)) {
-            throw new SubscriptionAdminException("Unknown subscription state: {$state}.");
-        }
-        $from = $subscription->state;
-
-        $this->onTenant($subscription, fn () => $subscription->update(['state' => $state]));
-
-        Audit::record('platform.subscription.state_changed', $subscription->tenant_id, 'subscription', (string) $subscription->id, $reason, [
-            'from' => $from,
-            'to' => $state,
-        ]);
-
-        return $subscription->refresh();
+        // Delegate to the guarded state machine (spec §16): illegal jumps are
+        // rejected, the change is stamped atomically and audited.
+        return $this->lifecycle->transition($subscription, $state, $reason);
     }
 
     /** Generate an OPEN subscription invoice for the current plan version (never paid here). */

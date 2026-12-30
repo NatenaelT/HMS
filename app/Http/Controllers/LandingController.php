@@ -8,8 +8,10 @@ use App\Domain\Commercial\Models\Plan;
 use App\Domain\Commercial\Models\Subscription;
 use App\Domain\Localization\LocaleResolver;
 use App\Domain\Localization\Models\UserLocalePreference;
+use App\Domain\Registry\HostResolution;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Http\Controllers\Commercial\CommercialController;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,9 +20,16 @@ use Illuminate\View\View;
 
 class LandingController
 {
-    public function index(TenantContext $context, LocaleResolver $locales): View
+    public function index(Request $request, TenantContext $context, LocaleResolver $locales, CommercialController $commercial): View
     {
         $tenant = $context->tenant();
+
+        // On the commercial host (hospitality.betanor.et), guests see the public
+        // marketing site rather than the console sign-in overview (spec §3).
+        $resolution = app()->bound('betanor.host_resolution') ? app('betanor.host_resolution') : null;
+        if (! Auth::check() && $resolution instanceof HostResolution && $resolution->type === HostResolution::BILLING) {
+            return $commercial->home($request);
+        }
 
         if ($tenant !== null) {
             $locale = $locales->resolve(Auth::user(), $tenant);
