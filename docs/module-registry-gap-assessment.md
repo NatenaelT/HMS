@@ -184,19 +184,27 @@ MariaDB and Pint-clean before merge. A module's registry status flips to
 `implemented` / `production_ready` **only** when its slice lands, so nothing is
 ever advertised as ready before it is.
 
-## 6. Status after increments 1–4 (20 modules delivered)
+## 6. Status after increments 1–4 (23 modules delivered)
 
-Delivered and tested: slices 1–20 above. Increments 1–2 (slices 1–13) are
-merged; increment 3/4 (slices 14–20) is in PR #31. Full suite green at 370
-tests / 1112 assertions on MariaDB.
+Delivered and tested: slices 1–23. Increments 1–3 (slices 1–20) are merged into
+the default branch; increment 4 (slices 21–23 — Workforce Management, Food
+Delivery & Tracking, BI & Analytics) is in its own PR. Full suite green at 381
+tests / 1143 assertions on MariaDB, Pint clean.
 
 **Remaining registry modules and how they should be scoped (honesty rule — do
 not flip to `production_ready` until genuinely ready):**
 
-- **Honest additive slices, buildable in-house the same way** — Workforce
-  Management (rostering/shifts), Food Delivery & Tracking (delivery orders +
-  driver dispatch), Guest Experience Portal (self-service requests), BI &
-  Analytics (dashboards over existing tenant data).
+- **Delivered in increment 4** — Workforce Management (leave requests with
+  overlap guard + read-only roster over existing HR shifts), Food Delivery &
+  Tracking (delivery orders with snapshot line prices + driver dispatch
+  lifecycle), BI & Analytics (period P&L and revenue-by-account read live from
+  the posted GL).
+- **Guest Experience Portal — deliberately not shipped as a console.** The real
+  value of this module is a *guest-facing* self-service channel (tokened page
+  for in-stay requests). The existing Concierge module already owns the
+  staff-side guest-request lifecycle, so a second admin console would duplicate
+  it without adding the guest channel. Left `planned` pending a scoping decision
+  on the guest-facing surface rather than shipped as a thin duplicate.
 - **Need external integration or a larger scoping decision — left `planned`
   deliberately** — Channel Management (OTA/channel sync needs third-party OTA
   APIs), Revenue Management (dynamic pricing/rate optimisation), and any true

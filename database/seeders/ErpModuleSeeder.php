@@ -105,7 +105,7 @@ class ErpModuleSeeder extends Seeder
             ['recipe_costing', $R, 'Recipe and Food Costing', 'የምግብ አሰራር እና ወጪ ስሌት', 'production_ready', 'implemented', 'inventory', 'book-open'],
             ['room_service', $R, 'Room Service', 'የክፍል አገልግሎት', 'production_ready', 'implemented', 'room_service', 'truck'],
             ['banquet_catering', $R, 'Banquet and Catering', 'የድግስ እና ምግብ አቅርቦት', 'beta', 'implemented', 'events', 'cake'],
-            ['food_delivery', $R, 'Food Delivery and Tracking', 'የምግብ አቅርቦት እና ክትትል', 'planned', 'not_started', null, 'map-pin'],
+            ['food_delivery', $R, 'Food Delivery and Tracking', 'የምግብ አቅርቦት እና ክትትል', 'production_ready', 'implemented', 'food_delivery', 'map-pin'],
             ['food_safety', $R, 'Food Safety Management', 'የምግብ ደህንነት አስተዳደር', 'production_ready', 'implemented', 'food_safety', 'shield-check'],
 
             // Finance & enterprise resources
@@ -133,7 +133,7 @@ class ErpModuleSeeder extends Seeder
 
             // Human resources & compliance
             ['hr', $P, 'Human Resource Management', 'የሰው ኃይል አስተዳደር', 'production_ready', 'implemented', 'hr', 'user-group'],
-            ['workforce_management', $P, 'Workforce Management', 'የሠራተኛ ኃይል አስተዳደር', 'beta', 'in_progress', 'hr', 'clock'],
+            ['workforce_management', $P, 'Workforce Management', 'የሠራተኛ ኃይል አስተዳደር', 'production_ready', 'implemented', 'workforce_management', 'clock'],
             ['payroll', $P, 'Payroll Management', 'የደመወዝ አስተዳደር', 'production_ready', 'implemented', 'hr', 'currency-dollar'],
             ['engineering_maintenance', $P, 'Engineering and Maintenance', 'ኢንጂነሪንግ እና ጥገና', 'production_ready', 'implemented', 'maintenance', 'wrench-screwdriver'],
             ['security_incident', $P, 'Security and Incident Management', 'ደህንነት እና አደጋ አስተዳደር', 'production_ready', 'implemented', 'security_incident', 'shield-exclamation'],
@@ -142,7 +142,7 @@ class ErpModuleSeeder extends Seeder
 
             // Digital & enterprise administration
             ['website_cms', $D, 'Website Builder and CMS', 'ድረ-ገጽ ገንቢ እና CMS', 'production_ready', 'implemented', null, 'window'],
-            ['bi_analytics', $D, 'Business Intelligence and Analytics', 'የንግድ ኢንተለጀንስ እና ትንታኔ', 'planned', 'not_started', null, 'presentation-chart'],
+            ['bi_analytics', $D, 'Business Intelligence and Analytics', 'የንግድ ኢንተለጀንስ እና ትንታኔ', 'production_ready', 'implemented', 'bi_analytics', 'presentation-chart'],
             ['multi_property', $D, 'Multi-Property Management', 'የብዙ ንብረት አስተዳደር', 'beta', 'in_progress', 'multi_property', 'building-office-2'],
             ['integration_devices', $D, 'Integration and Device Management', 'ውህደት እና መሣሪያ አስተዳደር', 'beta', 'in_progress', 'lan_edge', 'cpu-chip'],
             ['saas_admin', $D, 'SaaS Administration', 'የSaaS አስተዳደር', 'production_ready', 'implemented', null, 'cog'],

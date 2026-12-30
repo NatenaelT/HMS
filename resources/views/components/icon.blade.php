@@ -45,6 +45,7 @@
         'calendar'   => '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
         'bolt'       => '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
         'star'       => '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/>',
+        'pin'        => '<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
         'dot'        => '<circle cx="12" cy="12" r="4"/>',
     ];
     $d = $paths[$name] ?? $paths['dot'];

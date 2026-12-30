@@ -26,6 +26,7 @@ use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\AnalyticsController;
 use App\Http\Controllers\Tenant\BarController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Tenant\ComplianceController;
 use App\Http\Controllers\Tenant\ConciergeController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
+use App\Http\Controllers\Tenant\DeliveryController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FixedAssetController;
@@ -67,6 +69,7 @@ use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\TreasuryController;
 use App\Http\Controllers\Tenant\VipController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
+use App\Http\Controllers\Tenant\WorkforceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -168,6 +171,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
 
+    // Workforce management (feature-gated on the 'workforce_management' entitlement).
+    Route::get('/workforce', [WorkforceController::class, 'index'])->name('workforce.index');
+    Route::post('/workforce/leave', [WorkforceController::class, 'requestLeave'])->name('workforce.leave.request');
+    Route::post('/workforce/leave/{leaveRequest}/decide', [WorkforceController::class, 'decideLeave'])->name('workforce.leave.decide');
+
     // Engineering & maintenance (feature-gated on the 'maintenance' entitlement).
     Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::post('/maintenance/assets', [MaintenanceController::class, 'storeAsset'])->name('maintenance.assets.store');
@@ -257,6 +265,15 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/bar', [BarController::class, 'store'])->name('bar.store');
     Route::post('/bar/{tab}/items', [BarController::class, 'addItem'])->name('bar.items.add');
     Route::post('/bar/{tab}/action', [BarController::class, 'action'])->name('bar.action');
+
+    // Food delivery & tracking (feature-gated on the 'food_delivery' entitlement).
+    Route::get('/delivery', [DeliveryController::class, 'index'])->name('delivery.index');
+    Route::post('/delivery', [DeliveryController::class, 'store'])->name('delivery.store');
+    Route::post('/delivery/{order}/driver', [DeliveryController::class, 'assignDriver'])->name('delivery.driver');
+    Route::post('/delivery/{order}/transition', [DeliveryController::class, 'transition'])->name('delivery.transition');
+
+    // BI & analytics (feature-gated on the 'bi_analytics' entitlement, read-only).
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
 
     // Spa & wellness (feature-gated on the 'spa_wellness' entitlement).
     Route::get('/spa', [SpaController::class, 'index'])->name('spa.index');
