@@ -11,6 +11,7 @@ use App\Domain\Billing\SubscriptionBilling;
 use App\Domain\Commercial\Models\Plan;
 use App\Domain\Commercial\Models\PlanVersion;
 use App\Domain\Commercial\Models\Subscription;
+use App\Domain\Commercial\SubscriptionPortalService;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class BillingController
         private readonly AccessManager $access,
         private readonly SubscriptionBilling $billing,
         private readonly TenantContext $context,
+        private readonly SubscriptionPortalService $portal,
     ) {}
 
     public function index(): View
@@ -53,6 +55,7 @@ class BillingController
             'subscription' => $subscription,
             'plans' => $plans,
             'recentInvoices' => $recentInvoices,
+            'portal' => $this->portal->forTenant($tenant),
             'canManage' => $this->access->tenantAllows(Auth::user(), $tenant, 'billing.manage'),
         ]);
     }

@@ -258,6 +258,12 @@ textarea { min-height: 96px; resize: vertical; }
 .cap-row__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .list-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: 8px 0; border-bottom: 1px solid var(--line); }
 .list-row:last-child { border-bottom: 0; }
+
+/* Tick list for subscription entitlements (§25). */
+.tick-list { list-style: none; margin: 0; padding: 0; }
+.tick-list li { position: relative; padding-left: 22px; margin: 4px 0; }
+.tick-list li::before { content: "✓"; position: absolute; left: 0; color: var(--ok-fg, #1a7f4b); font-weight: 700; }
+.tick-list--muted li::before { content: "+"; color: var(--muted); }
 form.inline { display: inline; }
 
 /* ---- Tables ------------------------------------------------------------ */

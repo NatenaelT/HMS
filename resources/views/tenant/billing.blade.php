@@ -62,6 +62,72 @@
         @endif
     @endif
 
+    {{-- What your plan includes (brief §25) --}}
+    @if ($subscription)
+        <div class="grid grid--2" style="margin-top:var(--space-5)">
+            <div class="card stack">
+                <h2><x-icon name="registry" size="18"/> Included in your plan</h2>
+                @if (count($portal['modules']['included']))
+                    <ul class="tick-list">@foreach ($portal['modules']['included'] as $m)<li>{{ $m }}</li>@endforeach</ul>
+                @else<p class="muted">No modules listed for this plan.</p>@endif
+                @if (count($portal['modules']['optional']))
+                    <h3 class="muted small" style="margin-top:var(--space-3)">Optional (add-on)</h3>
+                    <ul class="tick-list tick-list--muted">@foreach ($portal['modules']['optional'] as $m)<li>{{ $m }}</li>@endforeach</ul>
+                @endif
+            </div>
+            <div class="card stack">
+                <h2><x-icon name="sparkle" size="18"/> Available add-ons</h2>
+                @forelse ($portal['addons'] as $addon)
+                    <div class="list-row">
+                        <span>{{ $addon->name }}</span>
+                        <span class="muted small">{{ number_format($addon->price_minor / 100, 2) }} {{ $addon->currency }}@if($addon->billing_frequency)/{{ $addon->billing_frequency }}@endif</span>
+                    </div>
+                @empty
+                    <p class="muted">No add-ons are offered for your plan right now.</p>
+                @endforelse
+                <p class="hint">To add capacity or an add-on, contact your account manager — paid entitlements can’t be changed here directly.</p>
+            </div>
+        </div>
+    @endif
+
+    {{-- Capacity usage (brief §25) --}}
+    @if (count($portal['capacity']))
+        <div class="card stack" style="margin-top:var(--space-5)">
+            <h2><x-icon name="health" size="18"/> Capacity usage</h2>
+            @foreach ($portal['capacity'] as $row)
+                <div class="cap-row">
+                    <div class="cap-row__head">
+                        <strong>{{ $row['label'] }}</strong>
+                        <span class="badge {{ $row['near'] ? 'badge--warn' : 'badge--muted' }}">{{ $row['usage'] }} / {{ $row['limit'] ?? '∞' }}</span>
+                    </div>
+                    <div class="progress"><div class="progress__bar" style="width:{{ $row['percent'] }}%"></div></div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- Payment history (brief §25) --}}
+    @if ($portal['payments']->isNotEmpty())
+        <div class="card stack" style="margin-top:var(--space-5)">
+            <h2><x-icon name="billing" size="18"/> Payment history</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Reference</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                    @foreach ($portal['payments'] as $pay)
+                        <tr>
+                            <td><code>{{ $pay->tx_ref }}</code></td>
+                            <td class="mono">{{ number_format($pay->amount_minor / 100, 2) }} {{ $pay->currency }}</td>
+                            <td><span class="badge {{ $pay->status === 'paid' ? 'badge--ok' : 'badge--muted' }}">{{ ucfirst($pay->status) }}</span></td>
+                            <td class="muted small">{{ $pay->created_at?->format('M j, Y') }}</td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     @if ($recentInvoices->isNotEmpty())
         <div class="card stack" style="margin-top:var(--space-5)">
             <h2><x-icon name="billing" size="18"/> Recent invoices</h2>
