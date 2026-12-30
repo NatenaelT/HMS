@@ -51,6 +51,7 @@ use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\ReceivablesController;
+use App\Http\Controllers\Tenant\ReservationController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
@@ -233,6 +234,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/tax/rates', [TaxController::class, 'storeRate'])->name('tax.rates.store');
     Route::post('/tax/filings', [TaxController::class, 'storeFiling'])->name('tax.filings.store');
     Route::post('/tax/filings/{filing}/advance', [TaxController::class, 'advanceFiling'])->name('tax.filings.advance');
+
+    // Table reservations (feature-gated on the 'table_reservation' entitlement).
+    Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::post('/reservations/{reservation}/transition', [ReservationController::class, 'transition'])->name('reservations.transition');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
