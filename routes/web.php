@@ -28,19 +28,27 @@ use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
+use App\Http\Controllers\Tenant\ComplianceController;
+use App\Http\Controllers\Tenant\ConciergeController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
+use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
+use App\Http\Controllers\Tenant\LaundryController;
+use App\Http\Controllers\Tenant\MaintenanceController;
+use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\RoleController;
+use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
+use App\Http\Controllers\Tenant\SustainabilityController;
 use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
@@ -136,6 +144,50 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/hr/employees', [HrController::class, 'storeEmployee'])->name('hr.employees.store');
     Route::post('/hr/employees/{employee}/shifts', [HrController::class, 'scheduleShift'])->name('hr.shifts.schedule');
     Route::post('/hr/payroll', [HrController::class, 'runPayroll'])->name('hr.payroll.run');
+
+    // Engineering & maintenance (feature-gated on the 'maintenance' entitlement).
+    Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
+    Route::post('/maintenance/assets', [MaintenanceController::class, 'storeAsset'])->name('maintenance.assets.store');
+    Route::post('/maintenance/work-orders', [MaintenanceController::class, 'storeOrder'])->name('maintenance.orders.store');
+    Route::post('/maintenance/work-orders/{order}/assign', [MaintenanceController::class, 'assign'])->name('maintenance.orders.assign');
+    Route::post('/maintenance/work-orders/{order}/transition', [MaintenanceController::class, 'transition'])->name('maintenance.orders.transition');
+    Route::post('/maintenance/preventive/run', [MaintenanceController::class, 'runPreventive'])->name('maintenance.preventive.run');
+
+    // Laundry & valet (feature-gated on the 'laundry' entitlement).
+    Route::get('/laundry', [LaundryController::class, 'index'])->name('laundry.index');
+    Route::post('/laundry/orders', [LaundryController::class, 'store'])->name('laundry.orders.store');
+    Route::post('/laundry/orders/{order}/transition', [LaundryController::class, 'transition'])->name('laundry.orders.transition');
+
+    // Minibar (feature-gated on the 'minibar' entitlement).
+    Route::get('/minibar', [MinibarController::class, 'index'])->name('minibar.index');
+    Route::post('/minibar/items', [MinibarController::class, 'storeItem'])->name('minibar.items.store');
+    Route::post('/minibar/consumptions', [MinibarController::class, 'postConsumption'])->name('minibar.consumptions.post');
+    Route::post('/minibar/consumptions/{consumption}', [MinibarController::class, 'updateConsumption'])->name('minibar.consumptions.update');
+
+    // Concierge & guest requests (feature-gated on the 'concierge' entitlement).
+    Route::get('/concierge', [ConciergeController::class, 'index'])->name('concierge.index');
+    Route::post('/concierge/requests', [ConciergeController::class, 'store'])->name('concierge.requests.store');
+    Route::post('/concierge/requests/{conciergeRequest}/assign', [ConciergeController::class, 'assign'])->name('concierge.requests.assign');
+    Route::post('/concierge/requests/{conciergeRequest}/transition', [ConciergeController::class, 'transition'])->name('concierge.requests.transition');
+
+    // Security & incident (feature-gated on the 'security_incident' entitlement).
+    Route::get('/security', [SecurityController::class, 'index'])->name('security.index');
+    Route::post('/security/incidents', [SecurityController::class, 'store'])->name('security.incidents.store');
+    Route::post('/security/incidents/{incident}/assign', [SecurityController::class, 'assign'])->name('security.incidents.assign');
+    Route::post('/security/incidents/{incident}/transition', [SecurityController::class, 'transition'])->name('security.incidents.transition');
+
+    // Food safety / HACCP (feature-gated on the 'food_safety' entitlement).
+    Route::get('/food-safety', [FoodSafetyController::class, 'index'])->name('food-safety.index');
+    Route::post('/food-safety/checks', [FoodSafetyController::class, 'store'])->name('food-safety.checks.store');
+
+    // Quality & compliance (feature-gated on the 'quality_compliance' entitlement).
+    Route::get('/compliance', [ComplianceController::class, 'index'])->name('compliance.index');
+    Route::post('/compliance/audits', [ComplianceController::class, 'store'])->name('compliance.audits.store');
+    Route::post('/compliance/audits/{audit}/transition', [ComplianceController::class, 'transition'])->name('compliance.audits.transition');
+
+    // Sustainability (feature-gated on the 'sustainability' entitlement).
+    Route::get('/sustainability', [SustainabilityController::class, 'index'])->name('sustainability.index');
+    Route::post('/sustainability/readings', [SustainabilityController::class, 'store'])->name('sustainability.readings.store');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

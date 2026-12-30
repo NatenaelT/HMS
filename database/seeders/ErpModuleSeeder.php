@@ -92,10 +92,10 @@ class ErpModuleSeeder extends Seeder
             ['revenue_management', $H, 'Revenue Management', 'የገቢ አስተዳደር', 'planned', 'not_started', null, 'chart-bar'],
             ['channel_management', $H, 'Channel Management', 'የማሰራጫ መስመሮች አስተዳደር', 'planned', 'not_started', null, 'share'],
             ['housekeeping', $H, 'Housekeeping', 'የክፍል ጽዳት', 'production_ready', 'implemented', 'pms', 'sparkles'],
-            ['laundry', $H, 'Laundry Management', 'የልብስ ማጠቢያ አስተዳደር', 'planned', 'not_started', null, 'beaker'],
-            ['minibar', $H, 'Minibar Management', 'ሚኒባር አስተዳደር', 'planned', 'not_started', null, 'cube'],
+            ['laundry', $H, 'Laundry Management', 'የልብስ ማጠቢያ አስተዳደር', 'production_ready', 'implemented', 'laundry', 'beaker'],
+            ['minibar', $H, 'Minibar Management', 'ሚኒባር አስተዳደር', 'production_ready', 'implemented', 'minibar', 'cube'],
             ['night_audit', $H, 'Night Audit', 'የሌሊት ኦዲት', 'production_ready', 'implemented', 'pms', 'moon'],
-            ['concierge', $H, 'Concierge and Butler Services', 'የኮንሲየርጅ እና አገልጋይ አገልግሎት', 'planned', 'not_started', null, 'bell'],
+            ['concierge', $H, 'Concierge and Butler Services', 'የኮንሲየርጅ እና አገልጋይ አገልግሎት', 'production_ready', 'implemented', 'concierge', 'bell'],
 
             // Restaurant operations
             ['pos', $R, 'Restaurant POS', 'የምግብ ቤት መሸጫ ነጥብ', 'production_ready', 'implemented', 'pos', 'calculator'],
@@ -106,7 +106,7 @@ class ErpModuleSeeder extends Seeder
             ['room_service', $R, 'Room Service', 'የክፍል አገልግሎት', 'beta', 'in_progress', null, 'truck'],
             ['banquet_catering', $R, 'Banquet and Catering', 'የድግስ እና ምግብ አቅርቦት', 'beta', 'implemented', 'events', 'cake'],
             ['food_delivery', $R, 'Food Delivery and Tracking', 'የምግብ አቅርቦት እና ክትትል', 'planned', 'not_started', null, 'map-pin'],
-            ['food_safety', $R, 'Food Safety Management', 'የምግብ ደህንነት አስተዳደር', 'planned', 'not_started', null, 'shield-check'],
+            ['food_safety', $R, 'Food Safety Management', 'የምግብ ደህንነት አስተዳደር', 'production_ready', 'implemented', 'food_safety', 'shield-check'],
 
             // Finance & enterprise resources
             ['financial_accounting', $F, 'Financial Accounting', 'የፋይናንስ ሒሳብ', 'production_ready', 'implemented', 'finance', 'banknotes'],
@@ -135,10 +135,10 @@ class ErpModuleSeeder extends Seeder
             ['hr', $P, 'Human Resource Management', 'የሰው ኃይል አስተዳደር', 'production_ready', 'implemented', 'hr', 'user-group'],
             ['workforce_management', $P, 'Workforce Management', 'የሠራተኛ ኃይል አስተዳደር', 'beta', 'in_progress', 'hr', 'clock'],
             ['payroll', $P, 'Payroll Management', 'የደመወዝ አስተዳደር', 'production_ready', 'implemented', 'hr', 'currency-dollar'],
-            ['engineering_maintenance', $P, 'Engineering and Maintenance', 'ኢንጂነሪንግ እና ጥገና', 'planned', 'not_started', null, 'wrench-screwdriver'],
-            ['security_incident', $P, 'Security and Incident Management', 'ደህንነት እና አደጋ አስተዳደር', 'planned', 'not_started', null, 'shield-exclamation'],
-            ['quality_compliance', $P, 'Quality and Compliance Management', 'ጥራት እና ተገዢነት አስተዳደር', 'planned', 'not_started', null, 'clipboard-check'],
-            ['sustainability', $P, 'Sustainability Management', 'የዘላቂነት አስተዳደር', 'planned', 'not_started', null, 'leaf'],
+            ['engineering_maintenance', $P, 'Engineering and Maintenance', 'ኢንጂነሪንግ እና ጥገና', 'production_ready', 'implemented', 'maintenance', 'wrench-screwdriver'],
+            ['security_incident', $P, 'Security and Incident Management', 'ደህንነት እና አደጋ አስተዳደር', 'production_ready', 'implemented', 'security_incident', 'shield-exclamation'],
+            ['quality_compliance', $P, 'Quality and Compliance Management', 'ጥራት እና ተገዢነት አስተዳደር', 'production_ready', 'implemented', 'quality_compliance', 'clipboard-check'],
+            ['sustainability', $P, 'Sustainability Management', 'የዘላቂነት አስተዳደር', 'production_ready', 'implemented', 'sustainability', 'leaf'],
 
             // Digital & enterprise administration
             ['website_cms', $D, 'Website Builder and CMS', 'ድረ-ገጽ ገንቢ እና CMS', 'production_ready', 'implemented', null, 'window'],

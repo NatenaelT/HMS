@@ -100,6 +100,39 @@ final class PermissionRegistry
             'hr.manage' => ['module' => 'HR', 'description' => 'Manage employees and work shifts'],
             'hr.payroll.run' => ['module' => 'HR', 'description' => 'Run and view payroll'],
 
+            // Engineering & maintenance
+            'maintenance.view' => ['module' => 'Maintenance', 'description' => 'View the asset register and work orders'],
+            'maintenance.manage' => ['module' => 'Maintenance', 'description' => 'Raise, assign and progress maintenance work orders'],
+            'maintenance.assets.manage' => ['module' => 'Maintenance', 'description' => 'Register and maintain the engineering asset register'],
+
+            // Laundry & valet
+            'laundry.view' => ['module' => 'Laundry', 'description' => 'View laundry and valet orders'],
+            'laundry.manage' => ['module' => 'Laundry', 'description' => 'Log and progress laundry and valet orders'],
+
+            // Minibar
+            'minibar.view' => ['module' => 'Minibar', 'description' => 'View minibar catalogue and consumption'],
+            'minibar.manage' => ['module' => 'Minibar', 'description' => 'Manage minibar items and post consumption'],
+
+            // Concierge & guest requests
+            'concierge.view' => ['module' => 'Concierge', 'description' => 'View guest service requests'],
+            'concierge.manage' => ['module' => 'Concierge', 'description' => 'Log, assign and complete guest service requests'],
+
+            // Security & incident
+            'security.view' => ['module' => 'Security', 'description' => 'View the security/incident log'],
+            'security.manage' => ['module' => 'Security', 'description' => 'Log, assign and resolve security incidents'],
+
+            // Food safety (HACCP)
+            'food_safety.view' => ['module' => 'Food Safety', 'description' => 'View food-safety (HACCP) checks'],
+            'food_safety.manage' => ['module' => 'Food Safety', 'description' => 'Record food-safety checks and corrective actions'],
+
+            // Quality & compliance
+            'compliance.view' => ['module' => 'Compliance', 'description' => 'View quality/compliance audits'],
+            'compliance.manage' => ['module' => 'Compliance', 'description' => 'Schedule, conduct and score audits'],
+
+            // Sustainability
+            'sustainability.view' => ['module' => 'Sustainability', 'description' => 'View sustainability readings'],
+            'sustainability.manage' => ['module' => 'Sustainability', 'description' => 'Record utility/ESG readings'],
+
             // Public site content
             'web.cms.manage' => ['module' => 'Website', 'description' => 'Edit and publish public-site content'],
         ];
@@ -182,6 +215,11 @@ final class PermissionRegistry
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
+                    'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
+                    'laundry.view', 'laundry.manage',
+                    'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
+                    'security.view', 'security.manage',
+                    'food_safety.view', 'food_safety.manage', 'compliance.view', 'compliance.manage', 'sustainability.view', 'sustainability.manage',
                 ],
             ],
             'manager' => [
@@ -197,16 +235,22 @@ final class PermissionRegistry
                     'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
+                    'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
+                    'laundry.view', 'laundry.manage',
+                    'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
+                    'security.view', 'security.manage',
+                    'food_safety.view', 'food_safety.manage', 'compliance.view', 'compliance.manage', 'sustainability.view', 'sustainability.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
                 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate', 'pms.folio.manage',
                 'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.events.manage',
+                'concierge.view', 'concierge.manage', 'minibar.view', 'minibar.manage',
             ]],
             'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => ['pos.operate']],
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
             'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
-            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate']],
+            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate', 'maintenance.view', 'maintenance.manage', 'laundry.view', 'laundry.manage']],
             'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => [
                 'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.transfer', 'purchasing.receive',
             ]],

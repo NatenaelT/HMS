@@ -26,13 +26,29 @@
     @if ($can('kds.operate'))
         <a class="navlink {{ $active('kds.*') }}" href="{{ route('kds.board') }}"><span class="ic"><x-icon name="kds"/></span> Kitchen display</a>
     @endif
+    @if ($can('laundry.view'))
+        <a class="navlink {{ $active('laundry.*') }}" href="{{ route('laundry.index') }}"><span class="ic"><x-icon name="laundry"/></span> Laundry</a>
+    @endif
+    @if ($can('minibar.view'))
+        <a class="navlink {{ $active('minibar.*') }}" href="{{ route('minibar.index') }}"><span class="ic"><x-icon name="minibar"/></span> Minibar</a>
+    @endif
+    @if ($can('concierge.view'))
+        <a class="navlink {{ $active('concierge.*') }}" href="{{ route('concierge.index') }}"><span class="ic"><x-icon name="concierge"/></span> Concierge</a>
+    @endif
+    @if ($can('food_safety.view'))
+        <a class="navlink {{ $active('food-safety.*') }}" href="{{ route('food-safety.index') }}"><span class="ic"><x-icon name="check"/></span> Food safety</a>
+    @endif
 
-    @if ($can('inventory.view') || $can('finance.view') || $can('crm.customers.view') || $can('hr.view'))
+    @if ($can('inventory.view') || $can('finance.view') || $can('crm.customers.view') || $can('hr.view') || $can('maintenance.view'))
         <div class="sidebar__section">Back office</div>
         @if ($can('inventory.view'))<a class="navlink {{ $active('inventory.*') }}" href="{{ route('inventory.index') }}"><span class="ic"><x-icon name="inventory"/></span> Inventory</a>@endif
         @if ($can('finance.view') || $can('finance.reports.view'))<a class="navlink {{ $active('finance.*') }}" href="{{ route('finance.index') }}"><span class="ic"><x-icon name="finance"/></span> Finance</a>@endif
         @if ($can('crm.customers.view'))<a class="navlink {{ $active('crm.*') }}" href="{{ route('crm.index') }}"><span class="ic"><x-icon name="crm"/></span> CRM &amp; events</a>@endif
         @if ($can('hr.view'))<a class="navlink {{ $active('hr.*') }}" href="{{ route('hr.index') }}"><span class="ic"><x-icon name="hr"/></span> HR &amp; payroll</a>@endif
+        @if ($can('maintenance.view'))<a class="navlink {{ $active('maintenance.*') }}" href="{{ route('maintenance.index') }}"><span class="ic"><x-icon name="wrench"/></span> Maintenance</a>@endif
+        @if ($can('security.view'))<a class="navlink {{ $active('security.*') }}" href="{{ route('security.index') }}"><span class="ic"><x-icon name="shield"/></span> Security &amp; incidents</a>@endif
+        @if ($can('compliance.view'))<a class="navlink {{ $active('compliance.*') }}" href="{{ route('compliance.index') }}"><span class="ic"><x-icon name="check"/></span> Quality &amp; compliance</a>@endif
+        @if ($can('sustainability.view'))<a class="navlink {{ $active('sustainability.*') }}" href="{{ route('sustainability.index') }}"><span class="ic"><x-icon name="leaf"/></span> Sustainability</a>@endif
     @endif
 
     @if ($can('billing.view'))
