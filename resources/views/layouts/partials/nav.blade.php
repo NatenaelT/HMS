@@ -51,6 +51,7 @@
         @if ($can('reservations.view'))<a class="navlink {{ $active('reservations.*') }}" href="{{ route('reservations.index') }}"><span class="ic"><x-icon name="calendar"/></span> Reservations</a>@endif
         @if ($can('room_service.view'))<a class="navlink {{ $active('room-service.*') }}" href="{{ route('room-service.index') }}"><span class="ic"><x-icon name="concierge"/></span> Room service</a>@endif
         @if ($can('bar.view'))<a class="navlink {{ $active('bar.*') }}" href="{{ route('bar.index') }}"><span class="ic"><x-icon name="minibar"/></span> Bar</a>@endif
+        @if ($can('delivery.view'))<a class="navlink {{ $active('delivery.*') }}" href="{{ route('delivery.index') }}"><span class="ic"><x-icon name="pin"/></span> Food delivery</a>@endif
         @if ($can('spa.view'))<a class="navlink {{ $active('spa.*') }}" href="{{ route('spa.index') }}"><span class="ic"><x-icon name="sparkle"/></span> Spa &amp; wellness</a>@endif
         @if ($can('recreation.view'))<a class="navlink {{ $active('recreation.*') }}" href="{{ route('recreation.index') }}"><span class="ic"><x-icon name="bolt"/></span> Gym &amp; recreation</a>@endif
         @if ($can('vip.view'))<a class="navlink {{ $active('vip.*') }}" href="{{ route('vip.index') }}"><span class="ic"><x-icon name="star"/></span> VIP guests</a>@endif

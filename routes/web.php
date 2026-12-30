@@ -36,6 +36,7 @@ use App\Http\Controllers\Tenant\ComplianceController;
 use App\Http\Controllers\Tenant\ConciergeController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
+use App\Http\Controllers\Tenant\DeliveryController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FixedAssetController;
@@ -262,6 +263,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/bar', [BarController::class, 'store'])->name('bar.store');
     Route::post('/bar/{tab}/items', [BarController::class, 'addItem'])->name('bar.items.add');
     Route::post('/bar/{tab}/action', [BarController::class, 'action'])->name('bar.action');
+
+    // Food delivery & tracking (feature-gated on the 'food_delivery' entitlement).
+    Route::get('/delivery', [DeliveryController::class, 'index'])->name('delivery.index');
+    Route::post('/delivery', [DeliveryController::class, 'store'])->name('delivery.store');
+    Route::post('/delivery/{order}/driver', [DeliveryController::class, 'assignDriver'])->name('delivery.driver');
+    Route::post('/delivery/{order}/transition', [DeliveryController::class, 'transition'])->name('delivery.transition');
 
     // Spa & wellness (feature-gated on the 'spa_wellness' entitlement).
     Route::get('/spa', [SpaController::class, 'index'])->name('spa.index');

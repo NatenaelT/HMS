@@ -105,7 +105,7 @@ class ErpModuleSeeder extends Seeder
             ['recipe_costing', $R, 'Recipe and Food Costing', 'የምግብ አሰራር እና ወጪ ስሌት', 'production_ready', 'implemented', 'inventory', 'book-open'],
             ['room_service', $R, 'Room Service', 'የክፍል አገልግሎት', 'production_ready', 'implemented', 'room_service', 'truck'],
             ['banquet_catering', $R, 'Banquet and Catering', 'የድግስ እና ምግብ አቅርቦት', 'beta', 'implemented', 'events', 'cake'],
-            ['food_delivery', $R, 'Food Delivery and Tracking', 'የምግብ አቅርቦት እና ክትትል', 'planned', 'not_started', null, 'map-pin'],
+            ['food_delivery', $R, 'Food Delivery and Tracking', 'የምግብ አቅርቦት እና ክትትል', 'production_ready', 'implemented', 'food_delivery', 'map-pin'],
             ['food_safety', $R, 'Food Safety Management', 'የምግብ ደህንነት አስተዳደር', 'production_ready', 'implemented', 'food_safety', 'shield-check'],
 
             // Finance & enterprise resources
