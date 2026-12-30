@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', ($page->title ?? $title).' · Betanor Hospitality')
-@section('layout', 'plain')
+@section('layout', 'bare')
 
 @section('content')
 @include('commercial.partials.nav')
@@ -17,5 +17,6 @@
     </article>
 </section>
 
+@include('commercial.partials.footer')
 @include('commercial.partials.styles')
 @endsection

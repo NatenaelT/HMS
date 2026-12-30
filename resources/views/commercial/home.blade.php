@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Betanor Hospitality — ERP for hotels & restaurants')
-@section('layout', 'plain')
+@section('layout', 'bare')
 
 @section('content')
 @include('commercial.partials.nav')
@@ -59,5 +59,6 @@
     </section>
 </section>
 
+@include('commercial.partials.footer')
 @include('commercial.partials.styles')
 @endsection

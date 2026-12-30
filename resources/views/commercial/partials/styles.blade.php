@@ -41,6 +41,16 @@
     .cm-sections{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:22px}
     .cm-feature{border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:18px;background:#fff}
     .cm-prose{max-width:720px;margin:0 auto;line-height:1.7}
+    .cmnav__cta{color:#0f172a !important}
+    .cmfoot{background:var(--brand-primary,#0f172a);color:rgba(255,255,255,.82);margin-top:56px}
+    .cmfoot__in{max-width:1080px;margin:0 auto;display:grid;gap:26px;grid-template-columns:1.4fr repeat(3,1fr);padding:40px 18px}
+    .cmfoot__brand strong{color:#fff;font-size:1.05rem}
+    .cmfoot__brand p{margin:.5em 0 0;font-size:.9rem;max-width:260px}
+    .cmfoot__col h4{color:#fff;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px}
+    .cmfoot__col a{display:block;color:rgba(255,255,255,.78);text-decoration:none;font-size:.9rem;margin-bottom:7px}
+    .cmfoot__col a:hover{color:#fff}
+    .cmfoot__note{border-top:1px solid rgba(255,255,255,.12);text-align:center;padding:16px;font-size:.82rem;color:rgba(255,255,255,.6)}
+    @media (max-width:720px){.cmfoot__in{grid-template-columns:1fr 1fr}}
     @media (max-width:720px){
         .cmnav__toggle{display:block}
         .cmnav__links{display:none;flex-direction:column;align-items:flex-start;width:100%;margin-top:10px}

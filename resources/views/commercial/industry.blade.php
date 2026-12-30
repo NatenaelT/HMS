@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', $industry.' · Betanor Hospitality')
-@section('layout', 'plain')
+@section('layout', 'bare')
 
 @php($money = fn ($minor, $ccy) => number_format(((int) $minor) / 100, 2).' '.$ccy)
 
@@ -44,5 +44,6 @@
     </section>
 </section>
 
+@include('commercial.partials.footer')
 @include('commercial.partials.styles')
 @endsection

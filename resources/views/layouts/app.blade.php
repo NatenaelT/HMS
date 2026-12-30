@@ -146,6 +146,11 @@
             <div class="site__footer-note">© {{ date('Y') }} {{ $brandName }} · Powered by Betanor Hospitality</div>
         </footer>
     </div>
+@elseif ($layout === 'bare')
+    {{-- Bare layout: public commercial site supplies its own header/footer. --}}
+    <main class="bare">
+        @yield('content')
+    </main>
 @else
     {{-- Plain layout: public guest pages, auth, landing --}}
     <div class="plain">

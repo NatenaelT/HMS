@@ -1,6 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Pricing · Betanor Hospitality')
-@section('layout', 'plain')
+@section('layout', 'bare')
 
 @php
     $cycleLabels = ['monthly' => 'per month', 'quarterly' => 'per quarter', 'annual' => 'per year'];
@@ -121,5 +121,6 @@
     </section>
 </section>
 
+@include('commercial.partials.footer')
 @include('commercial.partials.styles')
 @endsection
