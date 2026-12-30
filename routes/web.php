@@ -52,6 +52,7 @@ use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\ReceivablesController;
+use App\Http\Controllers\Tenant\RecreationController;
 use App\Http\Controllers\Tenant\ReservationController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\RoomServiceController;
@@ -259,6 +260,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/spa/treatments', [SpaController::class, 'storeTreatment'])->name('spa.treatments.store');
     Route::post('/spa/appointments', [SpaController::class, 'storeAppointment'])->name('spa.appointments.store');
     Route::post('/spa/appointments/{appointment}/transition', [SpaController::class, 'transition'])->name('spa.appointments.transition');
+
+    // Gym & recreation (feature-gated on the 'gym_recreation' entitlement).
+    Route::get('/recreation', [RecreationController::class, 'index'])->name('recreation.index');
+    Route::post('/recreation/classes', [RecreationController::class, 'storeClass'])->name('recreation.classes.store');
+    Route::post('/recreation/classes/{gymClass}/book', [RecreationController::class, 'book'])->name('recreation.book');
+    Route::post('/recreation/bookings/{booking}/status', [RecreationController::class, 'bookingStatus'])->name('recreation.bookings.status');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
