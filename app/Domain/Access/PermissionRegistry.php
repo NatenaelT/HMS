@@ -23,6 +23,8 @@ final class PermissionRegistry
             'platform.tenants.view' => ['module' => 'SaaS', 'description' => 'View tenants in the platform console'],
             'platform.tenants.manage' => ['module' => 'SaaS', 'description' => 'Create and manage tenants'],
             'platform.plans.manage' => ['module' => 'SaaS', 'description' => 'Create/version plans and capacity'],
+            'platform.modules.view' => ['module' => 'SaaS', 'description' => 'View the central ERP module registry'],
+            'platform.modules.manage' => ['module' => 'SaaS', 'description' => 'Register and configure ERP modules'],
             'platform.domains.manage' => ['module' => 'SaaS', 'description' => 'Manage the hostname registry'],
             'platform.health.view' => ['module' => 'SaaS', 'description' => 'View platform health and metrics'],
 
@@ -113,7 +115,7 @@ final class PermissionRegistry
                 'name' => 'Platform Billing / Support',
                 'scope_level' => 'platform',
                 'platform' => true,
-                'permissions' => ['platform.tenants.view', 'billing.view', 'billing.manage', 'platform.health.view'],
+                'permissions' => ['platform.tenants.view', 'billing.view', 'billing.manage', 'platform.health.view', 'platform.modules.view'],
             ],
             'tenant_owner' => [
                 'name' => 'Tenant Owner',

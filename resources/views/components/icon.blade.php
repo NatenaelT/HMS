@@ -34,6 +34,7 @@
         'shield'     => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
         'sparkle'    => '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/>',
         'clock'      => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'registry'   => '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
         'dot'        => '<circle cx="12" cy="12" r="4"/>',
     ];
     $d = $paths[$name] ?? $paths['dot'];
