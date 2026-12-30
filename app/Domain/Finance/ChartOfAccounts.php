@@ -28,6 +28,7 @@ final class ChartOfAccounts
             '2310' => ['name' => 'Pension payable', 'type' => 'liability'],
             '4000' => ['name' => 'Room revenue', 'type' => 'revenue'],
             '4100' => ['name' => 'Food & beverage revenue', 'type' => 'revenue'],
+            '4200' => ['name' => 'Other revenue', 'type' => 'revenue'],
             '5000' => ['name' => 'Cost of goods', 'type' => 'expense'],
             '5100' => ['name' => 'Salaries & wages', 'type' => 'expense'],
             '5110' => ['name' => 'Employer pension', 'type' => 'expense'],

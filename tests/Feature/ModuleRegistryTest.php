@@ -49,7 +49,7 @@ class ModuleRegistryTest extends TestCase
     public function test_only_implemented_entitlement_backed_modules_are_commercially_available(): void
     {
         // A roadmap module (planned, no feature flag) must never be sellable.
-        $planned = ErpModule::where('code', 'spa_wellness')->firstOrFail();
+        $planned = ErpModule::where('code', 'revenue_management')->firstOrFail();
         $this->assertFalse($planned->isCommerciallyAvailable());
 
         // An implemented, feature-flagged module is sellable.

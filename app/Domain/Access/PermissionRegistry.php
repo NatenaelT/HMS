@@ -68,6 +68,22 @@ final class PermissionRegistry
             'pos.refund' => ['module' => 'POS', 'description' => 'Approve refunds against paid orders'],
             'pos.shift.manage' => ['module' => 'POS', 'description' => 'Open, reconcile and close cashier shifts'],
             'kds.operate' => ['module' => 'KDS', 'description' => 'Advance kitchen tickets on the display'],
+            'reservations.view' => ['module' => 'POS', 'description' => 'View the table reservation book'],
+            'reservations.manage' => ['module' => 'POS', 'description' => 'Book and manage table reservations'],
+            'room_service.view' => ['module' => 'POS', 'description' => 'View in-room dining orders'],
+            'room_service.manage' => ['module' => 'POS', 'description' => 'Place and manage in-room dining orders'],
+            'bar.view' => ['module' => 'POS', 'description' => 'View bar tabs'],
+            'bar.manage' => ['module' => 'POS', 'description' => 'Open, add to, settle and void bar tabs'],
+            'delivery.view' => ['module' => 'POS', 'description' => 'View delivery orders and tracking'],
+            'delivery.manage' => ['module' => 'POS', 'description' => 'Place, dispatch and track delivery orders'],
+            'spa.view' => ['module' => 'Guest', 'description' => 'View spa treatments and appointments'],
+            'spa.manage' => ['module' => 'Guest', 'description' => 'Manage spa treatments and book appointments'],
+            'recreation.view' => ['module' => 'Guest', 'description' => 'View recreation classes and bookings'],
+            'recreation.manage' => ['module' => 'Guest', 'description' => 'Schedule classes and book members'],
+            'vip.view' => ['module' => 'Guest', 'description' => 'View VIP guest profiles'],
+            'vip.manage' => ['module' => 'Guest', 'description' => 'Manage VIP profiles, tiers and notes'],
+            'transport.view' => ['module' => 'Guest', 'description' => 'View the fleet and guest trips'],
+            'transport.manage' => ['module' => 'Guest', 'description' => 'Manage vehicles and book guest trips'],
 
             // Hotel PMS (Phase 3 — PMS)
             'pms.rooms.manage' => ['module' => 'PMS', 'description' => 'Manage rooms, room types and rate plans'],
@@ -92,6 +108,16 @@ final class PermissionRegistry
             'finance.periods.manage' => ['module' => 'Finance', 'description' => 'Lock and reopen accounting periods'],
             'finance.payables.manage' => ['module' => 'Finance', 'description' => 'Enter, match and pay supplier invoices'],
             'finance.reports.view' => ['module' => 'Finance', 'description' => 'View and export finance reports'],
+            'receivables.view' => ['module' => 'Finance', 'description' => 'View customer invoices and receipts (AR)'],
+            'receivables.manage' => ['module' => 'Finance', 'description' => 'Issue AR invoices and record receipts'],
+            'treasury.view' => ['module' => 'Finance', 'description' => 'View cash/bank accounts and balances'],
+            'treasury.manage' => ['module' => 'Finance', 'description' => 'Manage treasury accounts, movements and transfers'],
+            'budget.view' => ['module' => 'Finance', 'description' => 'View budgets and GL variance'],
+            'budget.manage' => ['module' => 'Finance', 'description' => 'Create budgets and set budgeted amounts'],
+            'assets.view' => ['module' => 'Finance', 'description' => 'View the fixed-asset register and depreciation'],
+            'assets.manage' => ['module' => 'Finance', 'description' => 'Register and dispose of fixed assets'],
+            'tax.view' => ['module' => 'Finance', 'description' => 'View tax rates and returns'],
+            'tax.manage' => ['module' => 'Finance', 'description' => 'Configure tax rates and file returns'],
 
             // CRM / events / loyalty
             'crm.customers.view' => ['module' => 'CRM', 'description' => 'View guest profiles and history'],
@@ -105,6 +131,42 @@ final class PermissionRegistry
             'hr.view' => ['module' => 'HR', 'description' => 'View the staff directory and schedule'],
             'hr.manage' => ['module' => 'HR', 'description' => 'Manage employees and work shifts'],
             'hr.payroll.run' => ['module' => 'HR', 'description' => 'Run and view payroll'],
+
+            'workforce.view' => ['module' => 'HR', 'description' => 'View leave requests and the roster'],
+            'workforce.manage' => ['module' => 'HR', 'description' => 'Request and decide staff leave'],
+            'analytics.view' => ['module' => 'Analytics', 'description' => 'View BI dashboards and GL analytics'],
+            // Engineering & maintenance
+            'maintenance.view' => ['module' => 'Maintenance', 'description' => 'View the asset register and work orders'],
+            'maintenance.manage' => ['module' => 'Maintenance', 'description' => 'Raise, assign and progress maintenance work orders'],
+            'maintenance.assets.manage' => ['module' => 'Maintenance', 'description' => 'Register and maintain the engineering asset register'],
+
+            // Laundry & valet
+            'laundry.view' => ['module' => 'Laundry', 'description' => 'View laundry and valet orders'],
+            'laundry.manage' => ['module' => 'Laundry', 'description' => 'Log and progress laundry and valet orders'],
+
+            // Minibar
+            'minibar.view' => ['module' => 'Minibar', 'description' => 'View minibar catalogue and consumption'],
+            'minibar.manage' => ['module' => 'Minibar', 'description' => 'Manage minibar items and post consumption'],
+
+            // Concierge & guest requests
+            'concierge.view' => ['module' => 'Concierge', 'description' => 'View guest service requests'],
+            'concierge.manage' => ['module' => 'Concierge', 'description' => 'Log, assign and complete guest service requests'],
+
+            // Security & incident
+            'security.view' => ['module' => 'Security', 'description' => 'View the security/incident log'],
+            'security.manage' => ['module' => 'Security', 'description' => 'Log, assign and resolve security incidents'],
+
+            // Food safety (HACCP)
+            'food_safety.view' => ['module' => 'Food Safety', 'description' => 'View food-safety (HACCP) checks'],
+            'food_safety.manage' => ['module' => 'Food Safety', 'description' => 'Record food-safety checks and corrective actions'],
+
+            // Quality & compliance
+            'compliance.view' => ['module' => 'Compliance', 'description' => 'View quality/compliance audits'],
+            'compliance.manage' => ['module' => 'Compliance', 'description' => 'Schedule, conduct and score audits'],
+
+            // Sustainability
+            'sustainability.view' => ['module' => 'Sustainability', 'description' => 'View sustainability readings'],
+            'sustainability.manage' => ['module' => 'Sustainability', 'description' => 'Record utility/ESG readings'],
 
             // Public site content
             'web.cms.manage' => ['module' => 'Website', 'description' => 'Edit and publish public-site content'],
@@ -183,14 +245,23 @@ final class PermissionRegistry
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
                     'billing.view', 'billing.manage',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
+                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage', 'delivery.view', 'delivery.manage', 'spa.view', 'spa.manage', 'recreation.view', 'recreation.manage', 'vip.view', 'vip.manage', 'transport.view', 'transport.manage',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
+                    'receivables.view', 'receivables.manage', 'treasury.view', 'treasury.manage',
+                    'budget.view', 'budget.manage',
+                    'assets.view', 'assets.manage', 'tax.view', 'tax.manage',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
-                    'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
+                    'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'analytics.view', 'web.cms.manage',
                     'support.view', 'support.manage',
+                    'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
+                    'laundry.view', 'laundry.manage',
+                    'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
+                    'security.view', 'security.manage',
+                    'food_safety.view', 'food_safety.manage', 'compliance.view', 'compliance.manage', 'sustainability.view', 'sustainability.manage',
                 ],
             ],
             'manager' => [
@@ -199,24 +270,31 @@ final class PermissionRegistry
                 'permissions' => [
                     'config.view', 'structure.view', 'structure.manage', 'tenant.users.manage', 'translations.view', 'branding.manage', 'modules.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
+                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage', 'delivery.view', 'delivery.manage', 'spa.view', 'spa.manage', 'recreation.view', 'recreation.manage', 'vip.view', 'vip.manage', 'transport.view', 'transport.manage',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
                     'inventory.transfer', 'purchasing.manage', 'purchasing.receive',
                     'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
-                    'hr.view', 'hr.manage', 'hr.payroll.run', 'web.cms.manage',
+                    'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'analytics.view', 'web.cms.manage',
                     'support.view', 'support.manage',
+                    'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
+                    'laundry.view', 'laundry.manage',
+                    'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
+                    'security.view', 'security.manage',
+                    'food_safety.view', 'food_safety.manage', 'compliance.view', 'compliance.manage', 'sustainability.view', 'sustainability.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [
                 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate', 'pms.folio.manage',
                 'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.events.manage',
+                'concierge.view', 'concierge.manage', 'minibar.view', 'minibar.manage',
             ]],
             'waiter' => ['name' => 'Waiter', 'scope_level' => 'outlet', 'permissions' => ['pos.operate']],
             'cashier' => ['name' => 'Cashier', 'scope_level' => 'outlet', 'permissions' => ['pos.operate', 'pos.payment', 'pos.shift.manage']],
             'kitchen' => ['name' => 'Kitchen / Bar', 'scope_level' => 'outlet', 'permissions' => ['kds.operate']],
-            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate']],
+            'housekeeping' => ['name' => 'Housekeeping / Maintenance', 'scope_level' => 'property', 'permissions' => ['housekeeping.operate', 'maintenance.view', 'maintenance.manage', 'laundry.view', 'laundry.manage']],
             'storekeeper' => ['name' => 'Storekeeper', 'scope_level' => 'tenant', 'permissions' => [
                 'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.transfer', 'purchasing.receive',
             ]],
@@ -225,9 +303,11 @@ final class PermissionRegistry
             ]],
             'finance' => ['name' => 'Finance / Accountant', 'scope_level' => 'tenant', 'permissions' => [
                 'finance.view', 'finance.periods.manage', 'finance.payables.manage', 'finance.reports.view',
+                'receivables.view', 'receivables.manage', 'treasury.view', 'treasury.manage',
+                'budget.view', 'budget.manage', 'assets.view', 'assets.manage', 'tax.view', 'tax.manage',
                 'billing.view', 'inventory.view',
             ]],
-            'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => ['hr.view', 'hr.manage', 'hr.payroll.run']],
+            'hr' => ['name' => 'HR', 'scope_level' => 'tenant', 'permissions' => ['hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage']],
             'auditor' => ['name' => 'Auditor', 'scope_level' => 'tenant', 'permissions' => ['config.view', 'translations.view', 'finance.view', 'finance.reports.view']],
         ];
     }
