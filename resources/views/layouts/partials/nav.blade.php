@@ -103,6 +103,9 @@
         <a class="navlink {{ $active('platform.subscriptions', 'platform.subscriptions.*') }}" href="{{ route('platform.subscriptions') }}"><span class="ic"><x-icon name="billing"/></span> Subscriptions</a>
         <a class="navlink {{ $active('platform.integrations.chapa') }}" href="{{ route('platform.integrations.chapa') }}"><span class="ic"><x-icon name="billing"/></span> Chapa integration</a>
     @endif
+    @if ($canPlatform('platform.sales.view'))
+        <a class="navlink {{ $active('platform.sales', 'platform.sales.*') }}" href="{{ route('platform.sales') }}"><span class="ic"><x-icon name="sparkle"/></span> Sales CRM</a>
+    @endif
     @if ($canPlatform('platform.domains.manage'))
         <a class="navlink {{ $active('platform.domains') }}" href="{{ route('platform.domains') }}"><span class="ic"><x-icon name="domains"/></span> Domains</a>
     @endif

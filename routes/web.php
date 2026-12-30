@@ -12,6 +12,7 @@ use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformChapaController;
+use App\Http\Controllers\Platform\PlatformSalesController;
 use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
@@ -428,6 +429,18 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
+
+    // Betanor sales CRM: leads → opportunities → quotations/contracts → tenant (§27, §28).
+    Route::get('/sales', [PlatformSalesController::class, 'index'])->name('platform.sales');
+    Route::post('/sales/leads', [PlatformSalesController::class, 'storeLead'])->name('platform.sales.leads.store');
+    Route::post('/sales/leads/{lead}/qualify', [PlatformSalesController::class, 'qualifyLead'])->whereNumber('lead')->name('platform.sales.leads.qualify');
+    Route::post('/sales/leads/{lead}/opportunity', [PlatformSalesController::class, 'openOpportunity'])->whereNumber('lead')->name('platform.sales.leads.opportunity');
+    Route::get('/sales/opportunities/{opportunity}', [PlatformSalesController::class, 'show'])->whereNumber('opportunity')->name('platform.sales.opportunity');
+    Route::post('/sales/opportunities/{opportunity}/advance', [PlatformSalesController::class, 'advance'])->whereNumber('opportunity')->name('platform.sales.advance');
+    Route::post('/sales/opportunities/{opportunity}/quotations', [PlatformSalesController::class, 'storeQuotation'])->whereNumber('opportunity')->name('platform.sales.quotations.store');
+    Route::post('/sales/quotations/{quotation}/send', [PlatformSalesController::class, 'sendQuotation'])->whereNumber('quotation')->name('platform.sales.quotations.send');
+    Route::post('/sales/quotations/{quotation}/decide', [PlatformSalesController::class, 'decideQuotation'])->whereNumber('quotation')->name('platform.sales.quotations.decide');
+    Route::post('/sales/opportunities/{opportunity}/convert', [PlatformSalesController::class, 'convert'])->whereNumber('opportunity')->name('platform.sales.convert');
 
     // Chapa payment-integration administration (spec §13).
     Route::get('/integrations/chapa', [PlatformChapaController::class, 'index'])->name('platform.integrations.chapa');
