@@ -40,6 +40,7 @@
         'laundry'    => '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h.01M11 6h.01"/>',
         'concierge'  => '<path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 8V6M9 6h6"/>',
         'minibar'    => '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 9h12M10 5.5v2M10 12.5h.01"/>',
+        'leaf'       => '<path d="M11 20A7 7 0 0 1 4 13c0-5 5-9 16-9 0 10-4 15-9 16ZM4 20c3-5 6-7 10-8"/>',
         'dot'        => '<circle cx="12" cy="12" r="4"/>',
     ];
     $d = $paths[$name] ?? $paths['dot'];

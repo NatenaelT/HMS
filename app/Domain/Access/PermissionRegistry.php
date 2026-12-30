@@ -121,6 +121,18 @@ final class PermissionRegistry
             'security.view' => ['module' => 'Security', 'description' => 'View the security/incident log'],
             'security.manage' => ['module' => 'Security', 'description' => 'Log, assign and resolve security incidents'],
 
+            // Food safety (HACCP)
+            'food_safety.view' => ['module' => 'Food Safety', 'description' => 'View food-safety (HACCP) checks'],
+            'food_safety.manage' => ['module' => 'Food Safety', 'description' => 'Record food-safety checks and corrective actions'],
+
+            // Quality & compliance
+            'compliance.view' => ['module' => 'Compliance', 'description' => 'View quality/compliance audits'],
+            'compliance.manage' => ['module' => 'Compliance', 'description' => 'Schedule, conduct and score audits'],
+
+            // Sustainability
+            'sustainability.view' => ['module' => 'Sustainability', 'description' => 'View sustainability readings'],
+            'sustainability.manage' => ['module' => 'Sustainability', 'description' => 'Record utility/ESG readings'],
+
             // Public site content
             'web.cms.manage' => ['module' => 'Website', 'description' => 'Edit and publish public-site content'],
         ];
@@ -207,6 +219,7 @@ final class PermissionRegistry
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
                     'security.view', 'security.manage',
+                    'food_safety.view', 'food_safety.manage', 'compliance.view', 'compliance.manage', 'sustainability.view', 'sustainability.manage',
                 ],
             ],
             'manager' => [
@@ -226,6 +239,7 @@ final class PermissionRegistry
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
                     'security.view', 'security.manage',
+                    'food_safety.view', 'food_safety.manage', 'compliance.view', 'compliance.manage', 'sustainability.view', 'sustainability.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [

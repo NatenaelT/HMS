@@ -28,11 +28,13 @@ use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
+use App\Http\Controllers\Tenant\ComplianceController;
 use App\Http\Controllers\Tenant\ConciergeController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
+use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
@@ -46,6 +48,7 @@ use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
+use App\Http\Controllers\Tenant\SustainabilityController;
 use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
@@ -172,6 +175,19 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/security/incidents', [SecurityController::class, 'store'])->name('security.incidents.store');
     Route::post('/security/incidents/{incident}/assign', [SecurityController::class, 'assign'])->name('security.incidents.assign');
     Route::post('/security/incidents/{incident}/transition', [SecurityController::class, 'transition'])->name('security.incidents.transition');
+
+    // Food safety / HACCP (feature-gated on the 'food_safety' entitlement).
+    Route::get('/food-safety', [FoodSafetyController::class, 'index'])->name('food-safety.index');
+    Route::post('/food-safety/checks', [FoodSafetyController::class, 'store'])->name('food-safety.checks.store');
+
+    // Quality & compliance (feature-gated on the 'quality_compliance' entitlement).
+    Route::get('/compliance', [ComplianceController::class, 'index'])->name('compliance.index');
+    Route::post('/compliance/audits', [ComplianceController::class, 'store'])->name('compliance.audits.store');
+    Route::post('/compliance/audits/{audit}/transition', [ComplianceController::class, 'transition'])->name('compliance.audits.transition');
+
+    // Sustainability (feature-gated on the 'sustainability' entitlement).
+    Route::get('/sustainability', [SustainabilityController::class, 'index'])->name('sustainability.index');
+    Route::post('/sustainability/readings', [SustainabilityController::class, 'store'])->name('sustainability.readings.store');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

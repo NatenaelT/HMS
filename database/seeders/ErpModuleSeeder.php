@@ -106,7 +106,7 @@ class ErpModuleSeeder extends Seeder
             ['room_service', $R, 'Room Service', 'የክፍል አገልግሎት', 'beta', 'in_progress', null, 'truck'],
             ['banquet_catering', $R, 'Banquet and Catering', 'የድግስ እና ምግብ አቅርቦት', 'beta', 'implemented', 'events', 'cake'],
             ['food_delivery', $R, 'Food Delivery and Tracking', 'የምግብ አቅርቦት እና ክትትል', 'planned', 'not_started', null, 'map-pin'],
-            ['food_safety', $R, 'Food Safety Management', 'የምግብ ደህንነት አስተዳደር', 'planned', 'not_started', null, 'shield-check'],
+            ['food_safety', $R, 'Food Safety Management', 'የምግብ ደህንነት አስተዳደር', 'production_ready', 'implemented', 'food_safety', 'shield-check'],
 
             // Finance & enterprise resources
             ['financial_accounting', $F, 'Financial Accounting', 'የፋይናንስ ሒሳብ', 'production_ready', 'implemented', 'finance', 'banknotes'],
@@ -137,8 +137,8 @@ class ErpModuleSeeder extends Seeder
             ['payroll', $P, 'Payroll Management', 'የደመወዝ አስተዳደር', 'production_ready', 'implemented', 'hr', 'currency-dollar'],
             ['engineering_maintenance', $P, 'Engineering and Maintenance', 'ኢንጂነሪንግ እና ጥገና', 'production_ready', 'implemented', 'maintenance', 'wrench-screwdriver'],
             ['security_incident', $P, 'Security and Incident Management', 'ደህንነት እና አደጋ አስተዳደር', 'production_ready', 'implemented', 'security_incident', 'shield-exclamation'],
-            ['quality_compliance', $P, 'Quality and Compliance Management', 'ጥራት እና ተገዢነት አስተዳደር', 'planned', 'not_started', null, 'clipboard-check'],
-            ['sustainability', $P, 'Sustainability Management', 'የዘላቂነት አስተዳደር', 'planned', 'not_started', null, 'leaf'],
+            ['quality_compliance', $P, 'Quality and Compliance Management', 'ጥራት እና ተገዢነት አስተዳደር', 'production_ready', 'implemented', 'quality_compliance', 'clipboard-check'],
+            ['sustainability', $P, 'Sustainability Management', 'የዘላቂነት አስተዳደር', 'production_ready', 'implemented', 'sustainability', 'leaf'],
 
             // Digital & enterprise administration
             ['website_cms', $D, 'Website Builder and CMS', 'ድረ-ገጽ ገንቢ እና CMS', 'production_ready', 'implemented', null, 'window'],

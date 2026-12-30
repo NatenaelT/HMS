@@ -71,6 +71,10 @@ Pint-clean. Registry status flips to `production_ready` only when the slice land
 | 2 | Laundry & Valet | `laundry` | Hotel Essential, Hotel Pro, Enterprise |
 | 3 | Minibar | `minibar` | Hotel Pro, Enterprise |
 | 4 | Concierge & Guest Requests | `concierge` | Hotel Pro, Enterprise |
+| 5 | Security & Incident | `security_incident` | Hotel Pro, Enterprise |
+| 6 | Food Safety (HACCP) | `food_safety` | Restaurant Pro, Hotel Pro, Enterprise |
+| 7 | Quality & Compliance | `quality_compliance` | Hotel Pro, Enterprise |
+| 8 | Sustainability | `sustainability` | Hotel Pro, Enterprise |
 
 ### Slice 1 — Engineering & Maintenance (`engineering_maintenance`)
 
@@ -110,6 +114,28 @@ Guest service requests (transport, dining, wake-up, amenities, …) with priorit
 assignment to staff and a request lifecycle (`open → in_progress → completed`,
 plus cancel), mirroring OPERA concierge / HotSOS service-request flows.
 
+### Slice 5 — Security & Incident (`security_incident`)
+
+Incident log with type/severity, staff assignment and an investigation lifecycle
+(`reported → investigating → resolved → closed`), action-taken record and an
+authorities-notified flag.
+
+### Slice 6 — Food Safety / HACCP (`food_safety`)
+
+Digital HACCP logging: temperature/hygiene/cleaning checks per area with a
+pass/fail result (temperatures stored as integer tenths of a degree) and a
+corrective-action record for failures.
+
+### Slice 7 — Quality & Compliance (`quality_compliance`)
+
+Audit/inspection workflow: schedule → conduct → score pass/fail (0–100) with
+findings, reopenable for follow-up.
+
+### Slice 8 — Sustainability (`sustainability`)
+
+Utility/ESG metering: periodic electricity/water/gas/waste readings per location
+with per-utility consumption totals.
+
 ## 5. Recommended delivery order for the remaining modules
 
 Prioritised by hotel value and by how self-contained each slice is:
@@ -122,8 +148,9 @@ Prioritised by hotel value and by how self-contained each slice is:
    complete restaurant operations.
 4. **Revenue / Channel / Central Reservation** — higher complexity (external
    OTA/channel integration); schedule after the above.
-5. **VIP Guest, Spa, Gym, Transportation, Security, Quality, Sustainability, BI** —
-   depth features once the operational core is complete.
+5. ~~**Security**, **Quality**, **Sustainability**~~ — **delivered** (slices 5, 7, 8).
+   Remaining depth features: **VIP Guest, Spa, Gym, Transportation, BI** — once
+   the operational core is complete.
 
 Each follows the same vertical-slice contract: additive migration, tenant-owned
 models with composite FKs + negative isolation test, domain service, controller,
