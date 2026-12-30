@@ -68,4 +68,7 @@
     @if ($canPlatform('platform.audit.view'))
         <a class="navlink {{ $active('platform.audit') }}" href="{{ route('platform.audit') }}"><span class="ic"><x-icon name="shield"/></span> Audit logs</a>
     @endif
+    @if ($canPlatform('platform.users.manage'))
+        <a class="navlink {{ $active('platform.users', 'platform.users.*') }}" href="{{ route('platform.users') }}"><span class="ic"><x-icon name="user"/></span> Platform users</a>
+    @endif
 @endif

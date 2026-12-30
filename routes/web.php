@@ -18,6 +18,7 @@ use App\Http\Controllers\Platform\PlatformPlanController;
 use App\Http\Controllers\Platform\PlatformProvisioningController;
 use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
+use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
@@ -209,6 +210,16 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
     // Control-plane branding policy per tenant (allowed presets + override).
     Route::get('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'edit'])->name('platform.branding.edit');
     Route::post('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'update'])->name('platform.branding.update');
+
+    // Platform staff management (brief §14, §34 Administration → Platform Users).
+    Route::get('/users', [PlatformUserController::class, 'index'])->name('platform.users');
+    Route::get('/users/create', [PlatformUserController::class, 'create'])->name('platform.users.create');
+    Route::post('/users', [PlatformUserController::class, 'store'])->name('platform.users.store');
+    Route::get('/users/{user}/edit', [PlatformUserController::class, 'edit'])->name('platform.users.edit');
+    Route::put('/users/{user}', [PlatformUserController::class, 'update'])->name('platform.users.update');
+    Route::post('/users/{user}/deactivate', [PlatformUserController::class, 'deactivate'])->name('platform.users.deactivate');
+    Route::post('/users/{user}/activate', [PlatformUserController::class, 'activate'])->name('platform.users.activate');
+    Route::post('/users/{user}/reset-password', [PlatformUserController::class, 'resetPassword'])->name('platform.users.reset');
 
     // Control-plane custom-domain lifecycle across tenants.
     Route::get('/domains', [PlatformDomainController::class, 'index'])->name('platform.domains');
