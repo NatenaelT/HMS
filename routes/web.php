@@ -53,6 +53,7 @@ use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\ReceivablesController;
 use App\Http\Controllers\Tenant\ReservationController;
 use App\Http\Controllers\Tenant\RoleController;
+use App\Http\Controllers\Tenant\RoomServiceController;
 use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\SustainabilityController;
@@ -239,6 +240,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
     Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
     Route::post('/reservations/{reservation}/transition', [ReservationController::class, 'transition'])->name('reservations.transition');
+
+    // Room service (feature-gated on the 'room_service' entitlement).
+    Route::get('/room-service', [RoomServiceController::class, 'index'])->name('room-service.index');
+    Route::post('/room-service', [RoomServiceController::class, 'store'])->name('room-service.store');
+    Route::post('/room-service/{order}/transition', [RoomServiceController::class, 'transition'])->name('room-service.transition');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

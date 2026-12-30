@@ -103,7 +103,7 @@ class ErpModuleSeeder extends Seeder
             ['bar_management', $R, 'Bar Management', 'የመጠጥ ቤት አስተዳደር', 'beta', 'in_progress', 'pos', 'glass'],
             ['table_reservation', $R, 'Table Reservation', 'የጠረጴዛ ቦታ ማስያዣ', 'production_ready', 'implemented', 'table_reservation', 'table-cells'],
             ['recipe_costing', $R, 'Recipe and Food Costing', 'የምግብ አሰራር እና ወጪ ስሌት', 'production_ready', 'implemented', 'inventory', 'book-open'],
-            ['room_service', $R, 'Room Service', 'የክፍል አገልግሎት', 'beta', 'in_progress', null, 'truck'],
+            ['room_service', $R, 'Room Service', 'የክፍል አገልግሎት', 'production_ready', 'implemented', 'room_service', 'truck'],
             ['banquet_catering', $R, 'Banquet and Catering', 'የድግስ እና ምግብ አቅርቦት', 'beta', 'implemented', 'events', 'cake'],
             ['food_delivery', $R, 'Food Delivery and Tracking', 'የምግብ አቅርቦት እና ክትትል', 'planned', 'not_started', null, 'map-pin'],
             ['food_safety', $R, 'Food Safety Management', 'የምግብ ደህንነት አስተዳደር', 'production_ready', 'implemented', 'food_safety', 'shield-check'],
