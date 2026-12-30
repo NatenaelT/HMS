@@ -38,6 +38,7 @@
     @if ($can('billing.view'))
         <div class="sidebar__section">Account</div>
         <a class="navlink {{ $active('billing.*') }}" href="{{ route('billing.index') }}"><span class="ic"><x-icon name="billing"/></span> Subscription</a>
+        <a class="navlink {{ $active('addons.*') }}" href="{{ route('addons.index') }}"><span class="ic"><x-icon name="plans"/></span> Add-ons</a>
     @endif
 
     @if ($can('tenant.settings.manage') || $can('structure.view') || $can('web.cms.manage') || $can('branding.manage') || $can('domains.manage') || $can('translations.view'))
@@ -72,6 +73,7 @@
     <a class="navlink {{ $active('platform.addons', 'platform.addons.*') }}" href="{{ route('platform.addons') }}"><span class="ic"><x-icon name="sparkle"/></span> Add-ons</a>
     @if ($canPlatform('billing.view') || $canPlatform('billing.manage'))
         <a class="navlink {{ $active('platform.subscriptions', 'platform.subscriptions.*') }}" href="{{ route('platform.subscriptions') }}"><span class="ic"><x-icon name="billing"/></span> Subscriptions</a>
+        <a class="navlink {{ $active('platform.integrations.chapa') }}" href="{{ route('platform.integrations.chapa') }}"><span class="ic"><x-icon name="billing"/></span> Chapa integration</a>
     @endif
     @if ($canPlatform('platform.domains.manage'))
         <a class="navlink {{ $active('platform.domains') }}" href="{{ route('platform.domains') }}"><span class="ic"><x-icon name="domains"/></span> Domains</a>

@@ -11,6 +11,7 @@ use App\Domain\Billing\Models\EntitlementLease;
 use App\Domain\Billing\Models\PaymentAttempt;
 use App\Domain\Billing\Models\ProviderEvent;
 use App\Domain\Billing\Models\SubscriptionReceipt;
+use App\Domain\Commercial\AddonLifecycleService;
 use App\Domain\Commercial\Models\PlanVersion;
 use App\Domain\Commercial\Models\Subscription;
 use App\Domain\Tenancy\Models\Tenant;
@@ -33,6 +34,7 @@ final class SubscriptionBilling
     public function __construct(
         private readonly PaymentGateway $gateway,
         private readonly TenantContext $context,
+        private readonly AddonLifecycleService $addons,
     ) {}
 
     /** Server-priced invoice with an immutable snapshot of plan terms (BIL-01). */
@@ -182,8 +184,12 @@ final class SubscriptionBilling
                 $attempt->update(['status' => 'confirmed']);
                 $locked->update(['status' => 'paid', 'paid_at' => now()]);
 
-                $this->activateSubscription($tenant, $locked->planVersion);
-                $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                if ($this->isAddonInvoice($locked)) {
+                    $this->addons->activateForInvoice($tenant, $locked);
+                } else {
+                    $this->activateSubscription($tenant, $locked->planVersion);
+                    $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                }
                 $this->issueReceipt($tenant, $locked, $attempt);
 
                 Audit::record(
@@ -192,6 +198,46 @@ final class SubscriptionBilling
                     resourceType: 'billing_invoice',
                     resourceId: (string) $locked->id,
                     changes: ['tx_ref' => $attempt->tx_ref, 'amount_minor' => $locked->amount_minor],
+                );
+
+                return true;
+            });
+        });
+    }
+
+    /**
+     * Settle an invoice from an AUTHORISED manual payment (spec §25), reusing the
+     * same atomic paid → activate → lease → receipt path as a verified Chapa
+     * payment. Idempotent: a already-paid invoice is a no-op. Returns true only
+     * when this call performed the activation.
+     */
+    public function settleManual(BillingInvoice $invoice, string $method, string $reference): bool
+    {
+        $tenant = Tenant::findOrFail($invoice->tenant_id);
+
+        return (bool) $this->context->withTenant($tenant, function () use ($tenant, $invoice, $method, $reference) {
+            return DB::transaction(function () use ($tenant, $invoice, $method, $reference) {
+                $locked = BillingInvoice::query()->lockForUpdate()->find($invoice->id);
+
+                if ($locked->isPaid()) {
+                    return false;
+                }
+
+                $locked->update(['status' => 'paid', 'paid_at' => now()]);
+                if ($this->isAddonInvoice($locked)) {
+                    $this->addons->activateForInvoice($tenant, $locked);
+                } else {
+                    $this->activateSubscription($tenant, $locked->planVersion);
+                    $this->refreshEntitlementLease($tenant, $locked->planVersion);
+                }
+                $this->issueReceipt($tenant, $locked, null, $method, $reference);
+
+                Audit::record(
+                    action: 'billing.activated',
+                    tenantId: $tenant->id,
+                    resourceType: 'billing_invoice',
+                    resourceId: (string) $locked->id,
+                    changes: ['method' => $method, 'reference' => $reference, 'amount_minor' => $locked->amount_minor],
                 );
 
                 return true;
@@ -224,22 +270,25 @@ final class SubscriptionBilling
      * §23). The unique (tenant_id, billing_invoice_id) key makes this idempotent
      * under duplicate callbacks; runs inside the activation transaction.
      */
-    private function issueReceipt(Tenant $tenant, BillingInvoice $invoice, PaymentAttempt $attempt): SubscriptionReceipt
+    private function issueReceipt(Tenant $tenant, BillingInvoice $invoice, ?PaymentAttempt $attempt = null, string $method = 'chapa', ?string $reference = null): SubscriptionReceipt
     {
+        $reference = $reference ?? $attempt?->tx_ref;
+
         return SubscriptionReceipt::firstOrCreate(
             ['tenant_id' => $tenant->id, 'billing_invoice_id' => $invoice->id],
             [
-                'payment_attempt_id' => $attempt->id,
+                'payment_attempt_id' => $attempt?->id,
                 'receipt_no' => 'RCPT-'.$tenant->id.'-'.now()->format('ymdHis').'-'.Str::upper(Str::random(4)),
                 'amount_minor' => $invoice->amount_minor,
                 'currency' => $invoice->currency,
-                'method' => 'chapa',
-                'provider_reference' => $attempt->tx_ref,
+                'method' => $method,
+                'provider_reference' => $reference,
                 'snapshot' => [
                     'invoice_no' => $invoice->invoice_no,
-                    'tx_ref' => $attempt->tx_ref,
+                    'reference' => $reference,
                     'amount_minor' => $invoice->amount_minor,
                     'currency' => $invoice->currency,
+                    'method' => $method,
                     'paid_at' => now()->toIso8601String(),
                 ],
                 'issued_at' => now(),
@@ -294,6 +343,12 @@ final class SubscriptionBilling
             'issued_at' => now(),
             'expires_at' => $this->nextPeriodEnd($planVersion->billing_period),
         ]);
+    }
+
+    /** An add-on invoice activates a tenant add-on, not the subscription plan. */
+    private function isAddonInvoice(BillingInvoice $invoice): bool
+    {
+        return ($invoice->snapshot['kind'] ?? null) === 'addon';
     }
 
     private function nextPeriodEnd(string $period): Carbon

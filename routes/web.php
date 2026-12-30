@@ -11,6 +11,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformChapaController;
 use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
+use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
@@ -149,6 +151,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
+    // Tenant add-on lifecycle: buy / change qty / renew / cancel (spec §21).
+    Route::get('/addons', [TenantAddonController::class, 'index'])->name('addons.index');
+    Route::post('/addons/purchase', [TenantAddonController::class, 'purchase'])->name('addons.purchase');
+    Route::post('/addons/{tenantAddon}/quantity', [TenantAddonController::class, 'changeQuantity'])->whereNumber('tenantAddon')->name('addons.quantity');
+    Route::post('/addons/{tenantAddon}/renew', [TenantAddonController::class, 'renew'])->whereNumber('tenantAddon')->name('addons.renew');
+    Route::post('/addons/{tenantAddon}/cancel', [TenantAddonController::class, 'cancel'])->whereNumber('tenantAddon')->name('addons.cancel');
 
     // Tenant admin dashboard (brief §17): live overview for the acting tenant.
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('tenant.dashboard');
@@ -284,6 +293,11 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
+
+    // Chapa payment-integration administration (spec §13).
+    Route::get('/integrations/chapa', [PlatformChapaController::class, 'index'])->name('platform.integrations.chapa');
+    Route::post('/integrations/chapa/test', [PlatformChapaController::class, 'test'])->name('platform.integrations.chapa.test');
+    Route::post('/integrations/chapa/retry', [PlatformChapaController::class, 'retry'])->name('platform.integrations.chapa.retry');
 
     // Control-plane branding policy per tenant (allowed presets + override).
     Route::get('/tenants/{tenant}/branding', [PlatformBrandingController::class, 'edit'])->name('platform.branding.edit');
