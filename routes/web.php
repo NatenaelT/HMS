@@ -51,6 +51,7 @@ use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\SustainabilityController;
 use App\Http\Controllers\Tenant\TranslationController;
+use App\Http\Controllers\Tenant\TreasuryController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
 
@@ -195,6 +196,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/receivables', [ReceivablesController::class, 'store'])->name('receivables.store');
     Route::post('/receivables/{invoice}/pay', [ReceivablesController::class, 'pay'])->name('receivables.pay');
     Route::post('/receivables/{invoice}/void', [ReceivablesController::class, 'void'])->name('receivables.void');
+
+    // Cash & treasury (feature-gated on the 'cash_treasury' entitlement).
+    Route::get('/treasury', [TreasuryController::class, 'index'])->name('treasury.index');
+    Route::post('/treasury/accounts', [TreasuryController::class, 'storeAccount'])->name('treasury.accounts.store');
+    Route::post('/treasury/accounts/{account}/transactions', [TreasuryController::class, 'storeTransaction'])->name('treasury.transactions.store');
+    Route::post('/treasury/transfer', [TreasuryController::class, 'transfer'])->name('treasury.transfer');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
