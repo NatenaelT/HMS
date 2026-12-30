@@ -85,4 +85,12 @@ return [
         'intval',
         explode(',', (string) env('BETANOR_RENEWAL_REMINDER_DAYS', '30,14,7,3,1')),
     ), fn ($d) => $d > 0)),
+
+    // First-response SLA targets in hours, by ticket priority (spec §29).
+    'support_sla_hours' => [
+        'urgent' => (int) env('BETANOR_SLA_URGENT_HOURS', 2),
+        'high' => (int) env('BETANOR_SLA_HIGH_HOURS', 8),
+        'normal' => (int) env('BETANOR_SLA_NORMAL_HOURS', 24),
+        'low' => (int) env('BETANOR_SLA_LOW_HOURS', 72),
+    ],
 ];

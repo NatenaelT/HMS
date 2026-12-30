@@ -13,6 +13,7 @@ use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformChapaController;
 use App\Http\Controllers\Platform\PlatformSalesController;
+use App\Http\Controllers\Platform\PlatformSupportController;
 use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
+use App\Http\Controllers\Tenant\SupportController;
 use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
@@ -152,6 +154,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
     Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     Route::get('/billing/return/{txRef}', [BillingController::class, 'return'])->name('billing.return');
+
+    // Tenant support centre (spec §29).
+    Route::get('/support', [SupportController::class, 'index'])->name('support.index');
+    Route::post('/support', [SupportController::class, 'store'])->name('support.store');
+    Route::get('/support/{ticket}', [SupportController::class, 'show'])->whereNumber('ticket')->name('support.show');
+    Route::post('/support/{ticket}/reply', [SupportController::class, 'reply'])->whereNumber('ticket')->name('support.reply');
+    Route::post('/support/{ticket}/rate', [SupportController::class, 'rate'])->whereNumber('ticket')->name('support.rate');
 
     // Tenant add-on lifecycle: buy / change qty / renew / cancel (spec §21).
     Route::get('/addons', [TenantAddonController::class, 'index'])->name('addons.index');
@@ -294,6 +303,14 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
+
+    // Platform support desk — cross-tenant ticket triage (spec §29).
+    Route::get('/support', [PlatformSupportController::class, 'index'])->name('platform.support');
+    Route::get('/support/{ticket}', [PlatformSupportController::class, 'show'])->whereNumber('ticket')->name('platform.support.show');
+    Route::post('/support/{ticket}/reply', [PlatformSupportController::class, 'reply'])->whereNumber('ticket')->name('platform.support.reply');
+    Route::post('/support/{ticket}/assign', [PlatformSupportController::class, 'assign'])->whereNumber('ticket')->name('platform.support.assign');
+    Route::post('/support/{ticket}/resolve', [PlatformSupportController::class, 'resolve'])->whereNumber('ticket')->name('platform.support.resolve');
+    Route::post('/support/{ticket}/close', [PlatformSupportController::class, 'close'])->whereNumber('ticket')->name('platform.support.close');
 
     // Betanor sales CRM: leads → opportunities → quotations/contracts → tenant (§27, §28).
     Route::get('/sales', [PlatformSalesController::class, 'index'])->name('platform.sales');
