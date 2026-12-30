@@ -234,6 +234,13 @@ textarea { min-height: 96px; resize: vertical; }
 .nested__group { margin: var(--space-3) 0 var(--space-3) var(--space-4); padding-left: var(--space-4); border-left: 2px solid var(--line); }
 .nested__group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 var(--space-2); }
 .nested__row { margin-bottom: var(--space-3); }
+
+/* Permission picker for the roles console (§20). */
+.perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); }
+.perm-group { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-3); margin: 0; }
+.perm-group legend { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 0 6px; }
+.perm-option { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 3px 0; cursor: pointer; }
+.perm-option input { margin-top: 2px; }
 form.inline { display: inline; }
 
 /* ---- Tables ------------------------------------------------------------ */

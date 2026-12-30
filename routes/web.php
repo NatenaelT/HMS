@@ -33,6 +33,7 @@ use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\TranslationController;
 use Illuminate\Support\Facades\Route;
 
@@ -126,6 +127,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
 
     // Tenant module control center (brief §21): read-only view of entitlements.
     Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');
+
+    // Tenant roles & permissions console (brief §20): custom roles from the
+    // tenant-grantable permission catalogue. System roles are read-only.
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::put('/roles/{role}', [RoleController::class, 'update'])->whereNumber('role')->name('roles.update');
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->whereNumber('role')->name('roles.destroy');
 
     // Business configuration structure (brief §18): properties, buildings,
     // floors, outlets, stations and departments. View vs manage split in-controller.
