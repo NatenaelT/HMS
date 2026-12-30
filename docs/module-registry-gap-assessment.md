@@ -75,6 +75,17 @@ Pint-clean. Registry status flips to `production_ready` only when the slice land
 | 6 | Food Safety (HACCP) | `food_safety` | Restaurant Pro, Hotel Pro, Enterprise |
 | 7 | Quality & Compliance | `quality_compliance` | Hotel Pro, Enterprise |
 | 8 | Sustainability | `sustainability` | Hotel Pro, Enterprise |
+| 9 | Accounts Receivable | `accounts_receivable` | Hotel Pro, Enterprise |
+| 10 | Cash & Treasury | `cash_treasury` | Hotel Pro, Enterprise |
+| 11 | Budget & Cost Control | `budget_cost_control` | Hotel Pro, Enterprise |
+| 12 | Fixed Asset Management | `fixed_assets` | Hotel Pro, Enterprise |
+| 13 | Tax & Fiscal Management | `tax_fiscal` | Hotel Pro, Enterprise |
+
+**Increment 1** (slices 1–8) is merged (PR #26) and **live in production**.
+**Increment 2** (slices 9–13, the Finance set) is in PR #27, full suite green
+(287 tests / 892 assertions on MariaDB, Pint clean). Slices 9–13 are GL-aware:
+AR, Budget (live GL variance), and Tax (GL tax-payable reconciliation) read from
+the double-entry ledger, so the figures reconcile to the books.
 
 ### Slice 1 — Engineering & Maintenance (`engineering_maintenance`)
 
