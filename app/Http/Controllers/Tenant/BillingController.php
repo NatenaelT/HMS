@@ -79,6 +79,7 @@ class BillingController
             'addons' => ['nullable', 'array'],
             'addons.*.code' => ['required_with:addons', 'string'],
             'addons.*.quantity' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'promo_code' => ['nullable', 'string', 'max:64'],
         ]);
 
         $planVersion = PlanVersion::findOrFail((int) $data['plan_version_id']);
@@ -88,7 +89,7 @@ class BillingController
         try {
             // Store a permanent, server-priced quotation snapshot before payment
             // (spec §6/§9), then invoice its total. The browser never sets a price.
-            $quotation = $this->checkout->quote($tenant, $planVersion, $cycle, $addons, Auth::id());
+            $quotation = $this->checkout->quote($tenant, $planVersion, $cycle, $addons, Auth::id(), $data['promo_code'] ?? null);
             $invoice = $this->checkout->convertToInvoice($quotation);
         } catch (CheckoutException $e) {
             return back()->withErrors(['plan_version_id' => $e->getMessage()]);

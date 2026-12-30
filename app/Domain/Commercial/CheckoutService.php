@@ -8,6 +8,7 @@ use App\Domain\Access\Audit;
 use App\Domain\Billing\Models\BillingInvoice;
 use App\Domain\Commercial\Exceptions\CheckoutException;
 use App\Domain\Commercial\Models\CheckoutQuotation;
+use App\Domain\Commercial\Models\Discount;
 use App\Domain\Commercial\Models\PlanVersion;
 use App\Domain\Commercial\Models\Subscription;
 use App\Domain\Tenancy\Models\Tenant;
@@ -28,6 +29,7 @@ final class CheckoutService
         private readonly TenantContext $context,
         private readonly PricingCalculator $calculator,
         private readonly SubscriptionLifecycle $lifecycle,
+        private readonly DiscountService $discounts,
     ) {}
 
     /**
@@ -35,11 +37,28 @@ final class CheckoutService
      *
      * @param  array<int, array{code: string, quantity?: int}>  $addonSelections
      */
-    public function quote(Tenant $tenant, PlanVersion $version, string $cycle = 'monthly', array $addonSelections = [], ?int $createdBy = null): CheckoutQuotation
+    public function quote(Tenant $tenant, PlanVersion $version, string $cycle = 'monthly', array $addonSelections = [], ?int $createdBy = null, ?string $promoCode = null): CheckoutQuotation
     {
         $breakdown = $this->calculator->price($version, $cycle, $addonSelections);
 
-        return $this->context->withTenant($tenant, function () use ($tenant, $version, $cycle, $breakdown, $createdBy) {
+        // Promotions apply to the package + add-ons subtotal (not the setup fee).
+        $discountMinor = 0;
+        $discountMeta = null;
+        if ($promoCode !== null && $promoCode !== '') {
+            $subtotal = $breakdown['package_amount_minor'] + $breakdown['addons_amount_minor'];
+            $applied = $this->discounts->apply($promoCode, $version, $subtotal);
+            $discountMinor = $applied['discount_minor'];
+            $discountMeta = [
+                'code' => $applied['discount']->code,
+                'name' => $applied['discount']->name,
+                'amount_minor' => $discountMinor,
+                'requires_approval' => $applied['requires_approval'],
+            ];
+        }
+
+        $total = max(0, $breakdown['total_minor'] - $discountMinor);
+
+        return $this->context->withTenant($tenant, function () use ($tenant, $version, $cycle, $breakdown, $createdBy, $discountMinor, $discountMeta, $total) {
             $quotation = CheckoutQuotation::create([
                 'plan_version_id' => $version->id,
                 'reference' => 'QUO-'.$tenant->id.'-'.now()->format('ymdHis').'-'.Str::upper(Str::random(4)),
@@ -48,9 +67,9 @@ final class CheckoutService
                 'package_amount_minor' => $breakdown['package_amount_minor'],
                 'addons_amount_minor' => $breakdown['addons_amount_minor'],
                 'setup_fee_minor' => $breakdown['setup_fee_minor'],
-                'discount_minor' => $breakdown['discount_minor'],
+                'discount_minor' => $discountMinor,
                 'tax_minor' => $breakdown['tax_minor'],
-                'total_minor' => $breakdown['total_minor'],
+                'total_minor' => $total,
                 'status' => CheckoutQuotation::STATUS_QUOTED,
                 'created_by' => $createdBy,
                 'snapshot' => [
@@ -59,6 +78,7 @@ final class CheckoutService
                     'version' => $version->version,
                     'billing_period' => $cycle,
                     'lines' => $breakdown['lines'],
+                    'discount' => $discountMeta,
                     'captured_at' => now()->toIso8601String(),
                 ],
             ]);
@@ -105,6 +125,15 @@ final class CheckoutService
                 'status' => CheckoutQuotation::STATUS_CONVERTED,
                 'billing_invoice_id' => $invoice->id,
             ]);
+
+            // Count one use of the promo code, if any was applied (spec §24).
+            $code = $quotation->snapshot['discount']['code'] ?? null;
+            if ($code !== null) {
+                $discount = Discount::where('code', $code)->first();
+                if ($discount !== null) {
+                    $this->discounts->recordUse($discount);
+                }
+            }
 
             return $invoice;
         });
