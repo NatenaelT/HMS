@@ -22,6 +22,7 @@ use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
+use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\CmsController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DomainController;
@@ -125,6 +126,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
 
     // Tenant module control center (brief §21): read-only view of entitlements.
     Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');
+
+    // Business configuration structure (brief §18): properties, buildings,
+    // floors, outlets, stations and departments. View vs manage split in-controller.
+    Route::get('/structure', [BusinessConfigController::class, 'index'])->name('structure.index');
+    Route::post('/structure/{type}', [BusinessConfigController::class, 'store'])->name('structure.store');
+    Route::put('/structure/{type}/{id}', [BusinessConfigController::class, 'update'])->whereNumber('id')->name('structure.update');
+    Route::delete('/structure/{type}/{id}', [BusinessConfigController::class, 'destroy'])->whereNumber('id')->name('structure.destroy');
 
     // Tenant theme & branding (permission-gated, versioned via config engine).
     Route::get('/branding', [BrandingController::class, 'index'])->name('branding.index');
