@@ -11,8 +11,10 @@ use App\Domain\Commercial\Models\Subscription;
 use App\Domain\Registry\Models\Domain;
 use App\Domain\Tenancy\Models\Membership;
 use App\Domain\Tenancy\Models\Tenant;
+use App\Domain\Tenancy\Models\TenantProvisioning;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -44,6 +46,67 @@ final class TenantProvisioner
      *   plan_version_id?: ?int
      * }  $data
      */
+    /**
+     * Guided, idempotent provisioning with a recorded lifecycle (brief §12).
+     * Retrying with the same $sourceKey never creates a duplicate tenant: a
+     * completed run is returned as-is; a failed run re-attempts cleanly because
+     * create() is fully transactional (no half-provisioned tenant can persist).
+     *
+     * @param  array<string,mixed>  $data
+     */
+    public function provisionWithRecord(array $data, string $sourceKey, ?int $actorId = null): TenantProvisioning
+    {
+        $record = TenantProvisioning::firstOrNew(['source_key' => $sourceKey]);
+
+        if ($record->exists && $record->isComplete()) {
+            return $record; // idempotent: already provisioned
+        }
+
+        $record->fill([
+            'business_name' => (string) $data['name'],
+            'slug' => $this->normaliseSlug($data['slug'] ?? $data['name']),
+            'actor_id' => $actorId,
+            'state' => 'processing',
+            'payload' => Arr::except($data, ['owner_password']),
+            'error' => null,
+        ])->save();
+
+        try {
+            $tenant = $this->create($data);
+
+            $record->fill([
+                'tenant_id' => $tenant->id,
+                'slug' => $tenant->slug,
+                'state' => 'completed',
+                'completed_at' => now(),
+                'steps' => $this->stepResults($data),
+            ])->save();
+        } catch (\Throwable $e) {
+            $record->fill([
+                'state' => 'retry_required',
+                'error' => $e->getMessage(),
+            ])->save();
+        }
+
+        return $record->refresh();
+    }
+
+    /** @param array<string,mixed> $data @return array<string,string> */
+    private function stepResults(array $data): array
+    {
+        return [
+            'business' => 'ok',
+            'subscription' => ! empty($data['plan_version_id']) ? 'ok' : 'skipped',
+            'capacity' => ! empty($data['plan_version_id']) ? 'ok' : 'skipped',
+            'subdomain' => 'ok',
+            'owner' => ! empty($data['owner_email']) ? 'ok' : 'skipped',
+            'locale' => 'ok',
+            'branding' => ! empty($data['brand']) ? 'ok' : 'skipped',
+            'workspace' => 'ok',
+            'activation' => 'ok',
+        ];
+    }
+
     public function create(array $data): Tenant
     {
         $slug = $this->normaliseSlug($data['slug'] ?? $data['name']);

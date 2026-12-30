@@ -15,6 +15,7 @@ use App\Http\Controllers\Platform\PlatformHealthController;
 use App\Http\Controllers\Platform\PlatformModuleController;
 use App\Http\Controllers\Platform\PlatformPackageController;
 use App\Http\Controllers\Platform\PlatformPlanController;
+use App\Http\Controllers\Platform\PlatformProvisioningController;
 use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
@@ -163,6 +164,12 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
     Route::post('/tenants/{tenant}/activate', [PlatformTenantController::class, 'activate'])->name('platform.tenants.activate');
     Route::post('/tenants/{tenant}/subscription', [PlatformTenantController::class, 'assignPlan'])->name('platform.tenants.subscription');
     Route::delete('/tenants/{tenant}', [PlatformTenantController::class, 'destroy'])->name('platform.tenants.destroy');
+
+    // Guided, idempotent tenant provisioning (brief §12, §34 Tenants → Provisioning).
+    Route::get('/provisioning', [PlatformProvisioningController::class, 'index'])->name('platform.provisioning');
+    Route::get('/provisioning/create', [PlatformProvisioningController::class, 'create'])->name('platform.provisioning.create');
+    Route::post('/provisioning', [PlatformProvisioningController::class, 'store'])->name('platform.provisioning.store');
+    Route::post('/provisioning/{provisioning}/retry', [PlatformProvisioningController::class, 'retry'])->name('platform.provisioning.retry');
 
     // Plans & pricing catalogue (read + version lifecycle).
     Route::get('/plans', [PlatformPlanController::class, 'index'])->name('platform.plans');
