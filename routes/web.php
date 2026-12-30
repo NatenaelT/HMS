@@ -10,6 +10,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
 use App\Http\Controllers\Platform\PlatformHealthController;
@@ -275,6 +276,13 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
     Route::post('/users/{user}/deactivate', [PlatformUserController::class, 'deactivate'])->name('platform.users.deactivate');
     Route::post('/users/{user}/activate', [PlatformUserController::class, 'activate'])->name('platform.users.activate');
     Route::post('/users/{user}/reset-password', [PlatformUserController::class, 'resetPassword'])->name('platform.users.reset');
+
+    // Platform marketing CMS (brief §15, §34 Platform CMS).
+    Route::get('/cms', [PlatformCmsController::class, 'index'])->name('platform.cms');
+    Route::post('/cms', [PlatformCmsController::class, 'save'])->name('platform.cms.save');
+    Route::post('/cms/{page}/publish', [PlatformCmsController::class, 'publish'])->whereNumber('page')->name('platform.cms.publish');
+    Route::post('/cms/{page}/unpublish', [PlatformCmsController::class, 'unpublish'])->whereNumber('page')->name('platform.cms.unpublish');
+    Route::post('/cms/{page}/rollback', [PlatformCmsController::class, 'rollback'])->whereNumber('page')->name('platform.cms.rollback');
 
     // Platform reference catalogues / master data (brief §27, §34 Administration).
     Route::get('/master-data', [PlatformMasterDataController::class, 'index'])->name('platform.masterdata');

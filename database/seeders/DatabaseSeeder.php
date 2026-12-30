@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             ErpModuleSeeder::class,         // central 50-module ERP registry (§8)
             AddonSeeder::class,             // starter add-on catalogue (§10)
             MasterDataSeeder::class,        // platform reference catalogues (§27)
+            PlatformCmsSeeder::class,       // commercial site marketing pages (§15)
             PlatformSeeder::class,          // locales, permissions, platform roles/admin, central hosts
             BaseTranslationSeeder::class,   // EN/AM base catalogue
             TenantsSeeder::class,           // two fictional tenants
