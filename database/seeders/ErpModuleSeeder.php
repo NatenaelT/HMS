@@ -126,7 +126,7 @@ class ErpModuleSeeder extends Seeder
             ['loyalty', $G, 'Loyalty and Membership', 'ታማኝነት እና አባልነት', 'production_ready', 'implemented', 'loyalty', 'gift'],
             ['spa_wellness', $G, 'Spa and Wellness', 'ስፓ እና ጤና', 'production_ready', 'implemented', 'spa_wellness', 'heart'],
             ['gym_recreation', $G, 'Gym and Recreation', 'ጂም እና መዝናኛ', 'production_ready', 'implemented', 'gym_recreation', 'bolt'],
-            ['transportation_fleet', $G, 'Transportation and Fleet Management', 'ትራንስፖርት እና ተሽከርካሪ አስተዳደር', 'planned', 'not_started', null, 'truck'],
+            ['transportation_fleet', $G, 'Transportation and Fleet Management', 'ትራንስፖርት እና ተሽከርካሪ አስተዳደር', 'production_ready', 'implemented', 'transportation_fleet', 'truck'],
             ['events_conferences', $G, 'Events and Conferences', 'ዝግጅቶች እና ጉባኤዎች', 'production_ready', 'implemented', 'events', 'calendar-days'],
             ['guest_portal', $G, 'Guest Experience Portal', 'የእንግዳ አገልግሎት መድረክ', 'beta', 'in_progress', null, 'globe-alt'],
             ['guest_feedback', $G, 'Guest Feedback and Service Recovery', 'የእንግዳ አስተያየት እና አገልግሎት ማስተካከያ', 'beta', 'implemented', 'loyalty', 'chat-bubble'],

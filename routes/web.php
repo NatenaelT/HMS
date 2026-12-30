@@ -39,6 +39,7 @@ use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FixedAssetController;
+use App\Http\Controllers\Tenant\FleetController;
 use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
@@ -273,6 +274,13 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/vip', [VipController::class, 'store'])->name('vip.store');
     Route::post('/vip/{vipGuest}/tier', [VipController::class, 'setTier'])->name('vip.tier');
     Route::post('/vip/{vipGuest}/notes', [VipController::class, 'addNote'])->name('vip.notes.add');
+
+    // Transportation & fleet (feature-gated on the 'transportation_fleet' entitlement).
+    Route::get('/fleet', [FleetController::class, 'index'])->name('fleet.index');
+    Route::post('/fleet/vehicles', [FleetController::class, 'storeVehicle'])->name('fleet.vehicles.store');
+    Route::post('/fleet/vehicles/{vehicle}/status', [FleetController::class, 'vehicleStatus'])->name('fleet.vehicles.status');
+    Route::post('/fleet/trips', [FleetController::class, 'bookTrip'])->name('fleet.trips.store');
+    Route::post('/fleet/trips/{trip}/transition', [FleetController::class, 'transitionTrip'])->name('fleet.trips.transition');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

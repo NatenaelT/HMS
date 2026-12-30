@@ -74,6 +74,8 @@ final class PermissionRegistry
             'recreation.manage' => ['module' => 'Guest', 'description' => 'Schedule classes and book members'],
             'vip.view' => ['module' => 'Guest', 'description' => 'View VIP guest profiles'],
             'vip.manage' => ['module' => 'Guest', 'description' => 'Manage VIP profiles, tiers and notes'],
+            'transport.view' => ['module' => 'Guest', 'description' => 'View the fleet and guest trips'],
+            'transport.manage' => ['module' => 'Guest', 'description' => 'Manage vehicles and book guest trips'],
 
             // Hotel PMS (Phase 3 — PMS)
             'pms.rooms.manage' => ['module' => 'PMS', 'description' => 'Manage rooms, room types and rate plans'],
@@ -230,7 +232,7 @@ final class PermissionRegistry
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
                     'billing.view', 'billing.manage',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
-                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage', 'spa.view', 'spa.manage', 'recreation.view', 'recreation.manage', 'vip.view', 'vip.manage',
+                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage', 'spa.view', 'spa.manage', 'recreation.view', 'recreation.manage', 'vip.view', 'vip.manage', 'transport.view', 'transport.manage',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
@@ -254,7 +256,7 @@ final class PermissionRegistry
                 'permissions' => [
                     'config.view', 'structure.view', 'structure.manage', 'tenant.users.manage', 'translations.view', 'branding.manage', 'modules.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
-                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage', 'spa.view', 'spa.manage', 'recreation.view', 'recreation.manage', 'vip.view', 'vip.manage',
+                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage', 'spa.view', 'spa.manage', 'recreation.view', 'recreation.manage', 'vip.view', 'vip.manage', 'transport.view', 'transport.manage',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
