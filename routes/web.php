@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
@@ -176,6 +177,15 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
     Route::post('/packages/{plan}/duplicate', [PlatformPackageController::class, 'duplicate'])->name('platform.packages.duplicate');
     Route::post('/packages/{plan}/activate', [PlatformPackageController::class, 'activate'])->name('platform.packages.activate');
     Route::post('/packages/{plan}/deactivate', [PlatformPackageController::class, 'deactivate'])->name('platform.packages.deactivate');
+
+    // Add-on catalogue (brief §10, §34 Products → Add-ons).
+    Route::get('/addons', [PlatformAddonController::class, 'index'])->name('platform.addons');
+    Route::get('/addons/create', [PlatformAddonController::class, 'create'])->name('platform.addons.create');
+    Route::post('/addons', [PlatformAddonController::class, 'store'])->name('platform.addons.store');
+    Route::get('/addons/{addon}/edit', [PlatformAddonController::class, 'edit'])->name('platform.addons.edit');
+    Route::put('/addons/{addon}', [PlatformAddonController::class, 'update'])->name('platform.addons.update');
+    Route::post('/addons/{addon}/activate', [PlatformAddonController::class, 'activate'])->name('platform.addons.activate');
+    Route::post('/addons/{addon}/deactivate', [PlatformAddonController::class, 'deactivate'])->name('platform.addons.deactivate');
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');
