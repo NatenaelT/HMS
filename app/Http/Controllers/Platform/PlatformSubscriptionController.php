@@ -8,6 +8,7 @@ use App\Domain\Access\AccessManager;
 use App\Domain\Access\Models\AuditEvent;
 use App\Domain\Billing\Models\BillingInvoice;
 use App\Domain\Billing\Models\PaymentAttempt;
+use App\Domain\Commercial\Exceptions\SubscriptionAdminException;
 use App\Domain\Commercial\Models\Plan;
 use App\Domain\Commercial\Models\PlanVersion;
 use App\Domain\Commercial\Models\Subscription;
@@ -114,7 +115,11 @@ class PlatformSubscriptionController
             'reason' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $this->service->transition($sub, $data['state'], $data['reason'] ?? null);
+        try {
+            $this->service->transition($sub, $data['state'], $data['reason'] ?? null);
+        } catch (SubscriptionAdminException $e) {
+            return back()->withErrors(['state' => $e->getMessage()]);
+        }
 
         return back()->with('status', "Subscription set to {$data['state']}.");
     }
