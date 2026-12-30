@@ -80,12 +80,22 @@ Pint-clean. Registry status flips to `production_ready` only when the slice land
 | 11 | Budget & Cost Control | `budget_cost_control` | Hotel Pro, Enterprise |
 | 12 | Fixed Asset Management | `fixed_assets` | Hotel Pro, Enterprise |
 | 13 | Tax & Fiscal Management | `tax_fiscal` | Hotel Pro, Enterprise |
+| 14 | Table Reservation | `table_reservation` | Restaurant Pro, Hotel Pro, Enterprise |
+| 15 | Room Service | `room_service` | Hotel Pro, Enterprise |
+| 16 | Bar Management | `bar_management` | Restaurant Pro, Hotel Pro, Enterprise |
 
 **Increment 1** (slices 1–8) is merged (PR #26) and **live in production**.
-**Increment 2** (slices 9–13, the Finance set) is in PR #27, full suite green
-(287 tests / 892 assertions on MariaDB, Pint clean). Slices 9–13 are GL-aware:
-AR, Budget (live GL variance), and Tax (GL tax-payable reconciliation) read from
-the double-entry ledger, so the figures reconcile to the books.
+**Increment 2** (slices 9–13, the Finance set) is in PR #27, full suite green.
+Slices 9–13 are GL-aware: AR, Budget (live GL variance), and Tax (GL tax-payable
+reconciliation) read from the double-entry ledger, so the figures reconcile to
+the books.
+
+**Increment 3** (slices 14–16, restaurant operations) is built and green
+locally (300 tests / 927 assertions on MariaDB, Pint clean), held from push
+until increment 2 merges so the deploy pin stays unambiguous. Table Reservation
+adds an overlap + capacity guard against existing dining tables; Room Service
+and Bar reuse the orders+items pattern with server-computed totals and menu
+price snapshots.
 
 ### Slice 1 — Engineering & Maintenance (`engineering_maintenance`)
 
