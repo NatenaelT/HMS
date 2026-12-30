@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CommercialCatalogSeeder::class, // features, meters, plans
             ErpModuleSeeder::class,         // central 50-module ERP registry (§8)
+            AddonSeeder::class,             // starter add-on catalogue (§10)
             PlatformSeeder::class,          // locales, permissions, platform roles/admin, central hosts
             BaseTranslationSeeder::class,   // EN/AM base catalogue
             TenantsSeeder::class,           // two fictional tenants
