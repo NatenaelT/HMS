@@ -46,7 +46,8 @@
 @if ($canPlatform('platform.tenants.view'))
     <div class="sidebar__section">Platform</div>
     @if ($canPlatform('platform.health.view'))
-        <a class="navlink {{ $active('platform.health') }}" href="{{ route('platform.health') }}"><span class="ic"><x-icon name="health"/></span> Health</a>
+        <a class="navlink {{ $active('platform.dashboard') }}" href="{{ route('platform.dashboard') }}"><span class="ic"><x-icon name="overview"/></span> Dashboard</a>
+        <a class="navlink {{ $active('platform.health') }}" href="{{ route('platform.health') }}"><span class="ic"><x-icon name="health"/></span> System health</a>
     @endif
     <a class="navlink {{ $active('platform.tenants', 'platform.tenants.*') }}" href="{{ route('platform.tenants') }}"><span class="ic"><x-icon name="tenants"/></span> Tenants</a>
     <a class="navlink {{ $active('platform.plans') }}" href="{{ route('platform.plans') }}"><span class="ic"><x-icon name="plans"/></span> Plans &amp; pricing</a>
@@ -56,5 +57,8 @@
     <a class="navlink {{ $active('platform.packages', 'platform.packages.*') }}" href="{{ route('platform.packages') }}"><span class="ic"><x-icon name="plans"/></span> Packages</a>
     @if ($canPlatform('platform.domains.manage'))
         <a class="navlink {{ $active('platform.domains') }}" href="{{ route('platform.domains') }}"><span class="ic"><x-icon name="domains"/></span> Domains</a>
+    @endif
+    @if ($canPlatform('platform.audit.view'))
+        <a class="navlink {{ $active('platform.audit') }}" href="{{ route('platform.audit') }}"><span class="ic"><x-icon name="shield"/></span> Audit logs</a>
     @endif
 @endif

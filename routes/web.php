@@ -6,7 +6,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBrandingController;
+use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
 use App\Http\Controllers\Platform\PlatformHealthController;
 use App\Http\Controllers\Platform\PlatformModuleController;
@@ -134,6 +136,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
 
 // Platform console — platform staff only (separate guard/boundary).
 Route::middleware(['auth'])->prefix('platform')->group(function () {
+    // Control-plane dashboard — live DB metrics (brief §6).
+    Route::get('/', [PlatformDashboardController::class, 'index'])->name('platform.dashboard');
+
+    // Audit log viewer — append-only, read-only (brief §29).
+    Route::get('/audit', [PlatformAuditController::class, 'index'])->name('platform.audit');
+
     // Tenant lifecycle: full CRUD + onboarding + subscription assignment (PLT-01).
     Route::get('/tenants', [PlatformTenantController::class, 'index'])->name('platform.tenants');
     Route::get('/tenants/create', [PlatformTenantController::class, 'create'])->name('platform.tenants.create');
