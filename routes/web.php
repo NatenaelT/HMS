@@ -10,6 +10,7 @@ use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformDomainController;
 use App\Http\Controllers\Platform\PlatformHealthController;
 use App\Http\Controllers\Platform\PlatformModuleController;
+use App\Http\Controllers\Platform\PlatformPackageController;
 use App\Http\Controllers\Platform\PlatformPlanController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Public\PublicPortalController;
@@ -154,6 +155,19 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
     Route::post('/modules', [PlatformModuleController::class, 'store'])->name('platform.modules.store');
     Route::get('/modules/{module}/edit', [PlatformModuleController::class, 'edit'])->name('platform.modules.edit');
     Route::put('/modules/{module}', [PlatformModuleController::class, 'update'])->name('platform.modules.update');
+
+    // No-code subscription package builder (brief §9, §34 Products → Packages).
+    Route::get('/packages', [PlatformPackageController::class, 'index'])->name('platform.packages');
+    Route::get('/packages/create', [PlatformPackageController::class, 'create'])->name('platform.packages.create');
+    Route::post('/packages', [PlatformPackageController::class, 'store'])->name('platform.packages.store');
+    Route::get('/packages/{plan}', [PlatformPackageController::class, 'show'])->name('platform.packages.show');
+    Route::get('/packages/{plan}/versions/{version}/edit', [PlatformPackageController::class, 'editVersion'])->name('platform.packages.version.edit');
+    Route::put('/packages/{plan}/versions/{version}', [PlatformPackageController::class, 'updateVersion'])->name('platform.packages.version.update');
+    Route::post('/packages/{plan}/versions/{version}/publish', [PlatformPackageController::class, 'publishVersion'])->name('platform.packages.version.publish');
+    Route::post('/packages/{plan}/new-version', [PlatformPackageController::class, 'newVersion'])->name('platform.packages.new-version');
+    Route::post('/packages/{plan}/duplicate', [PlatformPackageController::class, 'duplicate'])->name('platform.packages.duplicate');
+    Route::post('/packages/{plan}/activate', [PlatformPackageController::class, 'activate'])->name('platform.packages.activate');
+    Route::post('/packages/{plan}/deactivate', [PlatformPackageController::class, 'deactivate'])->name('platform.packages.deactivate');
 
     // Platform health & metrics overview.
     Route::get('/health', [PlatformHealthController::class, 'index'])->name('platform.health');

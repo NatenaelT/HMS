@@ -53,6 +53,7 @@
     @if ($canPlatform('platform.modules.view') || $canPlatform('platform.modules.manage'))
         <a class="navlink {{ $active('platform.modules', 'platform.modules.*') }}" href="{{ route('platform.modules') }}"><span class="ic"><x-icon name="registry"/></span> Module registry</a>
     @endif
+    <a class="navlink {{ $active('platform.packages', 'platform.packages.*') }}" href="{{ route('platform.packages') }}"><span class="ic"><x-icon name="plans"/></span> Packages</a>
     @if ($canPlatform('platform.domains.manage'))
         <a class="navlink {{ $active('platform.domains') }}" href="{{ route('platform.domains') }}"><span class="ic"><x-icon name="domains"/></span> Domains</a>
     @endif

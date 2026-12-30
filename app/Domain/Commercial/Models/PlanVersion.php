@@ -13,14 +13,38 @@ class PlanVersion extends Model
 {
     protected $fillable = [
         'plan_id', 'version', 'currency', 'price_minor',
-        'billing_period', 'trial_days', 'state', 'effective_at',
+        'quarterly_price_minor', 'annual_price_minor', 'setup_fee_minor',
+        'billing_period', 'trial_days', 'grace_days', 'premium_support',
+        'state', 'effective_at',
     ];
 
     protected $casts = [
         'price_minor' => 'integer',
+        'quarterly_price_minor' => 'integer',
+        'annual_price_minor' => 'integer',
+        'setup_fee_minor' => 'integer',
         'trial_days' => 'integer',
+        'grace_days' => 'integer',
+        'premium_support' => 'boolean',
         'effective_at' => 'datetime',
     ];
+
+    public function isDraft(): bool
+    {
+        return $this->state === 'draft';
+    }
+
+    /** Included (non-optional) module features. */
+    public function includedFeatures(): BelongsToMany
+    {
+        return $this->features()->wherePivot('is_optional', false);
+    }
+
+    /** Optional add-on module features. */
+    public function optionalFeatures(): BelongsToMany
+    {
+        return $this->features()->wherePivot('is_optional', true);
+    }
 
     public function plan(): BelongsTo
     {
@@ -29,7 +53,8 @@ class PlanVersion extends Model
 
     public function features(): BelongsToMany
     {
-        return $this->belongsToMany(Feature::class, 'plan_version_features', 'plan_version_id', 'feature_id');
+        return $this->belongsToMany(Feature::class, 'plan_version_features', 'plan_version_id', 'feature_id')
+            ->withPivot('is_optional');
     }
 
     public function limits(): HasMany
