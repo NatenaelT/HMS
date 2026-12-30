@@ -50,6 +50,7 @@
         @if ($can('tax.view'))<a class="navlink {{ $active('tax.*') }}" href="{{ route('tax.index') }}"><span class="ic"><x-icon name="billing"/></span> Tax &amp; fiscal</a>@endif
         @if ($can('reservations.view'))<a class="navlink {{ $active('reservations.*') }}" href="{{ route('reservations.index') }}"><span class="ic"><x-icon name="calendar"/></span> Reservations</a>@endif
         @if ($can('room_service.view'))<a class="navlink {{ $active('room-service.*') }}" href="{{ route('room-service.index') }}"><span class="ic"><x-icon name="concierge"/></span> Room service</a>@endif
+        @if ($can('bar.view'))<a class="navlink {{ $active('bar.*') }}" href="{{ route('bar.index') }}"><span class="ic"><x-icon name="minibar"/></span> Bar</a>@endif
         @if ($can('crm.customers.view'))<a class="navlink {{ $active('crm.*') }}" href="{{ route('crm.index') }}"><span class="ic"><x-icon name="crm"/></span> CRM &amp; events</a>@endif
         @if ($can('hr.view'))<a class="navlink {{ $active('hr.*') }}" href="{{ route('hr.index') }}"><span class="ic"><x-icon name="hr"/></span> HR &amp; payroll</a>@endif
         @if ($can('maintenance.view'))<a class="navlink {{ $active('maintenance.*') }}" href="{{ route('maintenance.index') }}"><span class="ic"><x-icon name="wrench"/></span> Maintenance</a>@endif

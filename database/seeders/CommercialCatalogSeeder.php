@@ -31,7 +31,7 @@ class CommercialCatalogSeeder extends Seeder
             'accounts_receivable' => 'Accounts Receivable', 'cash_treasury' => 'Cash & Treasury',
             'budget_cost_control' => 'Budget & Cost Control', 'fixed_assets' => 'Fixed Asset Management',
             'tax_fiscal' => 'Tax & Fiscal Management', 'table_reservation' => 'Table Reservation',
-            'room_service' => 'Room Service',
+            'room_service' => 'Room Service', 'bar_management' => 'Bar Management',
         ];
         foreach ($features as $key => $name) {
             Feature::updateOrCreate(['key' => $key], ['name' => $name]);
@@ -56,7 +56,7 @@ class CommercialCatalogSeeder extends Seeder
                 ['outlets' => [null, 1], 'pos_devices' => [null, 2], 'active_staff' => [8, 10]],
             ],
             'restaurant_pro' => [
-                'Restaurant Pro', 350000, 14, ['pos', 'kds', 'inventory', 'procurement', 'loyalty', 'food_safety', 'table_reservation'],
+                'Restaurant Pro', 350000, 14, ['pos', 'kds', 'inventory', 'procurement', 'loyalty', 'food_safety', 'table_reservation', 'bar_management'],
                 ['outlets' => [null, 1], 'pos_devices' => [4, 5], 'kds_devices' => [null, 2], 'active_staff' => [20, 25]],
             ],
             'hotel_essential' => [
@@ -64,7 +64,7 @@ class CommercialCatalogSeeder extends Seeder
                 ['properties' => [null, 1], 'rooms' => [25, 30], 'pos_devices' => [null, 1]],
             ],
             'hotel_pro' => [
-                'Hotel Pro', 900000, 14, ['pms', 'pos', 'kds', 'inventory', 'procurement', 'finance', 'events', 'lan_edge', 'hr', 'maintenance', 'laundry', 'minibar', 'concierge', 'security_incident', 'food_safety', 'quality_compliance', 'sustainability', 'accounts_receivable', 'cash_treasury', 'budget_cost_control', 'fixed_assets', 'tax_fiscal', 'table_reservation', 'room_service'],
+                'Hotel Pro', 900000, 14, ['pms', 'pos', 'kds', 'inventory', 'procurement', 'finance', 'events', 'lan_edge', 'hr', 'maintenance', 'laundry', 'minibar', 'concierge', 'security_incident', 'food_safety', 'quality_compliance', 'sustainability', 'accounts_receivable', 'cash_treasury', 'budget_cost_control', 'fixed_assets', 'tax_fiscal', 'table_reservation', 'room_service', 'bar_management'],
                 ['properties' => [null, 1], 'rooms' => [90, 100], 'pos_devices' => [null, 8], 'kds_devices' => [null, 3], 'edge_sites' => [null, 1]],
             ],
             'enterprise' => [

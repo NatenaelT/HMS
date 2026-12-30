@@ -100,7 +100,7 @@ class ErpModuleSeeder extends Seeder
             // Restaurant operations
             ['pos', $R, 'Restaurant POS', 'የምግብ ቤት መሸጫ ነጥብ', 'production_ready', 'implemented', 'pos', 'calculator'],
             ['kds', $R, 'Kitchen Display System', 'የኩሽና ማሳያ ሥርዓት', 'production_ready', 'implemented', 'kds', 'tv'],
-            ['bar_management', $R, 'Bar Management', 'የመጠጥ ቤት አስተዳደር', 'beta', 'in_progress', 'pos', 'glass'],
+            ['bar_management', $R, 'Bar Management', 'የመጠጥ ቤት አስተዳደር', 'production_ready', 'implemented', 'bar_management', 'glass'],
             ['table_reservation', $R, 'Table Reservation', 'የጠረጴዛ ቦታ ማስያዣ', 'production_ready', 'implemented', 'table_reservation', 'table-cells'],
             ['recipe_costing', $R, 'Recipe and Food Costing', 'የምግብ አሰራር እና ወጪ ስሌት', 'production_ready', 'implemented', 'inventory', 'book-open'],
             ['room_service', $R, 'Room Service', 'የክፍል አገልግሎት', 'production_ready', 'implemented', 'room_service', 'truck'],

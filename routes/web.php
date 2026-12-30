@@ -25,6 +25,7 @@ use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Tenant\BarController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\TenantAddonController;
 use App\Http\Controllers\Tenant\BrandingController;
@@ -245,6 +246,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::get('/room-service', [RoomServiceController::class, 'index'])->name('room-service.index');
     Route::post('/room-service', [RoomServiceController::class, 'store'])->name('room-service.store');
     Route::post('/room-service/{order}/transition', [RoomServiceController::class, 'transition'])->name('room-service.transition');
+
+    // Bar management (feature-gated on the 'bar_management' entitlement).
+    Route::get('/bar', [BarController::class, 'index'])->name('bar.index');
+    Route::post('/bar', [BarController::class, 'store'])->name('bar.store');
+    Route::post('/bar/{tab}/items', [BarController::class, 'addItem'])->name('bar.items.add');
+    Route::post('/bar/{tab}/action', [BarController::class, 'action'])->name('bar.action');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

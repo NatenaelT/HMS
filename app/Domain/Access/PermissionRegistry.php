@@ -66,6 +66,8 @@ final class PermissionRegistry
             'reservations.manage' => ['module' => 'POS', 'description' => 'Book and manage table reservations'],
             'room_service.view' => ['module' => 'POS', 'description' => 'View in-room dining orders'],
             'room_service.manage' => ['module' => 'POS', 'description' => 'Place and manage in-room dining orders'],
+            'bar.view' => ['module' => 'POS', 'description' => 'View bar tabs'],
+            'bar.manage' => ['module' => 'POS', 'description' => 'Open, add to, settle and void bar tabs'],
 
             // Hotel PMS (Phase 3 — PMS)
             'pms.rooms.manage' => ['module' => 'PMS', 'description' => 'Manage rooms, room types and rate plans'],
@@ -222,7 +224,7 @@ final class PermissionRegistry
                     'translations.view', 'translations.edit', 'translations.publish', 'translations.rollback',
                     'billing.view', 'billing.manage',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
-                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage',
+                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
@@ -246,7 +248,7 @@ final class PermissionRegistry
                 'permissions' => [
                     'config.view', 'structure.view', 'structure.manage', 'tenant.users.manage', 'translations.view', 'branding.manage', 'modules.view',
                     'pos.operate', 'pos.discount', 'pos.void', 'pos.payment', 'pos.refund', 'pos.shift.manage', 'kds.operate',
-                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage',
+                    'reservations.view', 'reservations.manage', 'room_service.view', 'room_service.manage', 'bar.view', 'bar.manage',
                     'pms.rooms.manage', 'pms.reservations.view', 'pms.reservations.manage', 'pms.frontdesk.operate',
                     'pms.folio.manage', 'pms.nightaudit.run', 'housekeeping.operate',
                     'inventory.view', 'inventory.manage', 'inventory.count', 'inventory.count.approve',
