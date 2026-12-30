@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Commercial;
 
 use App\Domain\Billing\Models\PaymentAttempt;
+use App\Domain\Billing\Models\SubscriptionReceipt;
 use App\Domain\Commercial\Models\Addon;
 use App\Domain\Registry\Models\ErpModule;
 use App\Domain\Tenancy\Models\Membership;
@@ -39,7 +40,18 @@ class SubscriptionPortalService
             'addons' => $this->addons($subscription),
             'capacity' => $this->capacity($tenant),
             'payments' => $this->context->withTenant($tenant, fn () => $this->payments($tenant)),
+            'receipts' => $this->context->withTenant($tenant, fn () => $this->receipts($tenant)),
         ];
+    }
+
+    /** @return Collection<int, SubscriptionReceipt> issued payment receipts (§31) */
+    private function receipts(Tenant $tenant): Collection
+    {
+        return SubscriptionReceipt::query()
+            ->where('tenant_id', $tenant->id)
+            ->latest('issued_at')
+            ->limit(10)
+            ->get();
     }
 
     /** @return array{included: array<int,string>, optional: array<int,string>} module display names */

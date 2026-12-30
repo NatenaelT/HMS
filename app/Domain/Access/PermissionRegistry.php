@@ -33,12 +33,16 @@ final class PermissionRegistry
             'platform.cms.manage' => ['module' => 'SaaS', 'description' => 'Manage the commercial website content (platform CMS)'],
             'platform.sales.view' => ['module' => 'Sales', 'description' => 'View the Betanor sales CRM (leads, opportunities, quotations, contracts)'],
             'platform.sales.manage' => ['module' => 'Sales', 'description' => 'Manage the sales pipeline and convert won deals to tenants'],
+            'platform.support.view' => ['module' => 'Support', 'description' => 'View customer support tickets across tenants'],
+            'platform.support.manage' => ['module' => 'Support', 'description' => 'Respond to, assign and resolve customer support tickets'],
 
             // Billing
             'billing.view' => ['module' => 'Billing', 'description' => 'View invoices and payment attempts'],
             'billing.manage' => ['module' => 'Billing', 'description' => 'Manage billing, refunds and reconciliation'],
 
             // Tenant administration
+            'support.view' => ['module' => 'Admin', 'description' => 'View the tenant\'s support tickets'],
+            'support.manage' => ['module' => 'Admin', 'description' => 'Open support tickets, reply and rate resolutions'],
             'tenant.settings.manage' => ['module' => 'Admin', 'description' => 'Manage tenant profile and settings'],
             'modules.view' => ['module' => 'Admin', 'description' => 'View the tenant module control center'],
             'tenant.roles.manage' => ['module' => 'Admin', 'description' => 'Manage tenant roles and assignments'],
@@ -199,6 +203,7 @@ final class PermissionRegistry
                     'platform.health.view', 'platform.audit.view', 'billing.view', 'billing.manage',
                     'platform.masterdata.manage', 'platform.cms.manage',
                     'platform.sales.view', 'platform.sales.manage',
+                    'platform.support.view', 'platform.support.manage',
                 ],
             ],
             'billing_officer' => [
@@ -217,7 +222,7 @@ final class PermissionRegistry
                 'name' => 'Technical Support Officer',
                 'scope_level' => 'platform',
                 'platform' => true,
-                'permissions' => ['platform.tenants.view', 'platform.health.view', 'platform.audit.view'],
+                'permissions' => ['platform.tenants.view', 'platform.health.view', 'platform.audit.view', 'platform.support.view', 'platform.support.manage'],
             ],
             'content_manager' => [
                 'name' => 'Content Manager',
@@ -251,6 +256,7 @@ final class PermissionRegistry
                     'assets.view', 'assets.manage', 'tax.view', 'tax.manage',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'analytics.view', 'web.cms.manage',
+                    'support.view', 'support.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
@@ -272,6 +278,7 @@ final class PermissionRegistry
                     'finance.reports.view',
                     'crm.customers.view', 'crm.customers.manage', 'crm.loyalty.manage', 'crm.feedback.manage', 'crm.events.manage', 'crm.messages.send',
                     'hr.view', 'hr.manage', 'hr.payroll.run', 'workforce.view', 'workforce.manage', 'analytics.view', 'web.cms.manage',
+                    'support.view', 'support.manage',
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
