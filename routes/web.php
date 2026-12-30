@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Commercial\CommercialController;
 use App\Http\Controllers\Dev\SimulatorController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
@@ -59,6 +60,13 @@ Route::post('/register', [RegisterController::class, 'store'])->middleware('thro
 // Personal locale selection (LOC-02).
 Route::post('/locale', [LandingController::class, 'setLocale'])->name('locale.set')
     ->middleware(['auth', 'tenant.member']);
+
+// Public commercial website (hospitality.betanor.et) — no auth. Marketing copy
+// from the platform CMS; pricing built live from published plans (spec §3/§4).
+Route::get('/welcome', [CommercialController::class, 'home'])->name('commercial.home');
+Route::get('/pricing', [CommercialController::class, 'pricing'])->name('commercial.pricing');
+Route::get('/for/{industry}', [CommercialController::class, 'industry'])->name('commercial.industry');
+Route::get('/info/{slug}', [CommercialController::class, 'page'])->name('commercial.page');
 
 // Public guest portal — no auth; tenant resolved from host; feature-gated (WEB).
 Route::get('/stay', [PublicPortalController::class, 'property'])->name('public.property');
