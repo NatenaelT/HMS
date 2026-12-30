@@ -117,6 +117,10 @@ final class PermissionRegistry
             'concierge.view' => ['module' => 'Concierge', 'description' => 'View guest service requests'],
             'concierge.manage' => ['module' => 'Concierge', 'description' => 'Log, assign and complete guest service requests'],
 
+            // Security & incident
+            'security.view' => ['module' => 'Security', 'description' => 'View the security/incident log'],
+            'security.manage' => ['module' => 'Security', 'description' => 'Log, assign and resolve security incidents'],
+
             // Public site content
             'web.cms.manage' => ['module' => 'Website', 'description' => 'Edit and publish public-site content'],
         ];
@@ -202,6 +206,7 @@ final class PermissionRegistry
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
+                    'security.view', 'security.manage',
                 ],
             ],
             'manager' => [
@@ -220,6 +225,7 @@ final class PermissionRegistry
                     'maintenance.view', 'maintenance.manage', 'maintenance.assets.manage',
                     'laundry.view', 'laundry.manage',
                     'minibar.view', 'minibar.manage', 'concierge.view', 'concierge.manage',
+                    'security.view', 'security.manage',
                 ],
             ],
             'front_desk' => ['name' => 'Front Desk / Reservations', 'scope_level' => 'property', 'permissions' => [

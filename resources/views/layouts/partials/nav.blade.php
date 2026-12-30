@@ -43,6 +43,7 @@
         @if ($can('crm.customers.view'))<a class="navlink {{ $active('crm.*') }}" href="{{ route('crm.index') }}"><span class="ic"><x-icon name="crm"/></span> CRM &amp; events</a>@endif
         @if ($can('hr.view'))<a class="navlink {{ $active('hr.*') }}" href="{{ route('hr.index') }}"><span class="ic"><x-icon name="hr"/></span> HR &amp; payroll</a>@endif
         @if ($can('maintenance.view'))<a class="navlink {{ $active('maintenance.*') }}" href="{{ route('maintenance.index') }}"><span class="ic"><x-icon name="wrench"/></span> Maintenance</a>@endif
+        @if ($can('security.view'))<a class="navlink {{ $active('security.*') }}" href="{{ route('security.index') }}"><span class="ic"><x-icon name="shield"/></span> Security &amp; incidents</a>@endif
     @endif
 
     @if ($can('billing.view'))

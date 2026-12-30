@@ -44,6 +44,7 @@ use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\RoleController;
+use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\TranslationController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
@@ -165,6 +166,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/concierge/requests', [ConciergeController::class, 'store'])->name('concierge.requests.store');
     Route::post('/concierge/requests/{conciergeRequest}/assign', [ConciergeController::class, 'assign'])->name('concierge.requests.assign');
     Route::post('/concierge/requests/{conciergeRequest}/transition', [ConciergeController::class, 'transition'])->name('concierge.requests.transition');
+
+    // Security & incident (feature-gated on the 'security_incident' entitlement).
+    Route::get('/security', [SecurityController::class, 'index'])->name('security.index');
+    Route::post('/security/incidents', [SecurityController::class, 'store'])->name('security.incidents.store');
+    Route::post('/security/incidents/{incident}/assign', [SecurityController::class, 'assign'])->name('security.incidents.assign');
+    Route::post('/security/incidents/{incident}/transition', [SecurityController::class, 'transition'])->name('security.incidents.transition');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');

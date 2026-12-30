@@ -26,6 +26,7 @@ class CommercialCatalogSeeder extends Seeder
             'loyalty' => 'CRM & Loyalty', 'multi_property' => 'Multi-property', 'lan_edge' => 'Managed LAN edge',
             'hr' => 'HR & Payroll', 'maintenance' => 'Engineering & Maintenance',
             'laundry' => 'Laundry & Valet', 'minibar' => 'Minibar', 'concierge' => 'Concierge & Guest Requests',
+            'security_incident' => 'Security & Incident',
         ];
         foreach ($features as $key => $name) {
             Feature::updateOrCreate(['key' => $key], ['name' => $name]);
@@ -58,7 +59,7 @@ class CommercialCatalogSeeder extends Seeder
                 ['properties' => [null, 1], 'rooms' => [25, 30], 'pos_devices' => [null, 1]],
             ],
             'hotel_pro' => [
-                'Hotel Pro', 900000, 14, ['pms', 'pos', 'kds', 'inventory', 'procurement', 'finance', 'events', 'lan_edge', 'hr', 'maintenance', 'laundry', 'minibar', 'concierge'],
+                'Hotel Pro', 900000, 14, ['pms', 'pos', 'kds', 'inventory', 'procurement', 'finance', 'events', 'lan_edge', 'hr', 'maintenance', 'laundry', 'minibar', 'concierge', 'security_incident'],
                 ['properties' => [null, 1], 'rooms' => [90, 100], 'pos_devices' => [null, 8], 'kds_devices' => [null, 3], 'edge_sites' => [null, 1]],
             ],
             'enterprise' => [
