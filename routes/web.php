@@ -56,6 +56,7 @@ use App\Http\Controllers\Tenant\ReservationController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\RoomServiceController;
 use App\Http\Controllers\Tenant\SecurityController;
+use App\Http\Controllers\Tenant\SpaController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\SustainabilityController;
 use App\Http\Controllers\Tenant\TaxController;
@@ -252,6 +253,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/bar', [BarController::class, 'store'])->name('bar.store');
     Route::post('/bar/{tab}/items', [BarController::class, 'addItem'])->name('bar.items.add');
     Route::post('/bar/{tab}/action', [BarController::class, 'action'])->name('bar.action');
+
+    // Spa & wellness (feature-gated on the 'spa_wellness' entitlement).
+    Route::get('/spa', [SpaController::class, 'index'])->name('spa.index');
+    Route::post('/spa/treatments', [SpaController::class, 'storeTreatment'])->name('spa.treatments.store');
+    Route::post('/spa/appointments', [SpaController::class, 'storeAppointment'])->name('spa.appointments.store');
+    Route::post('/spa/appointments/{appointment}/transition', [SpaController::class, 'transition'])->name('spa.appointments.transition');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
