@@ -27,6 +27,13 @@ suite green on MariaDB throughout.
 | 9 | §18 | Tenant **business configuration** — properties → buildings → floors, outlets → stations, departments | #19 |
 | 10 | §20 | Tenant **roles & permissions** — custom roles from the tenant-grantable catalogue (platform perms never grantable) | #20 |
 | 11 | §19 | Tenant **staff & memberships** — invite, assign tenant roles, enable/disable, password reset | #21 |
+| 12 | §16, §18 | Tenant **onboarding wizard** (resumable, auto-detecting) + **business-profile** editor | #23 |
+| 13 | §17 | Tenant **dashboard** — subscription, capacity, modules, onboarding progress, activity | #23 |
+| 14 | §25 | Tenant **subscription portal** — included/optional modules, add-ons, capacity, payment history | #23 |
+| 15 | §27 | Platform **master-data** console — 14 reference catalogues, EN + Amharic | #23 |
+| 16 | §28 | In-app **notifications center** — per-user read/unread, tenant/platform fan-out | #23 |
+| 17 | §15 | Platform **marketing CMS** — draft/publish/unpublish/rollback | #23 |
+| 18 | §23 | Tenant **website builder** — section-based pages; booking/ordering gated on entitlement | #23 |
 
 ## 2. Architecture adherence (non-negotiables)
 
