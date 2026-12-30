@@ -110,15 +110,15 @@ class ErpModuleSeeder extends Seeder
 
             // Finance & enterprise resources
             ['financial_accounting', $F, 'Financial Accounting', 'የፋይናንስ ሒሳብ', 'production_ready', 'implemented', 'finance', 'banknotes'],
-            ['accounts_receivable', $F, 'Accounts Receivable', 'የሚሰበሰብ ሒሳብ', 'under_development', 'in_progress', null, 'arrow-down-tray'],
+            ['accounts_receivable', $F, 'Accounts Receivable', 'የሚሰበሰብ ሒሳብ', 'production_ready', 'implemented', 'accounts_receivable', 'arrow-down-tray'],
             ['accounts_payable', $F, 'Accounts Payable', 'የሚከፈል ሒሳብ', 'production_ready', 'implemented', 'finance', 'arrow-up-tray'],
-            ['cash_treasury', $F, 'Cash and Treasury', 'ገንዘብ እና ግምጃ ቤት', 'under_development', 'in_progress', null, 'wallet'],
-            ['budget_cost_control', $F, 'Budget and Cost Control', 'በጀት እና ወጪ ቁጥጥር', 'planned', 'not_started', null, 'scale'],
+            ['cash_treasury', $F, 'Cash and Treasury', 'ገንዘብ እና ግምጃ ቤት', 'production_ready', 'implemented', 'cash_treasury', 'wallet'],
+            ['budget_cost_control', $F, 'Budget and Cost Control', 'በጀት እና ወጪ ቁጥጥር', 'production_ready', 'implemented', 'budget_cost_control', 'scale'],
             ['procurement', $F, 'Procurement', 'ግዥ', 'production_ready', 'implemented', 'procurement', 'shopping-cart'],
             ['supplier_management', $F, 'Supplier Management', 'የአቅራቢ አስተዳደር', 'beta', 'implemented', 'procurement', 'truck'],
             ['inventory', $F, 'Inventory and Warehouse', 'የቁሳቁስ እና መጋዘን', 'production_ready', 'implemented', 'inventory', 'archive-box'],
-            ['fixed_assets', $F, 'Fixed Asset Management', 'የቋሚ ንብረት አስተዳደር', 'planned', 'not_started', null, 'wrench'],
-            ['tax_fiscal', $F, 'Tax and Fiscal Management', 'የግብር እና ፊስካል አስተዳደር', 'planned', 'not_started', null, 'receipt-percent'],
+            ['fixed_assets', $F, 'Fixed Asset Management', 'የቋሚ ንብረት አስተዳደር', 'production_ready', 'implemented', 'fixed_assets', 'wrench'],
+            ['tax_fiscal', $F, 'Tax and Fiscal Management', 'የግብር እና ፊስካል አስተዳደር', 'production_ready', 'implemented', 'tax_fiscal', 'receipt-percent'],
 
             // Luxury guest experience
             ['guest_crm', $G, 'Guest CRM', 'የእንግዳ ግንኙነት አስተዳደር', 'production_ready', 'implemented', 'loyalty', 'users'],

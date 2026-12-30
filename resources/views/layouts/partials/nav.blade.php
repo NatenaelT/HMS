@@ -43,6 +43,11 @@
         <div class="sidebar__section">Back office</div>
         @if ($can('inventory.view'))<a class="navlink {{ $active('inventory.*') }}" href="{{ route('inventory.index') }}"><span class="ic"><x-icon name="inventory"/></span> Inventory</a>@endif
         @if ($can('finance.view') || $can('finance.reports.view'))<a class="navlink {{ $active('finance.*') }}" href="{{ route('finance.index') }}"><span class="ic"><x-icon name="finance"/></span> Finance</a>@endif
+        @if ($can('receivables.view'))<a class="navlink {{ $active('receivables.*') }}" href="{{ route('receivables.index') }}"><span class="ic"><x-icon name="billing"/></span> Receivables</a>@endif
+        @if ($can('treasury.view'))<a class="navlink {{ $active('treasury.*') }}" href="{{ route('treasury.index') }}"><span class="ic"><x-icon name="finance"/></span> Cash &amp; treasury</a>@endif
+        @if ($can('budget.view'))<a class="navlink {{ $active('budgets.*') }}" href="{{ route('budgets.index') }}"><span class="ic"><x-icon name="scale"/></span> Budgets</a>@endif
+        @if ($can('assets.view'))<a class="navlink {{ $active('assets.*') }}" href="{{ route('assets.index') }}"><span class="ic"><x-icon name="wrench"/></span> Fixed assets</a>@endif
+        @if ($can('tax.view'))<a class="navlink {{ $active('tax.*') }}" href="{{ route('tax.index') }}"><span class="ic"><x-icon name="billing"/></span> Tax &amp; fiscal</a>@endif
         @if ($can('crm.customers.view'))<a class="navlink {{ $active('crm.*') }}" href="{{ route('crm.index') }}"><span class="ic"><x-icon name="crm"/></span> CRM &amp; events</a>@endif
         @if ($can('hr.view'))<a class="navlink {{ $active('hr.*') }}" href="{{ route('hr.index') }}"><span class="ic"><x-icon name="hr"/></span> HR &amp; payroll</a>@endif
         @if ($can('maintenance.view'))<a class="navlink {{ $active('maintenance.*') }}" href="{{ route('maintenance.index') }}"><span class="ic"><x-icon name="wrench"/></span> Maintenance</a>@endif

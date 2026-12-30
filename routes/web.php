@@ -25,6 +25,7 @@ use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Tenant\BillingController;
 use App\Http\Controllers\Tenant\BrandingController;
+use App\Http\Controllers\Tenant\BudgetController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
 use App\Http\Controllers\Tenant\BusinessProfileController;
 use App\Http\Controllers\Tenant\CmsController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
+use App\Http\Controllers\Tenant\FixedAssetController;
 use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
 use App\Http\Controllers\Tenant\HrController;
@@ -45,11 +47,14 @@ use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\ReceivablesController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\SustainabilityController;
+use App\Http\Controllers\Tenant\TaxController;
 use App\Http\Controllers\Tenant\TranslationController;
+use App\Http\Controllers\Tenant\TreasuryController;
 use App\Http\Controllers\Tenant\WebsiteBuilderController;
 use Illuminate\Support\Facades\Route;
 
@@ -188,6 +193,36 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     // Sustainability (feature-gated on the 'sustainability' entitlement).
     Route::get('/sustainability', [SustainabilityController::class, 'index'])->name('sustainability.index');
     Route::post('/sustainability/readings', [SustainabilityController::class, 'store'])->name('sustainability.readings.store');
+
+    // Accounts receivable (feature-gated on the 'accounts_receivable' entitlement).
+    Route::get('/receivables', [ReceivablesController::class, 'index'])->name('receivables.index');
+    Route::post('/receivables', [ReceivablesController::class, 'store'])->name('receivables.store');
+    Route::post('/receivables/{invoice}/pay', [ReceivablesController::class, 'pay'])->name('receivables.pay');
+    Route::post('/receivables/{invoice}/void', [ReceivablesController::class, 'void'])->name('receivables.void');
+
+    // Cash & treasury (feature-gated on the 'cash_treasury' entitlement).
+    Route::get('/treasury', [TreasuryController::class, 'index'])->name('treasury.index');
+    Route::post('/treasury/accounts', [TreasuryController::class, 'storeAccount'])->name('treasury.accounts.store');
+    Route::post('/treasury/accounts/{account}/transactions', [TreasuryController::class, 'storeTransaction'])->name('treasury.transactions.store');
+    Route::post('/treasury/transfer', [TreasuryController::class, 'transfer'])->name('treasury.transfer');
+
+    // Budget & cost control (feature-gated on the 'budget_cost_control' entitlement).
+    Route::get('/budgets', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::post('/budgets', [BudgetController::class, 'store'])->name('budgets.store');
+    Route::get('/budgets/{budget}', [BudgetController::class, 'show'])->name('budgets.show');
+    Route::post('/budgets/{budget}/lines', [BudgetController::class, 'storeLine'])->name('budgets.lines.store');
+    Route::patch('/budgets/{budget}/status', [BudgetController::class, 'updateStatus'])->name('budgets.status');
+
+    // Fixed assets (feature-gated on the 'fixed_assets' entitlement).
+    Route::get('/fixed-assets', [FixedAssetController::class, 'index'])->name('assets.index');
+    Route::post('/fixed-assets', [FixedAssetController::class, 'store'])->name('assets.store');
+    Route::post('/fixed-assets/{asset}/dispose', [FixedAssetController::class, 'dispose'])->name('assets.dispose');
+
+    // Tax & fiscal (feature-gated on the 'tax_fiscal' entitlement).
+    Route::get('/tax', [TaxController::class, 'index'])->name('tax.index');
+    Route::post('/tax/rates', [TaxController::class, 'storeRate'])->name('tax.rates.store');
+    Route::post('/tax/filings', [TaxController::class, 'storeFiling'])->name('tax.filings.store');
+    Route::post('/tax/filings/{filing}/advance', [TaxController::class, 'advanceFiling'])->name('tax.filings.advance');
 
     // Tenant self-service subscription & billing (permission-gated, BIL).
     Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
