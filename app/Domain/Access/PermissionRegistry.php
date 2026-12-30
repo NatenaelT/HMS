@@ -28,6 +28,7 @@ final class PermissionRegistry
             'platform.domains.manage' => ['module' => 'SaaS', 'description' => 'Manage the hostname registry'],
             'platform.health.view' => ['module' => 'SaaS', 'description' => 'View platform health and metrics'],
             'platform.audit.view' => ['module' => 'SaaS', 'description' => 'View the platform audit log'],
+            'platform.users.manage' => ['module' => 'SaaS', 'description' => 'Manage platform staff accounts and roles'],
 
             // Billing
             'billing.view' => ['module' => 'Billing', 'description' => 'View invoices and payment attempts'],
@@ -117,6 +118,46 @@ final class PermissionRegistry
                 'scope_level' => 'platform',
                 'platform' => true,
                 'permissions' => ['platform.tenants.view', 'billing.view', 'billing.manage', 'platform.health.view', 'platform.modules.view', 'platform.audit.view'],
+            ],
+            'platform_admin' => [
+                'name' => 'Platform Administrator',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => [
+                    'platform.tenants.view', 'platform.tenants.manage', 'platform.plans.manage',
+                    'platform.modules.view', 'platform.modules.manage', 'platform.domains.manage',
+                    'platform.health.view', 'platform.audit.view', 'billing.view', 'billing.manage',
+                ],
+            ],
+            'billing_officer' => [
+                'name' => 'Billing Officer',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'billing.view', 'billing.manage', 'platform.health.view'],
+            ],
+            'sales_officer' => [
+                'name' => 'Sales Officer',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.tenants.manage', 'platform.health.view'],
+            ],
+            'support_officer' => [
+                'name' => 'Technical Support Officer',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.health.view', 'platform.audit.view'],
+            ],
+            'content_manager' => [
+                'name' => 'Content Manager',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.modules.view'],
+            ],
+            'platform_auditor' => [
+                'name' => 'Platform Auditor',
+                'scope_level' => 'platform',
+                'platform' => true,
+                'permissions' => ['platform.tenants.view', 'platform.health.view', 'platform.audit.view', 'billing.view'],
             ],
             'tenant_owner' => [
                 'name' => 'Tenant Owner',
