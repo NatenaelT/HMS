@@ -27,7 +27,7 @@
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="{{ $primary }}">
     <title>{{ $code }} · {{ $title }} — Betanor Hospitality</title>
-    <link rel="stylesheet" href="{{ asset('css/betanor.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('css/betanor.css') }}?v=6">
     <style>
         /* Inlined fallback so the page is never unstyled, even if betanor.css fails. */
         :root { --err-primary: {{ $primary }}; --err-accent: {{ $accent }}; }

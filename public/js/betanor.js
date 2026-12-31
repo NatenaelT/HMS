@@ -236,6 +236,50 @@
         });
     }
 
+    /* Keep the sidebar menu where the user left it. Each console page is a full
+       reload, which would otherwise reset the nav's scroll to the top, forcing
+       the user to scroll down again after every click. We remember the nav's
+       scroll offset (per session) and restore it immediately on load, and make
+       sure the active item is in view. The sidebar itself is sticky in CSS, so
+       this only governs the scrollable link list inside it. */
+    function setupSidebarScrollMemory() {
+        var nav = document.querySelector('.sidebar__nav');
+        if (!nav) return;
+        var KEY = 'betanor:navScroll';
+
+        function save() {
+            try { sessionStorage.setItem(KEY, String(nav.scrollTop)); } catch (e) {}
+        }
+
+        // Restore the remembered position; fall back to revealing the active link.
+        var restored = false;
+        try {
+            var saved = sessionStorage.getItem(KEY);
+            if (saved !== null) { nav.scrollTop = parseInt(saved, 10) || 0; restored = true; }
+        } catch (e) {}
+
+        var active = nav.querySelector('.navlink.is-active');
+        if (active) {
+            var top = active.offsetTop;
+            var bottom = top + active.offsetHeight;
+            if (!restored || top < nav.scrollTop || bottom > nav.scrollTop + nav.clientHeight) {
+                // Center the active item without yanking the whole window.
+                nav.scrollTop = Math.max(0, top - (nav.clientHeight / 2) + (active.offsetHeight / 2));
+            }
+        }
+
+        // Persist on scroll (rAF-throttled), on navigation, and on tab hide.
+        var ticking = false;
+        nav.addEventListener('scroll', function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () { save(); ticking = false; });
+        }, { passive: true });
+        nav.addEventListener('click', function (e) { if (e.target.closest('.navlink')) save(); });
+        window.addEventListener('pagehide', save);
+        window.addEventListener('beforeunload', save);
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupSidebar();
         setupConfirm();
@@ -246,5 +290,6 @@
         setupResponsiveTables();
         setupModals();
         setupRailToggle();
+        setupSidebarScrollMemory();
     });
 })();

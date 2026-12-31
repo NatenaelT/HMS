@@ -3,6 +3,7 @@
     $tenant = app(\App\Support\Tenancy\TenantContext::class)->tenant();
     $access = app(\App\Domain\Access\AccessManager::class);
     $can = fn (string $perm) => $user && $tenant && $access->tenantAllows($user, $tenant, $perm);
+    $feat = fn (string $key) => $tenant && app(\App\Domain\Commercial\QuotaService::class)->isFeatureEnabled($tenant, $key);
     $canPlatform = fn (string $perm) => $user && $access->platformAllows($user, $perm);
     $active = fn (string ...$patterns) => request()->routeIs(...$patterns) ? 'is-active' : '';
 @endphp
@@ -58,7 +59,7 @@
         @if ($can('transport.view'))<a class="navlink {{ $active('fleet.*') }}" href="{{ route('fleet.index') }}"><span class="ic"><x-icon name="concierge"/></span> Transportation</a>@endif
         @if ($can('workforce.view'))<a class="navlink {{ $active('workforce.*') }}" href="{{ route('workforce.index') }}"><span class="ic"><x-icon name="clock"/></span> Workforce</a>@endif
         @if ($can('analytics.view'))<a class="navlink {{ $active('analytics.*') }}" href="{{ route('analytics.index') }}"><span class="ic"><x-icon name="finance"/></span> Analytics</a>@endif
-        @if ($can('crm.customers.view'))<a class="navlink {{ $active('crm.*') }}" href="{{ route('crm.index') }}"><span class="ic"><x-icon name="crm"/></span> CRM &amp; events</a>@endif
+        @if ($can('crm.customers.view') && $feat('loyalty'))<a class="navlink {{ $active('crm.*') }}" href="{{ route('crm.index') }}"><span class="ic"><x-icon name="crm"/></span> CRM &amp; events</a>@endif
         @if ($can('hr.view'))<a class="navlink {{ $active('hr.*') }}" href="{{ route('hr.index') }}"><span class="ic"><x-icon name="hr"/></span> HR &amp; payroll</a>@endif
         @if ($can('maintenance.view'))<a class="navlink {{ $active('maintenance.*') }}" href="{{ route('maintenance.index') }}"><span class="ic"><x-icon name="wrench"/></span> Maintenance</a>@endif
         @if ($can('security.view'))<a class="navlink {{ $active('security.*') }}" href="{{ route('security.index') }}"><span class="ic"><x-icon name="shield"/></span> Security &amp; incidents</a>@endif
