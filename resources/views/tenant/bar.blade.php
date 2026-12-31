@@ -21,7 +21,10 @@
 
     @foreach ($tabs as $t)
         <div class="card">
-            <h2>{{ $t->reference }} · {{ $t->name }} <span class="muted" style="font-size:13px">({{ $t->status }})</span></h2>
+            <h2 class="row between" style="align-items:center">
+                <span>{{ $t->reference }} · {{ $t->name }}</span>
+                <span class="status-chip status-chip--{{ $t->isOpen() ? 'ok' : 'muted' }}">{{ ucfirst($t->status) }}</span>
+            </h2>
             <table>
                 <tr><th>Item</th><th>Qty</th><th>Unit</th><th>Line</th></tr>
                 @forelse ($t->items as $line)
@@ -48,9 +51,9 @@
                     <input name="unit_price" type="number" step="0.01" min="0" placeholder="Unit (if no item)" style="width:120px">
                     <button type="submit">Add</button>
                 </form>
-                <div class="inline" style="margin-top:8px">
-                    <form class="inline" method="POST" action="{{ route('bar.action', $t) }}">@csrf<input type="hidden" name="action" value="settle"><button type="submit">Settle</button></form>
-                    <form class="inline" method="POST" action="{{ route('bar.action', $t) }}">@csrf<input type="hidden" name="action" value="void"><button type="submit">Void</button></form>
+                <div class="btn-row" style="margin-top:10px">
+                    <form class="inline" method="POST" action="{{ route('bar.action', $t) }}">@csrf<input type="hidden" name="action" value="settle"><button class="btn-touch" type="submit">Settle</button></form>
+                    <form class="inline" method="POST" action="{{ route('bar.action', $t) }}" data-confirm="Void this tab?">@csrf<input type="hidden" name="action" value="void"><button class="btn-danger btn-touch" type="submit">Void</button></form>
                 </div>
             @endif
         </div>
