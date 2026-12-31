@@ -127,6 +127,10 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/pos/orders', [PosController::class, 'openOrder'])->name('pos.orders.open');
     Route::post('/pos/orders/{order}/items', [PosController::class, 'addItem'])->name('pos.orders.items');
     Route::post('/pos/orders/{order}/send', [PosController::class, 'send'])->name('pos.orders.send');
+    Route::post('/pos/orders/{order}/send-course', [PosController::class, 'sendCourse'])->name('pos.orders.send-course');
+    Route::post('/pos/orders/{order}/hold', [PosController::class, 'hold'])->name('pos.orders.hold');
+    Route::post('/pos/orders/{order}/resume', [PosController::class, 'resume'])->name('pos.orders.resume');
+    Route::post('/pos/orders/{order}/lines/{line}/amend', [PosController::class, 'amendLine'])->name('pos.orders.lines.amend');
     Route::post('/pos/orders/{order}/discount', [PosController::class, 'discount'])->name('pos.orders.discount');
     Route::post('/pos/orders/{order}/pay', [PosController::class, 'pay'])->name('pos.orders.pay');
     Route::post('/pos/orders/{order}/refund', [PosController::class, 'refund'])->name('pos.orders.refund');

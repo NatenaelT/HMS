@@ -9,6 +9,7 @@ use App\Domain\Commercial\QuotaService;
 use App\Domain\Restaurant\Models\DiningTable;
 use App\Domain\Restaurant\Models\MenuItem;
 use App\Domain\Restaurant\Models\Order;
+use App\Domain\Restaurant\Models\OrderLine;
 use App\Domain\Restaurant\Models\Shift;
 use App\Domain\Restaurant\Services\KitchenService;
 use App\Domain\Restaurant\Services\OrderService;
@@ -103,6 +104,40 @@ class PosController
         $ticket = $this->guard(fn () => $this->kitchen->sendToKitchen($order));
 
         return back()->with('status', "Sent to kitchen (ticket #{$ticket->id}).");
+    }
+
+    public function sendCourse(Request $request, Order $order): RedirectResponse
+    {
+        $this->gate('pos.operate');
+        $data = $request->validate(['course' => ['required', 'integer', 'min:1']]);
+        $ticket = $this->guard(fn () => $this->kitchen->sendCourse($order, $data['course']));
+
+        return back()->with('status', "Course {$data['course']} sent to kitchen (ticket #{$ticket->id}).");
+    }
+
+    public function hold(Order $order): RedirectResponse
+    {
+        $this->gate('pos.operate');
+        $this->guard(fn () => $this->orders->hold($order));
+
+        return back()->with('status', "Order {$order->number} held.");
+    }
+
+    public function resume(Order $order): RedirectResponse
+    {
+        $this->gate('pos.operate');
+        $this->guard(fn () => $this->orders->resume($order));
+
+        return back()->with('status', "Order {$order->number} resumed.");
+    }
+
+    public function amendLine(Request $request, Order $order, OrderLine $line): RedirectResponse
+    {
+        $this->gate('pos.void');
+        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
+        $ticket = $this->guard(fn () => $this->kitchen->amendSentLine($order, $line, $data['reason']));
+
+        return back()->with('status', "Kitchen amendment routed (ticket #{$ticket->id}).");
     }
 
     public function discount(Request $request, Order $order): RedirectResponse

@@ -101,9 +101,40 @@ final class OrderService
     public function voidLine(Order $order, OrderLine $line, ?string $reason = null): void
     {
         $this->assertMutable($order);
+
+        // A line already sent to the kitchen is not silently removed — cancelling it
+        // must be routed as a recorded amendment ticket (§12, via KitchenService).
+        if ($line->status === 'sent') {
+            throw new RuntimeException('This item is already sent to the kitchen; cancel it as a kitchen amendment.');
+        }
+
         $line->update(['status' => 'void']);
         $this->recalculate($order);
         $this->event($order, 'line_voided', ['line_id' => $line->id, 'reason' => $reason]);
+    }
+
+    /** Park an order (spec §10/§12). A held order cannot be sent until resumed. */
+    public function hold(Order $order): Order
+    {
+        $this->assertMutable($order);
+        if ($order->isHeld()) {
+            throw new RuntimeException('Order is already on hold.');
+        }
+        $order->update(['held_at' => now()]);
+        $this->event($order, 'held');
+
+        return $order->refresh();
+    }
+
+    public function resume(Order $order): Order
+    {
+        if (! $order->isHeld()) {
+            throw new RuntimeException('Order is not on hold.');
+        }
+        $order->update(['held_at' => null]);
+        $this->event($order, 'resumed');
+
+        return $order->refresh();
     }
 
     public function applyDiscount(Order $order, int $amountMinor): void
