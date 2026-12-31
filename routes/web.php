@@ -62,6 +62,7 @@ use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
 use App\Http\Controllers\Tenant\ReceiptController;
+use App\Http\Controllers\Tenant\RestaurantReportController;
 use App\Http\Controllers\Tenant\ReceivablesController;
 use App\Http\Controllers\Tenant\RecreationController;
 use App\Http\Controllers\Tenant\ReservationController;
@@ -166,6 +167,10 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
 
     // Food cost & profitability report (feature-gated on recipe-costing / inventory).
     Route::get('/menu-cost', [MenuCostController::class, 'index'])->name('menu-cost.index');
+
+    // Restaurant management reports (feature-gated on 'pos').
+    Route::get('/restaurant-reports', [RestaurantReportController::class, 'index'])->name('restaurant-reports.index');
+    Route::get('/restaurant-reports/export/products', [RestaurantReportController::class, 'exportProducts'])->name('restaurant-reports.export.products');
 
     // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
     Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');
