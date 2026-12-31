@@ -304,7 +304,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     // Food delivery & tracking (feature-gated on the 'food_delivery' entitlement).
     Route::get('/delivery', [DeliveryController::class, 'index'])->name('delivery.index');
     Route::post('/delivery', [DeliveryController::class, 'store'])->name('delivery.store');
+    Route::post('/delivery/zones', [DeliveryController::class, 'storeZone'])->name('delivery.zones.store');
+    Route::post('/delivery/riders', [DeliveryController::class, 'storeRider'])->name('delivery.riders.store');
     Route::post('/delivery/{order}/driver', [DeliveryController::class, 'assignDriver'])->name('delivery.driver');
+    Route::post('/delivery/{order}/zone', [DeliveryController::class, 'applyZone'])->name('delivery.zone');
+    Route::post('/delivery/{order}/rider', [DeliveryController::class, 'assignRider'])->name('delivery.rider');
     Route::post('/delivery/{order}/transition', [DeliveryController::class, 'transition'])->name('delivery.transition');
 
     // BI & analytics (feature-gated on the 'bi_analytics' entitlement, read-only).

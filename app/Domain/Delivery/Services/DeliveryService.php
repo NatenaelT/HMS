@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Delivery\Services;
 
 use App\Domain\Access\Audit;
+use App\Domain\Commercial\QuotaService;
 use App\Domain\Delivery\Exceptions\DeliveryException;
 use App\Domain\Delivery\Models\DeliveryOrder;
 use App\Domain\Delivery\Models\DeliveryOrderItem;
+use App\Domain\Delivery\Models\DeliveryRider;
+use App\Domain\Delivery\Models\DeliveryZone;
 use App\Domain\Restaurant\Models\MenuItem;
+use App\Domain\Tenancy\Models\Tenant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -19,6 +23,85 @@ use Illuminate\Support\Str;
  */
 class DeliveryService
 {
+    public function __construct(private readonly QuotaService $quota) {}
+
+    /** Register a delivery zone (spec §33). */
+    public function defineZone(array $data): DeliveryZone
+    {
+        if (empty($data['name'])) {
+            throw new DeliveryException('A zone name is required.');
+        }
+
+        return DeliveryZone::create([
+            'outlet_id' => $data['outlet_id'] ?? null,
+            'name' => $data['name'],
+            'flat_fee_minor' => max(0, (int) ($data['flat_fee_minor'] ?? 0)),
+            'min_order_minor' => max(0, (int) ($data['min_order_minor'] ?? 0)),
+            'free_threshold_minor' => isset($data['free_threshold_minor']) ? max(0, (int) $data['free_threshold_minor']) : null,
+            'eta_minutes' => isset($data['eta_minutes']) ? max(0, (int) $data['eta_minutes']) : null,
+            'is_active' => $data['is_active'] ?? true,
+        ]);
+    }
+
+    /** Register a rider, enforcing the tenant's subscription capacity (spec §36). */
+    public function registerRider(Tenant $tenant, array $data): DeliveryRider
+    {
+        if (empty($data['name'])) {
+            throw new DeliveryException('A rider name is required.');
+        }
+        // Subscription-based delivery-personnel capacity (no-op when unlimited).
+        $this->quota->enforce($tenant, 'delivery_riders', 1);
+
+        $rider = DeliveryRider::create([
+            'outlet_id' => $data['outlet_id'] ?? null,
+            'name' => $data['name'],
+            'phone' => $data['phone'] ?? null,
+            'vehicle_type' => $data['vehicle_type'] ?? null,
+            'vehicle_reg' => $data['vehicle_reg'] ?? null,
+            'status' => $data['status'] ?? 'active',
+            'is_available' => $data['is_available'] ?? true,
+        ]);
+
+        Audit::record('delivery.rider.registered', $rider->tenant_id, 'delivery_rider', (string) $rider->id, null, ['name' => $rider->name]);
+
+        return $rider;
+    }
+
+    /** Apply a zone to an order and compute the delivery fee server-side (spec §33). */
+    public function applyZone(DeliveryOrder $order, DeliveryZone $zone): DeliveryOrder
+    {
+        if (in_array($order->status, DeliveryOrder::TERMINAL_STATES, true)) {
+            throw new DeliveryException("Delivery order {$order->reference} is {$order->status}.");
+        }
+
+        $subtotal = (int) $order->items()->sum('line_total_minor');
+        if ($subtotal < (int) $zone->min_order_minor) {
+            throw new DeliveryException("Order is below the minimum for zone '{$zone->name}'.");
+        }
+
+        $order->update(['delivery_zone_id' => $zone->id]);
+        $this->recalculate($order);
+
+        return $order->refresh();
+    }
+
+    /** Assign a managed rider to an order (spec §36), replacing the free-text driver. */
+    public function assignRider(DeliveryOrder $order, DeliveryRider $rider): DeliveryOrder
+    {
+        if (in_array($order->status, DeliveryOrder::TERMINAL_STATES, true)) {
+            throw new DeliveryException("Delivery order {$order->reference} is {$order->status}.");
+        }
+        if (! $rider->isAssignable()) {
+            throw new DeliveryException("Rider {$rider->name} is not available.");
+        }
+
+        // Keep driver_name in step so the existing dispatch guard is satisfied.
+        $order->update(['delivery_rider_id' => $rider->id, 'driver_name' => $rider->name]);
+        Audit::record('delivery.order.rider', $order->tenant_id, 'delivery_order', (string) $order->id, null, ['rider_id' => $rider->id]);
+
+        return $order->refresh();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @param  array<int, array<string, mixed>>  $items
@@ -123,7 +206,16 @@ class DeliveryService
 
     public function recalculate(DeliveryOrder $order): void
     {
-        $order->total_minor = (int) $order->items()->sum('line_total_minor');
+        $subtotal = (int) $order->items()->sum('line_total_minor');
+        $fee = 0;
+        if ($order->delivery_zone_id !== null) {
+            $zone = DeliveryZone::query()->find($order->delivery_zone_id);
+            $fee = $zone !== null ? $zone->feeFor($subtotal) : 0;
+        }
+
+        $order->subtotal_minor = $subtotal;
+        $order->delivery_fee_minor = $fee;
+        $order->total_minor = $subtotal + $fee;
         $order->save();
     }
 
