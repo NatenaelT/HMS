@@ -206,6 +206,36 @@
         });
     }
 
+    /* Collapsible desktop sidebar rail (DS-07). Persists the user's preference
+       and sets native tooltips on nav links so they stay identifiable when the
+       sidebar is collapsed to an icon rail. */
+    function setupRailToggle() {
+        var toggle = document.querySelector('[data-rail-toggle]');
+        var shell = document.querySelector('.shell');
+        if (!toggle || !shell) return;
+
+        // Give each nav link a tooltip from its own text (for collapsed mode).
+        shell.querySelectorAll('.sidebar__nav .navlink').forEach(function (a) {
+            if (!a.getAttribute('title')) a.setAttribute('title', (a.textContent || '').trim());
+        });
+
+        function apply(collapsed) {
+            shell.classList.toggle('is-collapsed', collapsed);
+            toggle.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+            toggle.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+            toggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        }
+        var saved = false;
+        try { saved = localStorage.getItem('betanor:rail') === '1'; } catch (e) {}
+        apply(saved);
+
+        toggle.addEventListener('click', function () {
+            var next = !shell.classList.contains('is-collapsed');
+            apply(next);
+            try { localStorage.setItem('betanor:rail', next ? '1' : '0'); } catch (e) {}
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupSidebar();
         setupConfirm();
@@ -215,5 +245,6 @@
         setupAccountMenu();
         setupResponsiveTables();
         setupModals();
+        setupRailToggle();
     });
 })();

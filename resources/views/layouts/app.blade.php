@@ -15,7 +15,7 @@
     <title>@yield('title', 'Betanor Hospitality')</title>
     <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/instrument-sans-latin-400-normal.woff2') }}" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/instrument-sans-latin-600-normal.woff2') }}" crossorigin>
-    <link rel="stylesheet" href="{{ asset('css/betanor.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('css/betanor.css') }}?v=4">
     <style>
         :root {
             {{-- cssVariables() are validated/whitelisted (hex colours + known font strings);
@@ -63,6 +63,7 @@
         <div class="content">
             <header class="topbar">
                 <button class="menu-toggle" data-menu-toggle aria-label="Toggle menu" aria-expanded="false">☰</button>
+                <button class="rail-toggle" data-rail-toggle aria-label="Collapse sidebar" aria-pressed="false" title="Collapse sidebar">⟨</button>
                 <div class="topbar__title">@yield('title', $brandName)</div>
                 <div class="topbar__spacer"></div>
                 @if ($brandPreview ?? false)<span class="badge badge--warn">Theme preview</span>@endif
@@ -175,6 +176,6 @@
     </div>
 @endif
 
-<script src="{{ asset('js/betanor.js') }}?v=3" defer></script>
+<script src="{{ asset('js/betanor.js') }}?v=4" defer></script>
 </body>
 </html>

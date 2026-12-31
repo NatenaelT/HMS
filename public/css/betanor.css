@@ -24,49 +24,87 @@
     src: url('/fonts/noto-sans-ethiopic-ethiopic-600-normal.woff2') format('woff2'); unicode-range: U+1200-1399,U+2D80-2DDE,U+AB01-AB2E,U+1E7E0-1E7E6,U+1E7E8-1E7EB,U+1E7ED-1E7EE,U+1E7F0-1E7FE; }
 
 :root {
-    /* Brand (overridden per tenant via inline :root block) — Betanor palette */
-    --brand-primary: #12356b;        /* Betanor Navy */
+    /* =====================================================================
+       Betanor design tokens (DS-01). Single source of truth for the whole
+       ERP. Brand tokens (--brand-*) may be overridden per tenant via an inline
+       :root block injected by the layout; the neutral + semantic scales below
+       are constant so contrast/accessibility hold whatever brand a tenant picks.
+       See docs/design-system.md.
+       ===================================================================== */
+
+    /* ---- Brand (tenant-overridable) ---- */
+    --brand-primary: #142B4D;         /* Betanor Navy */
     --brand-primary-contrast: #ffffff;
-    --brand-primary-soft: #e8eef7;
-    --brand-primary-strong: #0e2a56;
-    --brand-accent: #d8a33a;          /* Betanor Gold */
-    --brand-accent-contrast: #17243a;
+    --brand-primary-soft: #e7ecf3;    /* navy tint for soft fills */
+    --brand-primary-strong: #0f2039;  /* navy for hovers/footers */
+    --brand-accent: #B58A32;          /* Betanor Gold — controlled accent only */
+    --brand-accent-contrast: #17212e;
     --brand-font: 'Instrument Sans', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
 
-    /* Technology Blue — digital/interactive accent (brand) */
-    --tech-blue: #0b65c2;
-    --tech-blue-strong: #0a5099;
+    /* Technology Blue — digital/interactive accent */
+    --tech-blue: #1D4ED8;
+    --tech-blue-strong: #1742ad;
 
-    /* Neutral scale (Betanor) */
-    --ink: #17243a;
-    --ink-soft: #37465f;
-    --muted: #66758c;
-    --line: #d9e1ec;
-    --line-soft: #e9eef5;
-    --bg: #f4f7fb;
-    --surface: #ffffff;
-    --surface-sunken: #f7fafc;
+    /* ---- Neutral scale (constant) ---- */
+    --ink: #17212E;                   /* primary text */
+    --ink-soft: #334155;              /* strong secondary */
+    --muted: #64748B;                 /* secondary text */
+    --line: #E2E8F0;                  /* borders */
+    --line-soft: #eef2f7;
+    --bg: #F6F8FB;                    /* app background */
+    --surface: #FFFFFF;               /* content surface */
+    --surface-sunken: #f5f8fc;
 
-    /* Feedback */
-    --ok-bg: #e7f6ec; --ok-fg: #1b6b3a; --ok-line: #bfe4cc;
-    --warn-bg: #fff6e6; --warn-fg: #8a5a00; --warn-line: #f4dca4;
-    --err-bg: #fdecec; --err-fg: #a12020; --err-line: #f3c7c7;
-    --info-bg: #eaf1fb; --info-fg: #1f4e8f; --info-line: #c9ddf6;
+    /* ---- Semantic / status (constant, WCAG-checked fg on its soft bg) ---- */
+    --ok-bg: #e6f4ec; --ok-fg: #16803C; --ok-line: #bfe4cc;
+    --warn-bg: #fdf5e6; --warn-fg: #A16207; --warn-line: #f1dca9;
+    --err-bg: #fdecec; --err-fg: #B91C1C; --err-line: #f4c9c9;
+    --info-bg: #e9f0fe; --info-fg: #1D4ED8; --info-line: #c7d8fb;
 
-    /* Shape & depth */
+    /* ---- Shape & depth ---- */
     --radius-sm: 8px;
     --radius: 12px;
     --radius-lg: 18px;
-    --shadow-sm: 0 1px 2px rgba(16, 32, 60, .06), 0 1px 3px rgba(16, 32, 60, .05);
-    --shadow: 0 4px 12px rgba(16, 32, 60, .08), 0 2px 4px rgba(16, 32, 60, .04);
-    --shadow-lg: 0 18px 40px rgba(16, 32, 60, .16);
+    --shadow-sm: 0 1px 2px rgba(20, 43, 77, .06), 0 1px 3px rgba(20, 43, 77, .05);
+    --shadow: 0 4px 12px rgba(20, 43, 77, .08), 0 2px 4px rgba(20, 43, 77, .04);
+    --shadow-lg: 0 18px 40px rgba(20, 43, 77, .16);
 
-    --sidebar-w: 256px;
+    /* ---- Layout ---- */
+    --sidebar-w: 256px;               /* expanded sidebar */
+    --sidebar-w-collapsed: 68px;      /* collapsed rail */
     --topbar-h: 60px;
-    --maxw: 1160px;
+    --maxw: 1200px;
 
+    /* ---- Spacing scale ---- */
     --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
     --space-5: 24px; --space-6: 32px; --space-8: 48px;
+
+    /* ---- Control heights (consistent component sizing) ---- */
+    --h-control: 40px;
+    --h-control-sm: 32px;
+    --h-control-lg: 48px;
+    --tap-min: 44px;                  /* minimum touch target on phones */
+
+    /* ---- Icon sizes ---- */
+    --ic-sm: 16px; --ic: 18px; --ic-md: 20px; --ic-lg: 24px;
+
+    /* ---- Typography scale (DS type ramp) ---- */
+    --fs-marketing: clamp(36px, 5vw, 64px);
+    --fs-title: clamp(24px, 3.4vw, 30px);
+    --fs-section: 20px;
+    --fs-card: 17px;
+    --fs-body: 15px;
+    --fs-support: 13px;
+    --lh-amharic: 1.75;
+
+    /* ---- Focus ---- */
+    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 40%, white);
+
+    /* ---- Motion (minimal, reduced-motion aware) ---- */
+    --dur-fast: 120ms; --dur: 180ms; --dur-slow: 240ms;
+
+    /* ---- Responsive breakpoints (reference; used in @media below) ----
+       xs 320 · sm 375 · md 430 · lg 768 · xl 1024 · 2xl 1280 · 3xl 1440 · 4xl 1920 */
 }
 
 * { box-sizing: border-box; }
@@ -88,12 +126,17 @@ a { color: var(--tech-blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 h1, h2, h3 { line-height: 1.25; color: var(--ink); margin: 0 0 var(--space-2); font-weight: 650; letter-spacing: -0.01em; }
-h1 { font-size: 24px; }
-h2 { font-size: 17px; }
-h3 { font-size: 15px; }
+h1 { font-size: var(--fs-title); }
+h2 { font-size: 18px; }
+h3 { font-size: var(--fs-body); }
 p { margin: 0 0 var(--space-3); }
 .muted { color: var(--muted); font-size: 14px; }
-small, .small { font-size: 13px; }
+small, .small { font-size: var(--fs-support); }
+
+/* Tabular numerals for financial values, dates, quantities and metrics. */
+.num, td.num, th.num, .mono, .stat__value, .tile__value, .deflist dd, .amount, time, .tabnum {
+    font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+}
 
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--brand-primary) 45%, white); outline-offset: 2px; border-radius: 4px; }
 
@@ -801,3 +844,77 @@ pre, code { overflow-x: auto; max-width: 100%; }
 
 /* Lock body scroll while a modal/drawer is open (set by betanor.js). */
 body.has-modal { overflow: hidden; }
+
+/* =========================================================================
+   Design system v2 — collapsible sidebar rail, status chips, component polish
+   (DS-02). Builds on the tokens in :root. See docs/design-system.md.
+   ========================================================================= */
+
+/* ---- Collapsible desktop sidebar (DS-07) -------------------------------- */
+.rail-toggle {
+    display: none; background: transparent; border: 1px solid var(--line); color: var(--ink-soft);
+    width: 36px; height: 36px; min-height: 36px; border-radius: 9px; font-size: 15px; cursor: pointer;
+    align-items: center; justify-content: center; padding: 0;
+}
+.rail-toggle:hover { background: var(--surface-sunken); filter: none; }
+@media (min-width: 961px) { .rail-toggle { display: inline-flex; } }
+
+@media (min-width: 961px) {
+    .shell.is-collapsed { --sidebar-w: var(--sidebar-w-collapsed); }
+    .shell.is-collapsed .sidebar__brand span:not(.sidebar__logo-fallback) { display: none; }
+    .shell.is-collapsed .sidebar__brand { justify-content: center; padding-left: 0; padding-right: 0; }
+    .shell.is-collapsed .sidebar__nav .navlink { justify-content: center; gap: 0; font-size: 0; padding: 10px 0; }
+    .shell.is-collapsed .sidebar__nav .navlink .ic { font-size: initial; }
+    .shell.is-collapsed .sidebar__section { height: 8px; padding: 0; margin: 10px 14px; overflow: hidden; border-top: 1px solid rgba(255,255,255,.14); color: transparent; }
+    .shell.is-collapsed .sidebar__foot .muted { display: none; }
+    .shell.is-collapsed .sidebar__foot .btn-block { font-size: 0; }
+    .shell.is-collapsed .rail-toggle { transform: rotate(180deg); }
+}
+
+/* ---- Status chips: icon + label, never colour alone (DS-16, a11y) -------- */
+.status-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; line-height: 1.4; border: 1px solid transparent;
+    background: var(--surface-sunken); color: var(--ink-soft); border-color: var(--line);
+}
+.status-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.status-chip .icon { width: 13px; height: 13px; }
+.status-chip--ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-line); }
+.status-chip--warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-line); }
+.status-chip--err { background: var(--err-bg); color: var(--err-fg); border-color: var(--err-line); }
+.status-chip--info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-line); }
+.status-chip--muted { background: var(--surface-sunken); color: var(--muted); border-color: var(--line); }
+
+/* ---- Button variants completed (DS-15) --------------------------------- */
+.btn-outline { background: transparent; color: var(--brand-primary); border-color: var(--brand-primary); }
+.btn-outline:hover { background: var(--brand-primary-soft); filter: none; }
+.btn-text { background: transparent; color: var(--brand-primary); border-color: transparent; min-height: var(--h-control-sm); padding: 4px 8px; }
+.btn-text:hover { background: var(--surface-sunken); filter: none; }
+.btn-icon { width: var(--h-control); padding: 0; }
+.btn[aria-busy="true"], button[aria-busy="true"] { position: relative; color: transparent !important; pointer-events: none; }
+.btn[aria-busy="true"]::after, button[aria-busy="true"]::after {
+    content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid currentColor; border-top-color: transparent; animation: spin .7s linear infinite;
+    color: var(--brand-primary-contrast);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Breadcrumb (DS-09) ------------------------------------------------- */
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.breadcrumb a { color: var(--muted); }
+.breadcrumb a:hover { color: var(--brand-primary); }
+.breadcrumb__sep { opacity: .5; }
+
+/* ---- Tabs (DS-39) ------------------------------------------------------- */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabs__tab {
+    flex: 0 0 auto; background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); padding: 10px 14px; font-weight: 600; font-size: 14px; min-height: 0; border-radius: 0; cursor: pointer;
+}
+.tabs__tab:hover { color: var(--ink); filter: none; }
+.tabs__tab.is-active { color: var(--brand-primary); border-bottom-color: var(--brand-primary); }
+
+/* ---- Design-system showcase (dev) -------------------------------------- */
+.ds-swatch { display: flex; align-items: center; gap: 10px; }
+.ds-swatch__chip { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); flex: 0 0 auto; }
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }

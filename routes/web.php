@@ -522,4 +522,7 @@ Route::middleware(['auth'])->prefix('platform')->group(function () {
 if (! app()->environment('production')) {
     Route::get('/_sim/chapa/checkout', [SimulatorController::class, 'checkout'])->name('sim.chapa.checkout');
     Route::post('/_sim/chapa/pay', [SimulatorController::class, 'pay'])->name('sim.chapa.pay');
+
+    // Design-system showcase / living component reference (DS-39). Dev only.
+    Route::view('/_design-system', 'dev.design-system')->name('dev.design-system');
 }
