@@ -12,6 +12,7 @@ use App\Domain\Restaurant\Models\OrderEvent;
 use App\Domain\Restaurant\Models\OrderLine;
 use App\Domain\Restaurant\Money;
 use App\Domain\Tenancy\Models\Tenant;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -49,11 +50,13 @@ final class OrderService
     {
         $this->assertMutable($order);
 
-        if (! $item->is_available) {
-            throw new RuntimeException("Menu item '{$item->name}' is unavailable.");
+        if (! $item->isSellable()) {
+            $why = $item->is_sold_out ? 'sold out' : 'unavailable';
+            throw new RuntimeException("Menu item '{$item->name}' is {$why}.");
         }
 
-        $unit = (int) $item->base_price_minor;
+        // Charge the active promotional price when set, else the base price (§7).
+        $unit = $item->sellingPriceMinor();
         $name = $item->name;
 
         if ($variantId !== null) {
@@ -63,6 +66,7 @@ final class OrderService
         }
 
         $modifiers = Modifier::query()->whereIn('id', $modifierIds)->get();
+        $this->validateModifierSelection($item, $modifiers);
         $modTotal = (int) $modifiers->sum('price_delta_minor');
 
         return DB::transaction(function () use ($order, $item, $variantId, $quantity, $unit, $modTotal, $name, $notes, $course, $modifiers) {
@@ -139,6 +143,45 @@ final class OrderService
         ])->save();
 
         return $order->refresh();
+    }
+
+    /**
+     * Enforce modifier-group selection rules (spec §8) when the item defines
+     * groups: chosen modifiers must belong to one of the item's groups (prevents
+     * arbitrary modifier / price injection), and each group's required / min /
+     * max selection limits must hold. Items without groups keep legacy flat
+     * modifier behaviour.
+     *
+     * @param  Collection<int,Modifier>  $modifiers
+     */
+    private function validateModifierSelection(MenuItem $item, $modifiers): void
+    {
+        $groups = $item->modifierGroups()->get();
+        if ($groups->isEmpty()) {
+            return;
+        }
+
+        $allowed = $groups->pluck('id')->all();
+
+        foreach ($modifiers as $mod) {
+            if ($mod->modifier_group_id === null || ! in_array($mod->modifier_group_id, $allowed, true)) {
+                throw new RuntimeException("Modifier '{$mod->name}' is not offered for '{$item->name}'.");
+            }
+        }
+
+        $chosenByGroup = $modifiers->groupBy('modifier_group_id');
+
+        foreach ($groups as $group) {
+            $count = $chosenByGroup->get($group->id)?->count() ?? 0;
+            $min = $group->is_required ? max(1, (int) $group->min_select) : (int) $group->min_select;
+
+            if ($count < $min) {
+                throw new RuntimeException("'{$group->name}' requires at least {$min} selection(s).");
+            }
+            if ($group->max_select !== null && $count > (int) $group->max_select) {
+                throw new RuntimeException("'{$group->name}' allows at most {$group->max_select} selection(s).");
+            }
+        }
     }
 
     private function assertMutable(Order $order): void
