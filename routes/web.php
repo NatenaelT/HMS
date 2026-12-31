@@ -28,6 +28,7 @@ use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Public\QrOrderController;
 use App\Http\Controllers\Tenant\AnalyticsController;
 use App\Http\Controllers\Tenant\BarController;
 use App\Http\Controllers\Tenant\BillingController;
@@ -59,6 +60,7 @@ use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\ReceiptController;
 use App\Http\Controllers\Tenant\ReceivablesController;
 use App\Http\Controllers\Tenant\RecreationController;
 use App\Http\Controllers\Tenant\ReservationController;
@@ -105,6 +107,12 @@ Route::post('/stay/book', [PublicPortalController::class, 'book'])->name('public
 Route::get('/booking/{confirmation}', [PublicPortalController::class, 'showBooking'])->name('public.booking.show');
 Route::get('/m/{token}', [PublicPortalController::class, 'menu'])->name('public.menu');
 
+// Public QR table ordering — no auth; tenant from host; table from QR token.
+Route::get('/t/{token}', [QrOrderController::class, 'show'])->name('public.qr.show');
+Route::post('/t/{token}/order', [QrOrderController::class, 'submit'])->middleware('throttle:30,1')->name('public.qr.submit');
+Route::post('/t/{token}/waiter', [QrOrderController::class, 'requestWaiter'])->middleware('throttle:20,1')->name('public.qr.waiter');
+Route::post('/t/{token}/bill', [QrOrderController::class, 'requestBill'])->middleware('throttle:20,1')->name('public.qr.bill');
+
 // Tenant console — requires auth + active membership in the resolved tenant.
 // In-app notification center (brief §28) — available to any signed-in user on
 // any host (tenant context is resolved from the host when present).
@@ -128,12 +136,15 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/pos/orders/{order}/items', [PosController::class, 'addItem'])->name('pos.orders.items');
     Route::post('/pos/orders/{order}/send', [PosController::class, 'send'])->name('pos.orders.send');
     Route::post('/pos/orders/{order}/send-course', [PosController::class, 'sendCourse'])->name('pos.orders.send-course');
+    Route::post('/pos/orders/{order}/approve', [PosController::class, 'approveQr'])->name('pos.orders.approve');
     Route::post('/pos/orders/{order}/hold', [PosController::class, 'hold'])->name('pos.orders.hold');
     Route::post('/pos/orders/{order}/resume', [PosController::class, 'resume'])->name('pos.orders.resume');
     Route::post('/pos/orders/{order}/lines/{line}/amend', [PosController::class, 'amendLine'])->name('pos.orders.lines.amend');
     Route::post('/pos/orders/{order}/discount', [PosController::class, 'discount'])->name('pos.orders.discount');
     Route::post('/pos/orders/{order}/pay', [PosController::class, 'pay'])->name('pos.orders.pay');
     Route::post('/pos/orders/{order}/refund', [PosController::class, 'refund'])->name('pos.orders.refund');
+    Route::get('/pos/receipts/{receipt}', [ReceiptController::class, 'show'])->name('pos.receipts.show');
+    Route::post('/pos/receipts/{receipt}/reprint', [ReceiptController::class, 'reprint'])->name('pos.receipts.reprint');
     Route::post('/pos/shifts', [PosController::class, 'openShift'])->name('pos.shifts.open');
     Route::post('/pos/shifts/{shift}/close', [PosController::class, 'closeShift'])->name('pos.shifts.close');
 
@@ -293,7 +304,11 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     // Food delivery & tracking (feature-gated on the 'food_delivery' entitlement).
     Route::get('/delivery', [DeliveryController::class, 'index'])->name('delivery.index');
     Route::post('/delivery', [DeliveryController::class, 'store'])->name('delivery.store');
+    Route::post('/delivery/zones', [DeliveryController::class, 'storeZone'])->name('delivery.zones.store');
+    Route::post('/delivery/riders', [DeliveryController::class, 'storeRider'])->name('delivery.riders.store');
     Route::post('/delivery/{order}/driver', [DeliveryController::class, 'assignDriver'])->name('delivery.driver');
+    Route::post('/delivery/{order}/zone', [DeliveryController::class, 'applyZone'])->name('delivery.zone');
+    Route::post('/delivery/{order}/rider', [DeliveryController::class, 'assignRider'])->name('delivery.rider');
     Route::post('/delivery/{order}/transition', [DeliveryController::class, 'transition'])->name('delivery.transition');
 
     // BI & analytics (feature-gated on the 'bi_analytics' entitlement, read-only).

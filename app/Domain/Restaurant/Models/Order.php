@@ -15,7 +15,7 @@ class Order extends Model
     protected $fillable = [
         'tenant_id', 'outlet_id', 'dining_table_id', 'shift_id', 'number', 'type',
         'status', 'covers', 'subtotal_minor', 'discount_minor', 'tax_minor',
-        'total_minor', 'paid_minor', 'opened_by', 'paid_at', 'held_at',
+        'total_minor', 'paid_minor', 'opened_by', 'paid_at', 'held_at', 'requires_approval',
     ];
 
     protected $casts = [
@@ -27,6 +27,7 @@ class Order extends Model
         'paid_minor' => 'integer',
         'paid_at' => 'datetime',
         'held_at' => 'datetime',
+        'requires_approval' => 'boolean',
     ];
 
     public function lines(): HasMany

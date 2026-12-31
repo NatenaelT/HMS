@@ -14,6 +14,7 @@ use App\Domain\Restaurant\Models\Shift;
 use App\Domain\Restaurant\Services\KitchenService;
 use App\Domain\Restaurant\Services\OrderService;
 use App\Domain\Restaurant\Services\PaymentService;
+use App\Domain\Restaurant\Services\QrOrderService;
 use App\Domain\Restaurant\Services\ShiftService;
 use App\Domain\Tenancy\Models\Outlet;
 use App\Support\Tenancy\TenantContext;
@@ -113,6 +114,14 @@ class PosController
         $ticket = $this->guard(fn () => $this->kitchen->sendCourse($order, $data['course']));
 
         return back()->with('status', "Course {$data['course']} sent to kitchen (ticket #{$ticket->id}).");
+    }
+
+    public function approveQr(Order $order): RedirectResponse
+    {
+        $this->gate('pos.operate');
+        app(QrOrderService::class)->approve($order);
+
+        return back()->with('status', "Guest order {$order->number} approved.");
     }
 
     public function hold(Order $order): RedirectResponse

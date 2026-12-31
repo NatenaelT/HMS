@@ -8,6 +8,8 @@ use App\Domain\Access\AccessManager;
 use App\Domain\Commercial\QuotaService;
 use App\Domain\Delivery\Exceptions\DeliveryException;
 use App\Domain\Delivery\Models\DeliveryOrder;
+use App\Domain\Delivery\Models\DeliveryRider;
+use App\Domain\Delivery\Models\DeliveryZone;
 use App\Domain\Delivery\Services\DeliveryService;
 use App\Domain\Restaurant\Models\MenuItem;
 use App\Support\Tenancy\TenantContext;
@@ -96,6 +98,84 @@ class DeliveryController
         }
 
         return back()->with('status', 'Driver assigned.');
+    }
+
+    public function storeZone(Request $request): RedirectResponse
+    {
+        $this->gate('delivery.manage');
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'outlet_id' => ['nullable', 'integer'],
+            'flat_fee' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'min_order' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'free_threshold' => ['nullable', 'numeric', 'min:0', 'max:999999'],
+            'eta_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
+        ]);
+        $toMinor = fn ($v) => $v === null || $v === '' ? null : (int) round(((float) $v) * 100);
+
+        try {
+            $this->service->defineZone([
+                'name' => $data['name'],
+                'outlet_id' => $data['outlet_id'] ?? null,
+                'flat_fee_minor' => $toMinor($data['flat_fee'] ?? 0) ?? 0,
+                'min_order_minor' => $toMinor($data['min_order'] ?? 0) ?? 0,
+                'free_threshold_minor' => $toMinor($data['free_threshold'] ?? null),
+                'eta_minutes' => $data['eta_minutes'] ?? null,
+            ]);
+        } catch (DeliveryException $e) {
+            return back()->withErrors(['delivery' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Delivery zone saved.');
+    }
+
+    public function storeRider(Request $request): RedirectResponse
+    {
+        $this->gate('delivery.manage');
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'vehicle_type' => ['nullable', 'string', 'max:60'],
+            'vehicle_reg' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        try {
+            $this->service->registerRider($this->context->tenant(), $data);
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['delivery' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Rider registered.');
+    }
+
+    public function applyZone(Request $request, DeliveryOrder $order): RedirectResponse
+    {
+        $this->gate('delivery.manage');
+        $data = $request->validate(['delivery_zone_id' => ['required', 'integer']]);
+        $zone = DeliveryZone::findOrFail($data['delivery_zone_id']);
+
+        try {
+            $this->service->applyZone($order, $zone);
+        } catch (DeliveryException $e) {
+            return back()->withErrors(['delivery' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Zone applied; delivery fee recalculated.');
+    }
+
+    public function assignRider(Request $request, DeliveryOrder $order): RedirectResponse
+    {
+        $this->gate('delivery.manage');
+        $data = $request->validate(['delivery_rider_id' => ['required', 'integer']]);
+        $rider = DeliveryRider::findOrFail($data['delivery_rider_id']);
+
+        try {
+            $this->service->assignRider($order, $rider);
+        } catch (DeliveryException $e) {
+            return back()->withErrors(['delivery' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Rider assigned.');
     }
 
     public function transition(Request $request, DeliveryOrder $order): RedirectResponse
