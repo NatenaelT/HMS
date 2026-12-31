@@ -13,11 +13,13 @@ class KitchenTicket extends Model
 {
     use BelongsToTenant;
 
-    protected $fillable = ['tenant_id', 'order_id', 'station_id', 'status', 'routed_at', 'ready_at'];
+    protected $fillable = ['tenant_id', 'order_id', 'station_id', 'kind', 'note', 'status', 'routed_at', 'ready_at'];
 
     protected $casts = ['routed_at' => 'datetime', 'ready_at' => 'datetime'];
 
     public const FLOW = ['new', 'accepted', 'preparing', 'ready', 'served'];
+
+    public const KINDS = ['order', 'amendment'];
 
     public function order(): BelongsTo
     {

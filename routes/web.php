@@ -48,11 +48,13 @@ use App\Http\Controllers\Tenant\FixedAssetController;
 use App\Http\Controllers\Tenant\FleetController;
 use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
+use App\Http\Controllers\Tenant\FloorController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\LaundryController;
 use App\Http\Controllers\Tenant\MaintenanceController;
+use App\Http\Controllers\Tenant\MenuCostController;
 use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
@@ -125,11 +127,30 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/pos/orders', [PosController::class, 'openOrder'])->name('pos.orders.open');
     Route::post('/pos/orders/{order}/items', [PosController::class, 'addItem'])->name('pos.orders.items');
     Route::post('/pos/orders/{order}/send', [PosController::class, 'send'])->name('pos.orders.send');
+    Route::post('/pos/orders/{order}/send-course', [PosController::class, 'sendCourse'])->name('pos.orders.send-course');
+    Route::post('/pos/orders/{order}/hold', [PosController::class, 'hold'])->name('pos.orders.hold');
+    Route::post('/pos/orders/{order}/resume', [PosController::class, 'resume'])->name('pos.orders.resume');
+    Route::post('/pos/orders/{order}/lines/{line}/amend', [PosController::class, 'amendLine'])->name('pos.orders.lines.amend');
     Route::post('/pos/orders/{order}/discount', [PosController::class, 'discount'])->name('pos.orders.discount');
     Route::post('/pos/orders/{order}/pay', [PosController::class, 'pay'])->name('pos.orders.pay');
     Route::post('/pos/orders/{order}/refund', [PosController::class, 'refund'])->name('pos.orders.refund');
     Route::post('/pos/shifts', [PosController::class, 'openShift'])->name('pos.shifts.open');
     Route::post('/pos/shifts/{shift}/close', [PosController::class, 'closeShift'])->name('pos.shifts.close');
+
+    // Restaurant floor & table management (feature-gated on the 'pos' entitlement).
+    Route::get('/floor', [FloorController::class, 'index'])->name('floor.index');
+    Route::post('/floor/areas', [FloorController::class, 'storeArea'])->name('floor.areas.store');
+    Route::post('/floor/tables', [FloorController::class, 'storeTable'])->name('floor.tables.store');
+    Route::post('/floor/tables/{table}/status', [FloorController::class, 'setStatus'])->name('floor.tables.status');
+    Route::post('/floor/tables/{table}/waiter', [FloorController::class, 'assignWaiter'])->name('floor.tables.waiter');
+    Route::post('/floor/tables/{table}/combine', [FloorController::class, 'combine'])->name('floor.tables.combine');
+    Route::post('/floor/tables/{table}/qr', [FloorController::class, 'rotateQr'])->name('floor.tables.qr');
+    Route::post('/floor/tables/{table}/deactivate', [FloorController::class, 'deactivate'])->name('floor.tables.deactivate');
+    Route::post('/floor/tables/{table}/activate', [FloorController::class, 'activate'])->name('floor.tables.activate');
+    Route::post('/floor/orders/{order}/transfer', [FloorController::class, 'transfer'])->name('floor.orders.transfer');
+
+    // Food cost & profitability report (feature-gated on recipe-costing / inventory).
+    Route::get('/menu-cost', [MenuCostController::class, 'index'])->name('menu-cost.index');
 
     // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
     Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');

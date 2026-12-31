@@ -15,7 +15,7 @@ class Order extends Model
     protected $fillable = [
         'tenant_id', 'outlet_id', 'dining_table_id', 'shift_id', 'number', 'type',
         'status', 'covers', 'subtotal_minor', 'discount_minor', 'tax_minor',
-        'total_minor', 'paid_minor', 'opened_by', 'paid_at',
+        'total_minor', 'paid_minor', 'opened_by', 'paid_at', 'held_at',
     ];
 
     protected $casts = [
@@ -26,6 +26,7 @@ class Order extends Model
         'total_minor' => 'integer',
         'paid_minor' => 'integer',
         'paid_at' => 'datetime',
+        'held_at' => 'datetime',
     ];
 
     public function lines(): HasMany
@@ -56,5 +57,10 @@ class Order extends Model
     public function isPaid(): bool
     {
         return in_array($this->status, ['paid', 'closed'], true);
+    }
+
+    public function isHeld(): bool
+    {
+        return $this->held_at !== null;
     }
 }
