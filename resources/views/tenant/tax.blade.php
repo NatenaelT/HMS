@@ -46,7 +46,7 @@
                     <td>{{ number_format($f->taxable_base_minor / 100, 2) }}</td>
                     <td>{{ number_format($f->tax_due_minor / 100, 2) }}</td>
                     <td class="muted">{{ number_format(($payableByPeriod[$f->accounting_period_id] ?? 0) / 100, 2) }}</td>
-                    <td class="muted">{{ $f->status }}</td>
+                    <td><x-status :value="$f->status"/></td>
                     @if ($canManage)
                         <td>
                             @if ($f->status === 'draft')

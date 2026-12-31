@@ -13,7 +13,7 @@
     <title>@yield('title', 'Betanor Hospitality')</title>
     <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/instrument-sans-latin-400-normal.woff2') }}" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/instrument-sans-latin-600-normal.woff2') }}" crossorigin>
-    <link rel="stylesheet" href="{{ asset('css/betanor.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('css/betanor.css') }}?v=8">
     <style>
         :root {
             {{-- Validated/whitelisted values; emit raw so font-family quotes aren't HTML-escaped. --}}
@@ -55,6 +55,6 @@
     </main>
 </div>
 
-<script src="{{ asset('js/betanor.js') }}?v=7" defer></script>
+<script src="{{ asset('js/betanor.js') }}?v=8" defer></script>
 </body>
 </html>

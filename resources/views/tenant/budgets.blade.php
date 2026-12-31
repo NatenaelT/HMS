@@ -16,7 +16,7 @@
                 <tr>
                     <td>{{ $b->name }}</td>
                     <td class="muted">{{ $b->period?->label ?? '—' }}</td>
-                    <td class="muted">{{ $b->status }}</td>
+                    <td><x-status :value="$b->status"/></td>
                     <td>{{ number_format($b->totalBudgetedMinor() / 100, 2) }}</td>
                     <td><a href="{{ route('budgets.show', $b) }}">Open</a></td>
                 </tr>

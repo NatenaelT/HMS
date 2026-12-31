@@ -17,7 +17,7 @@
                     <td>{{ $l->employee?->name ?? '—' }}</td>
                     <td class="muted">{{ $l->type }}</td>
                     <td class="muted">{{ $l->starts_on->toDateString() }} → {{ $l->ends_on->toDateString() }}</td>
-                    <td class="muted">{{ $l->status }}</td>
+                    <td><x-status :value="$l->status"/></td>
                     <td class="muted">{{ $l->reason ?? '—' }}</td>
                     @if ($canManage)
                         <td>
@@ -59,7 +59,7 @@
                     <td>{{ $s->employee?->name ?? '—' }}</td>
                     <td class="muted">{{ $s->starts_at->format('Y-m-d H:i') }}</td>
                     <td class="muted">{{ $s->ends_at->format('Y-m-d H:i') }}</td>
-                    <td class="muted">{{ $s->status }}</td>
+                    <td><x-status :value="$s->status"/></td>
                 </tr>
             @empty
                 <tr><td colspan="4" class="muted">No shifts scheduled. Add them in the HR console.</td></tr>

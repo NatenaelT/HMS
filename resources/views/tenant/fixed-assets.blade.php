@@ -25,7 +25,7 @@
                     <td>{{ number_format($a->cost_minor / 100, 2) }}</td>
                     <td>{{ number_format($a->accumulatedDepreciationMinor() / 100, 2) }}</td>
                     <td>{{ number_format($a->netBookValueMinor() / 100, 2) }}</td>
-                    <td class="muted">{{ $a->status }}@if ($a->status === 'disposed') · {{ $a->disposed_on?->toDateString() }}@endif</td>
+                    <td><x-status :value="$a->status"/>@if ($a->status === "disposed") <span class="muted">· {{ $a->disposed_on?->toDateString() }}</span>@endif</td>
                     @if ($canManage)
                         <td>
                             @if ($a->status === 'active')

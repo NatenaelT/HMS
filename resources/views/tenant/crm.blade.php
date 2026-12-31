@@ -73,7 +73,7 @@
                     <td>{{ $item->kind }}</td>
                     <td>{{ $item->rating ? $item->rating.'/5' : '—' }}</td>
                     <td>{{ $item->subject ?? '—' }}</td>
-                    <td><span class="pill">{{ $item->status }}</span></td>
+                    <td><x-status :value="$item->status"/></td>
                 </tr>
             @empty
                 <tr><td colspan="4" class="muted">No feedback logged.</td></tr>
@@ -91,7 +91,7 @@
                     <td>{{ $message->to_address }}</td>
                     <td>{{ $message->category }}</td>
                     <td>{{ $message->subject ?? '—' }}</td>
-                    <td><span class="pill">{{ $message->status }}</span>{{ $message->reason ? ' · '.$message->reason : '' }}</td>
+                    <td><x-status :value="$message->status"/>{{ $message->reason ? ' · '.$message->reason : '' }}</td>
                 </tr>
             @empty
                 <tr><td colspan="4" class="muted">No messages yet.</td></tr>
