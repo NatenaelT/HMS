@@ -59,6 +59,7 @@ use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
 use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\ReceiptController;
 use App\Http\Controllers\Tenant\ReceivablesController;
 use App\Http\Controllers\Tenant\RecreationController;
 use App\Http\Controllers\Tenant\ReservationController;
@@ -134,6 +135,8 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/pos/orders/{order}/discount', [PosController::class, 'discount'])->name('pos.orders.discount');
     Route::post('/pos/orders/{order}/pay', [PosController::class, 'pay'])->name('pos.orders.pay');
     Route::post('/pos/orders/{order}/refund', [PosController::class, 'refund'])->name('pos.orders.refund');
+    Route::get('/pos/receipts/{receipt}', [ReceiptController::class, 'show'])->name('pos.receipts.show');
+    Route::post('/pos/receipts/{receipt}/reprint', [ReceiptController::class, 'reprint'])->name('pos.receipts.reprint');
     Route::post('/pos/shifts', [PosController::class, 'openShift'])->name('pos.shifts.open');
     Route::post('/pos/shifts/{shift}/close', [PosController::class, 'closeShift'])->name('pos.shifts.close');
 
