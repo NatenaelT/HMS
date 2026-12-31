@@ -27,17 +27,25 @@ class DeliveryOrder extends Model
     protected $attributes = ['status' => 'received', 'total_minor' => 0];
 
     protected $fillable = [
-        'tenant_id', 'reference', 'customer_name', 'phone', 'address', 'driver_name',
+        'tenant_id', 'reference', 'tracking_token', 'customer_name', 'phone', 'address', 'driver_name',
         'delivery_zone_id', 'delivery_rider_id', 'status', 'total_minor',
         'subtotal_minor', 'delivery_fee_minor', 'notes', 'placed_at', 'delivered_at',
+        'proof_method', 'proof_reference', 'proved_at',
+        'cod_expected_minor', 'cod_collected_minor', 'cod_reconciled_at',
     ];
+
+    public const PROOF_METHODS = ['customer_confirmation', 'otp_code', 'signature', 'photo', 'status_confirmation'];
 
     protected $casts = [
         'total_minor' => 'integer',
         'subtotal_minor' => 'integer',
         'delivery_fee_minor' => 'integer',
+        'cod_expected_minor' => 'integer',
+        'cod_collected_minor' => 'integer',
         'placed_at' => 'datetime',
         'delivered_at' => 'datetime',
+        'proved_at' => 'datetime',
+        'cod_reconciled_at' => 'datetime',
     ];
 
     public function items(): HasMany
@@ -53,6 +61,11 @@ class DeliveryOrder extends Model
     public function rider(): BelongsTo
     {
         return $this->belongsTo(DeliveryRider::class, 'delivery_rider_id');
+    }
+
+    public function trackingEvents(): HasMany
+    {
+        return $this->hasMany(DeliveryTrackingEvent::class)->orderBy('occurred_at')->orderBy('id');
     }
 
     public function canTransitionTo(string $status): bool

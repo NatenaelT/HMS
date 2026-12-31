@@ -10,6 +10,7 @@ use App\Domain\Delivery\Exceptions\DeliveryException;
 use App\Domain\Delivery\Models\DeliveryOrder;
 use App\Domain\Delivery\Models\DeliveryOrderItem;
 use App\Domain\Delivery\Models\DeliveryRider;
+use App\Domain\Delivery\Models\DeliveryTrackingEvent;
 use App\Domain\Delivery\Models\DeliveryZone;
 use App\Domain\Restaurant\Models\MenuItem;
 use App\Domain\Tenancy\Models\Tenant;
@@ -115,6 +116,7 @@ class DeliveryService
         return DB::transaction(function () use ($data, $items) {
             $order = DeliveryOrder::create([
                 'reference' => $this->nextReference(),
+                'tracking_token' => Str::lower(Str::random(40)),
                 'customer_name' => $data['customer_name'],
                 'phone' => $data['phone'] ?? null,
                 'address' => $data['address'],
@@ -128,6 +130,13 @@ class DeliveryService
                 $this->addItem($order, $item, false);
             }
             $this->recalculate($order);
+
+            // Cash-on-delivery: the expected amount is the server-computed total.
+            if (! empty($data['cod'])) {
+                $order->update(['cod_expected_minor' => $order->total_minor]);
+            }
+
+            $this->recordTracking($order, 'received', 'Order received');
 
             Audit::record('delivery.order.created', $order->tenant_id, 'delivery_order', (string) $order->id, null, [
                 'reference' => $order->reference, 'items' => count($items),
@@ -199,9 +208,68 @@ class DeliveryService
         }
         $order->save();
 
+        $this->recordTracking($order, $status);
         Audit::record('delivery.order.transitioned', $order->tenant_id, 'delivery_order', (string) $order->id, null, ['to' => $status]);
 
         return $order;
+    }
+
+    /** Record proof of delivery (spec §39): method + an optional reference (code/photo/signature). */
+    public function recordProofOfDelivery(DeliveryOrder $order, string $method, ?string $reference = null): DeliveryOrder
+    {
+        if (! in_array($method, DeliveryOrder::PROOF_METHODS, true)) {
+            throw new DeliveryException("Unknown proof-of-delivery method '{$method}'.");
+        }
+
+        $order->update(['proof_method' => $method, 'proof_reference' => $reference, 'proved_at' => now()]);
+        Audit::record('delivery.order.proof', $order->tenant_id, 'delivery_order', (string) $order->id, null, ['method' => $method]);
+
+        return $order->refresh();
+    }
+
+    /**
+     * Record cash collected on delivery and reconcile against the expected amount
+     * (spec §39). Collecting twice is rejected so cash can't be double-counted.
+     */
+    public function recordCod(DeliveryOrder $order, int $collectedMinor): DeliveryOrder
+    {
+        if ($order->cod_expected_minor === null) {
+            throw new DeliveryException('This order is not a cash-on-delivery order.');
+        }
+        if ($order->cod_reconciled_at !== null) {
+            throw new DeliveryException('Cash on delivery for this order is already reconciled.');
+        }
+        if ($collectedMinor < 0) {
+            throw new DeliveryException('Collected amount cannot be negative.');
+        }
+
+        $order->update(['cod_collected_minor' => $collectedMinor, 'cod_reconciled_at' => now()]);
+        $difference = $collectedMinor - (int) $order->cod_expected_minor;
+        Audit::record('delivery.order.cod', $order->tenant_id, 'delivery_order', (string) $order->id, null, [
+            'expected' => $order->cod_expected_minor, 'collected' => $collectedMinor, 'difference' => $difference,
+        ]);
+
+        return $order->refresh();
+    }
+
+    /** Public customer tracking lookup by unguessable token (spec §38); scoped to the tenant. */
+    public function trackingByToken(string $token): ?DeliveryOrder
+    {
+        if ($token === '') {
+            return null;
+        }
+
+        return DeliveryOrder::query()->where('tracking_token', $token)->with('trackingEvents')->first();
+    }
+
+    private function recordTracking(DeliveryOrder $order, string $status, ?string $note = null): void
+    {
+        DeliveryTrackingEvent::create([
+            'delivery_order_id' => $order->id,
+            'status' => $status,
+            'note' => $note,
+            'occurred_at' => now(),
+        ]);
     }
 
     public function recalculate(DeliveryOrder $order): void

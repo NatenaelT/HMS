@@ -10,11 +10,9 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Platform\PlatformAddonController;
 use App\Http\Controllers\Platform\PlatformAuditController;
-use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformBillingDashboardController;
+use App\Http\Controllers\Platform\PlatformBrandingController;
 use App\Http\Controllers\Platform\PlatformChapaController;
-use App\Http\Controllers\Platform\PlatformSalesController;
-use App\Http\Controllers\Platform\PlatformSupportController;
 use App\Http\Controllers\Platform\PlatformCmsController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
 use App\Http\Controllers\Platform\PlatformDomainController;
@@ -24,15 +22,17 @@ use App\Http\Controllers\Platform\PlatformModuleController;
 use App\Http\Controllers\Platform\PlatformPackageController;
 use App\Http\Controllers\Platform\PlatformPlanController;
 use App\Http\Controllers\Platform\PlatformProvisioningController;
+use App\Http\Controllers\Platform\PlatformSalesController;
 use App\Http\Controllers\Platform\PlatformSubscriptionController;
+use App\Http\Controllers\Platform\PlatformSupportController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
+use App\Http\Controllers\Public\DeliveryTrackingController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Public\QrOrderController;
 use App\Http\Controllers\Tenant\AnalyticsController;
 use App\Http\Controllers\Tenant\BarController;
 use App\Http\Controllers\Tenant\BillingController;
-use App\Http\Controllers\Tenant\SupportController;
 use App\Http\Controllers\Tenant\BrandingController;
 use App\Http\Controllers\Tenant\BudgetController;
 use App\Http\Controllers\Tenant\BusinessConfigController;
@@ -47,9 +47,9 @@ use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FixedAssetController;
 use App\Http\Controllers\Tenant\FleetController;
+use App\Http\Controllers\Tenant\FloorController;
 use App\Http\Controllers\Tenant\FoodSafetyController;
 use App\Http\Controllers\Tenant\FrontDeskController;
-use App\Http\Controllers\Tenant\FloorController;
 use App\Http\Controllers\Tenant\HrController;
 use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
@@ -64,11 +64,13 @@ use App\Http\Controllers\Tenant\ReceiptController;
 use App\Http\Controllers\Tenant\ReceivablesController;
 use App\Http\Controllers\Tenant\RecreationController;
 use App\Http\Controllers\Tenant\ReservationController;
+use App\Http\Controllers\Tenant\RestaurantReportController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\RoomServiceController;
 use App\Http\Controllers\Tenant\SecurityController;
 use App\Http\Controllers\Tenant\SpaController;
 use App\Http\Controllers\Tenant\StaffController;
+use App\Http\Controllers\Tenant\SupportController;
 use App\Http\Controllers\Tenant\SustainabilityController;
 use App\Http\Controllers\Tenant\TaxController;
 use App\Http\Controllers\Tenant\TenantAddonController;
@@ -112,6 +114,9 @@ Route::get('/t/{token}', [QrOrderController::class, 'show'])->name('public.qr.sh
 Route::post('/t/{token}/order', [QrOrderController::class, 'submit'])->middleware('throttle:30,1')->name('public.qr.submit');
 Route::post('/t/{token}/waiter', [QrOrderController::class, 'requestWaiter'])->middleware('throttle:20,1')->name('public.qr.waiter');
 Route::post('/t/{token}/bill', [QrOrderController::class, 'requestBill'])->middleware('throttle:20,1')->name('public.qr.bill');
+
+// Public delivery order tracking by unguessable token (spec §38).
+Route::get('/track/{token}', [DeliveryTrackingController::class, 'show'])->name('public.delivery.track');
 
 // Tenant console — requires auth + active membership in the resolved tenant.
 // In-app notification center (brief §28) — available to any signed-in user on
@@ -162,6 +167,10 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
 
     // Food cost & profitability report (feature-gated on recipe-costing / inventory).
     Route::get('/menu-cost', [MenuCostController::class, 'index'])->name('menu-cost.index');
+
+    // Restaurant management reports (feature-gated on 'pos').
+    Route::get('/restaurant-reports', [RestaurantReportController::class, 'index'])->name('restaurant-reports.index');
+    Route::get('/restaurant-reports/export/products', [RestaurantReportController::class, 'exportProducts'])->name('restaurant-reports.export.products');
 
     // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
     Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');
@@ -309,6 +318,8 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/delivery/{order}/driver', [DeliveryController::class, 'assignDriver'])->name('delivery.driver');
     Route::post('/delivery/{order}/zone', [DeliveryController::class, 'applyZone'])->name('delivery.zone');
     Route::post('/delivery/{order}/rider', [DeliveryController::class, 'assignRider'])->name('delivery.rider');
+    Route::post('/delivery/{order}/proof', [DeliveryController::class, 'recordProof'])->name('delivery.proof');
+    Route::post('/delivery/{order}/cod', [DeliveryController::class, 'recordCod'])->name('delivery.cod');
     Route::post('/delivery/{order}/transition', [DeliveryController::class, 'transition'])->name('delivery.transition');
 
     // BI & analytics (feature-gated on the 'bi_analytics' entitlement, read-only).
