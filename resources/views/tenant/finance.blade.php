@@ -10,9 +10,9 @@
     <div class="card">
         <h2>Daily revenue</h2>
         <table>
-            <tr><th>Date</th><th>Revenue</th><th>Tax</th></tr>
+            <tr><th>Date</th><th class="num">Revenue</th><th class="num">Tax</th></tr>
             @forelse ($daily as $row)
-                <tr><td>{{ $row['date'] }}</td><td>{{ number_format($row['revenue_minor'] / 100, 2) }}</td><td>{{ number_format($row['tax_minor'] / 100, 2) }}</td></tr>
+                <tr><td>{{ $row["date"] }}</td><td class="num">{{ number_format($row["revenue_minor"] / 100, 2) }}</td><td class="num">{{ number_format($row["tax_minor"] / 100, 2) }}</td></tr>
             @empty
                 <tr><td colspan="3" class="muted">No postings in range.</td></tr>
             @endforelse
@@ -23,7 +23,7 @@
     <div class="card">
         <h2>Payment mix</h2>
         <table>
-            <tr><th>Account</th><th>Net received</th></tr>
+            <tr><th>Account</th><th class="num">Net received</th></tr>
             @forelse ($paymentMix as $name => $amount)
                 <tr><td>{{ $name }}</td><td>{{ number_format($amount / 100, 2) }}</td></tr>
             @empty
@@ -35,7 +35,7 @@
     <div class="card">
         <h2>Accounts payable aging</h2>
         <table>
-            <tr><th>Current</th><th>1–30 days</th><th>60+ days</th><th>Total outstanding</th></tr>
+            <tr><th class="num">Current</th><th class="num">1–30 days</th><th class="num">60+ days</th><th class="num">Total outstanding</th></tr>
             <tr>
                 <td>{{ number_format($apAging['current'] / 100, 2) }}</td>
                 <td>{{ number_format($apAging['overdue_30'] / 100, 2) }}</td>
@@ -57,11 +57,11 @@
         </form>
 
         <table style="margin-top:12px">
-            <tr><th>Invoice</th><th>Status</th><th>Outstanding</th><th>Pay</th></tr>
+            <tr><th>Invoice</th><th>Status</th><th class="num">Outstanding</th><th>Pay</th></tr>
             @foreach ($invoices as $inv)
                 <tr>
                     <td>{{ $inv->number }}</td>
-                    <td><span class="pill">{{ $inv->status }}</span></td>
+                    <td><x-status :value="$inv->status"/></td>
                     <td>{{ number_format($inv->outstandingMinor() / 100, 2) }}</td>
                     <td>
                         <form class="inline" method="POST" action="{{ route('finance.invoices.pay', $inv) }}">@csrf
@@ -88,7 +88,7 @@
                 <tr>
                     <td>{{ $p->label }}</td>
                     <td>{{ $p->start_date->toDateString() }} – {{ $p->end_date->toDateString() }}</td>
-                    <td><span class="pill">{{ $p->status }}</span></td>
+                    <td><x-status :value="$p->status"/></td>
                     <td>
                         @if ($p->isLocked())
                             <form class="inline" method="POST" action="{{ route('finance.periods.reopen', $p) }}">@csrf
