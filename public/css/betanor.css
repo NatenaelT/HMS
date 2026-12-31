@@ -918,3 +918,38 @@ body.has-modal { overflow: hidden; }
 .ds-swatch { display: flex; align-items: center; gap: 10px; }
 .ds-swatch__chip { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); flex: 0 0 auto; }
 .ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
+
+/* =========================================================================
+   Hotel PMS primitives (DS-30) — room-status board + reservation timeline.
+   Desktop prioritises a visual timeline; phones get agenda/list views (use a
+   plain stacked list instead of these on small screens).
+   ========================================================================= */
+
+/* Room-status board: tiles coloured by housekeeping/occupancy state. */
+.room-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); }
+.room-tile {
+    border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+    padding: 10px; min-height: 64px; display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink);
+}
+.room-tile__no { font-weight: 700; font-variant-numeric: tabular-nums; }
+.room-tile__meta { font-size: 11px; color: var(--muted); }
+.room-tile--clean { border-left: 4px solid var(--ok-fg); }
+.room-tile--dirty { border-left: 4px solid var(--warn-fg); }
+.room-tile--occupied { background: var(--brand-primary-soft); border-left: 4px solid var(--brand-primary); }
+.room-tile--ooo { border-left: 4px solid var(--err-fg); opacity: .75; }
+
+/* Reservation timeline: sticky room column + horizontally-scrollable day grid.
+   The grid scrolls inside its container; the page never overflows. */
+.timeline-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.timeline { display: grid; min-width: max-content; }
+.timeline__row { display: grid; grid-template-columns: 160px 1fr; border-bottom: 1px solid var(--line-soft); }
+.timeline__row:last-child { border-bottom: 0; }
+.timeline__room { position: sticky; left: 0; z-index: 2; background: var(--surface); border-right: 1px solid var(--line); padding: 10px 12px; font-weight: 600; }
+.timeline__days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); position: relative; }
+.timeline__day { border-right: 1px solid var(--line-soft); min-height: 48px; }
+.timeline__head .timeline__day { font-size: 11px; color: var(--muted); text-align: center; padding: 6px 0; font-variant-numeric: tabular-nums; }
+.timeline__bar {
+    align-self: center; margin: 4px; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    background: var(--brand-primary); color: var(--brand-primary-contrast); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.timeline__bar--tentative { background: var(--warn-bg); color: var(--warn-fg); border: 1px dashed var(--warn-line); }

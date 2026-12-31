@@ -1,33 +1,35 @@
 @extends('layouts.app')
 @section('title', 'Room service — '.$tenant->name)
 @section('content')
-    <div class="card">
-        <h1>Room service</h1>
-        <p class="muted">{{ $tenant->name }} · in-room dining orders · ETB</p>
-        @if (session('status'))<p class="pill">{{ session('status') }}</p>@endif
-        @foreach ($errors->all() as $error)<p class="pill" style="background:#fde8e8;color:#9b1c1c">{{ $error }}</p>@endforeach
+    <div class="page-head">
+        <div>
+            <h1>Room service</h1>
+            <p class="muted">{{ $tenant->name }} · in-room dining orders · ETB</p>
+        </div>
     </div>
+    @if (session('status'))<div class="status">{{ session('status') }}</div>@endif
+    @foreach ($errors->all() as $error)<div class="alert alert--err">{{ $error }}</div>@endforeach
 
     <div class="card">
         <h2>Orders</h2>
         <table>
-            <tr><th>Ref</th><th>Room</th><th>Guest</th><th>Items</th><th>Total</th><th>Folio</th><th>Status</th>@if ($canManage)<th></th>@endif</tr>
+            <tr><th>Ref</th><th>Room</th><th>Guest</th><th>Items</th><th class="num">Total</th><th>Folio</th><th>Status</th>@if ($canManage)<th></th>@endif</tr>
             @forelse ($orders as $o)
                 <tr>
                     <td>{{ $o->reference }}</td>
                     <td>{{ $o->room_number }}</td>
                     <td class="muted">{{ $o->guest_name ?? '—' }}</td>
                     <td class="muted">{{ $o->items->sum('quantity') }} ({{ $o->items->count() }} lines)</td>
-                    <td>{{ number_format($o->total_minor / 100, 2) }}</td>
+                    <td class="num">{{ number_format($o->total_minor / 100, 2) }}</td>
                     <td class="muted">{{ $o->charge_to_folio ? 'yes' : 'no' }}</td>
-                    <td class="muted">{{ $o->status }}</td>
+                    <td><x-status :value="$o->status"/></td>
                     @if ($canManage)
                         <td>
                             @if ($o->status === 'received')
-                                <form class="inline" method="POST" action="{{ route('room-service.transition', $o) }}">@csrf<input type="hidden" name="status" value="preparing"><button type="submit">Prepare</button></form>
-                                <form class="inline" method="POST" action="{{ route('room-service.transition', $o) }}">@csrf<input type="hidden" name="status" value="cancelled"><button type="submit">Cancel</button></form>
+                                <form class="inline" method="POST" action="{{ route('room-service.transition', $o) }}">@csrf<input type="hidden" name="status" value="preparing"><button class="btn-sm" type="submit">Prepare</button></form>
+                                <form class="inline" method="POST" action="{{ route('room-service.transition', $o) }}">@csrf<input type="hidden" name="status" value="cancelled"><button class="btn-danger btn-sm" type="submit">Cancel</button></form>
                             @elseif ($o->status === 'preparing')
-                                <form class="inline" method="POST" action="{{ route('room-service.transition', $o) }}">@csrf<input type="hidden" name="status" value="delivered"><button type="submit">Deliver</button></form>
+                                <form class="inline" method="POST" action="{{ route('room-service.transition', $o) }}">@csrf<input type="hidden" name="status" value="delivered"><button class="btn-sm" type="submit">Deliver</button></form>
                             @else
                                 <span class="muted">—</span>
                             @endif

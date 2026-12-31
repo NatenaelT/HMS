@@ -1,12 +1,14 @@
 @extends('layouts.app')
 @section('title', 'Table reservations — '.$tenant->name)
 @section('content')
-    <div class="card">
-        <h1>Table reservations</h1>
-        <p class="muted">{{ $tenant->name }} · dining reservation book</p>
-        @if (session('status'))<p class="pill">{{ session('status') }}</p>@endif
-        @foreach ($errors->all() as $error)<p class="pill" style="background:#fde8e8;color:#9b1c1c">{{ $error }}</p>@endforeach
+    <div class="page-head">
+        <div>
+            <h1>Table reservations</h1>
+            <p class="muted">{{ $tenant->name }} · dining reservation book</p>
+        </div>
     </div>
+    @if (session('status'))<div class="status">{{ session('status') }}</div>@endif
+    @foreach ($errors->all() as $error)<div class="alert alert--err">{{ $error }}</div>@endforeach
 
     <div class="card">
         <h2>Upcoming &amp; recent</h2>
@@ -18,14 +20,14 @@
                     <td>{{ $r->table?->name ?? '—' }}</td>
                     <td>{{ $r->guest_name }}@if ($r->guest_phone)<br><span class="muted">{{ $r->guest_phone }}</span>@endif</td>
                     <td class="muted">{{ $r->party_size }}</td>
-                    <td class="muted">{{ $r->status }}</td>
+                    <td><x-status :value="$r->status"/></td>
                     @if ($canManage)
                         <td>
                             @if ($r->status === 'booked')
-                                <form class="inline" method="POST" action="{{ route('reservations.transition', $r) }}">@csrf<input type="hidden" name="status" value="seated"><button type="submit">Seat</button></form>
-                                <form class="inline" method="POST" action="{{ route('reservations.transition', $r) }}">@csrf<input type="hidden" name="status" value="no_show"><button type="submit">No-show</button></form>
+                                <form class="inline" method="POST" action="{{ route('reservations.transition', $r) }}">@csrf<input type="hidden" name="status" value="seated"><button class="btn-sm" type="submit">Seat</button></form>
+                                <form class="inline" method="POST" action="{{ route('reservations.transition', $r) }}">@csrf<input type="hidden" name="status" value="no_show"><button class="btn-ghost btn-sm" type="submit">No-show</button></form>
                             @elseif ($r->status === 'seated')
-                                <form class="inline" method="POST" action="{{ route('reservations.transition', $r) }}">@csrf<input type="hidden" name="status" value="completed"><button type="submit">Complete</button></form>
+                                <form class="inline" method="POST" action="{{ route('reservations.transition', $r) }}">@csrf<input type="hidden" name="status" value="completed"><button class="btn-sm" type="submit">Complete</button></form>
                             @else
                                 <span class="muted">—</span>
                             @endif

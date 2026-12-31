@@ -1,10 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Front desk — '.$tenant->name)
 @section('content')
-    <div class="card">
-        <h1>Front desk</h1>
-        <p class="muted">{{ $property->name }} · business date <strong>{{ $businessDate->toFormattedDateString() }}</strong></p>
-        <form method="POST" action="{{ route('frontdesk.nightaudit') }}">@csrf
+    <div class="page-head">
+        <div>
+            <h1>Front desk</h1>
+            <p class="muted">{{ $property->name }} · business date <strong>{{ $businessDate->toFormattedDateString() }}</strong></p>
+        </div>
+        <form method="POST" action="{{ route('frontdesk.nightaudit') }}" data-confirm="Run night audit and roll the business date?">@csrf
             <input type="hidden" name="property_id" value="{{ $property->id }}">
             <button type="submit">Run night audit &amp; roll date</button>
         </form>
@@ -28,13 +30,13 @@
     <div class="card">
         <h2>Arrivals today ({{ $arrivals->count() }})</h2>
         <table>
-            <tr><th>Confirmation</th><th>Room</th><th>Nights</th><th>Rate</th><th></th></tr>
+            <tr><th>Confirmation</th><th>Room</th><th class="num">Nights</th><th class="num">Rate</th><th></th></tr>
             @forelse ($arrivals as $r)
                 <tr>
                     <td>{{ $r->confirmation_number }}</td>
                     <td>{{ optional($r->room)->number }}</td>
-                    <td>{{ $r->nights() }}</td>
-                    <td>{{ number_format($r->rate_minor / 100, 2) }}</td>
+                    <td class="num">{{ $r->nights() }}</td>
+                    <td class="num">{{ number_format($r->rate_minor / 100, 2) }}</td>
                     <td>
                         <form class="inline" method="POST" action="{{ route('frontdesk.checkin', $r) }}">@csrf
                             <button class="btn-ghost" type="submit">Check in</button>
@@ -50,12 +52,12 @@
     <div class="card">
         <h2>In house ({{ $inHouse->count() }})</h2>
         <table>
-            <tr><th>Confirmation</th><th>Room</th><th>Folio balance</th><th>Settle &amp; check out</th></tr>
+            <tr><th>Confirmation</th><th>Room</th><th class="num">Folio balance</th><th>Settle &amp; check out</th></tr>
             @forelse ($inHouse as $r)
                 <tr>
                     <td>{{ $r->confirmation_number }}</td>
                     <td>{{ optional($r->room)->number }}</td>
-                    <td>{{ number_format(optional($r->folio)->balance_minor / 100, 2) }}</td>
+                    <td class="num">{{ number_format(optional($r->folio)->balance_minor / 100, 2) }}</td>
                     <td>
                         <form class="inline" method="POST" action="{{ route('frontdesk.pay', $r) }}">@csrf
                             <select name="method"><option value="cash">Cash</option><option value="card_ref">Card</option></select>
@@ -63,7 +65,7 @@
                             <button class="btn-ghost" type="submit">Post payment</button>
                         </form>
                         <form class="inline" method="POST" action="{{ route('frontdesk.checkout', $r) }}">@csrf
-                            <button type="submit">Check out</button>
+                            <button class="btn-sm" type="submit">Check out</button>
                         </form>
                     </td>
                 </tr>
