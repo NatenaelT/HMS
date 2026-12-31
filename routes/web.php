@@ -43,6 +43,7 @@ use App\Http\Controllers\Tenant\ConciergeController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\DeliveryController;
+use App\Http\Controllers\Tenant\DeviceController;
 use App\Http\Controllers\Tenant\DomainController;
 use App\Http\Controllers\Tenant\FinanceController;
 use App\Http\Controllers\Tenant\FixedAssetController;
@@ -171,6 +172,12 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     // Restaurant management reports (feature-gated on 'pos').
     Route::get('/restaurant-reports', [RestaurantReportController::class, 'index'])->name('restaurant-reports.index');
     Route::get('/restaurant-reports/export/products', [RestaurantReportController::class, 'exportProducts'])->name('restaurant-reports.export.products');
+
+    // POS / edge device registry (cloud side of LAN-sync scaffolding, feature-gated on 'pos').
+    Route::get('/devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
+    Route::post('/devices/{device}/revoke', [DeviceController::class, 'revoke'])->name('devices.revoke');
+    Route::post('/devices/{device}/lease', [DeviceController::class, 'lease'])->name('devices.lease');
 
     // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
     Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');
