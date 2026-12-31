@@ -54,6 +54,7 @@ use App\Http\Controllers\Tenant\InventoryController;
 use App\Http\Controllers\Tenant\KdsController;
 use App\Http\Controllers\Tenant\LaundryController;
 use App\Http\Controllers\Tenant\MaintenanceController;
+use App\Http\Controllers\Tenant\MenuCostController;
 use App\Http\Controllers\Tenant\MinibarController;
 use App\Http\Controllers\Tenant\ModuleController;
 use App\Http\Controllers\Tenant\OnboardingController;
@@ -143,6 +144,9 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/floor/tables/{table}/deactivate', [FloorController::class, 'deactivate'])->name('floor.tables.deactivate');
     Route::post('/floor/tables/{table}/activate', [FloorController::class, 'activate'])->name('floor.tables.activate');
     Route::post('/floor/orders/{order}/transfer', [FloorController::class, 'transfer'])->name('floor.orders.transfer');
+
+    // Food cost & profitability report (feature-gated on recipe-costing / inventory).
+    Route::get('/menu-cost', [MenuCostController::class, 'index'])->name('menu-cost.index');
 
     // Kitchen Display (feature-gated on the 'kds' entitlement in the controller).
     Route::get('/kds', [KdsController::class, 'board'])->name('kds.board');
