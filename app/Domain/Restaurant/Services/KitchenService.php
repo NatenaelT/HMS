@@ -80,6 +80,10 @@ final class KitchenService
             throw new RuntimeException('Resume the order before sending it to the kitchen.');
         }
 
+        if ($order->requires_approval) {
+            throw new RuntimeException('This guest order is awaiting waiter approval before it can be prepared.');
+        }
+
         if ($draftLines->isEmpty()) {
             throw new RuntimeException('No new lines to send to the kitchen.');
         }

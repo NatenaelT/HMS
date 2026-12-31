@@ -28,6 +28,7 @@ use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
 use App\Http\Controllers\Public\PublicPortalController;
+use App\Http\Controllers\Public\QrOrderController;
 use App\Http\Controllers\Tenant\AnalyticsController;
 use App\Http\Controllers\Tenant\BarController;
 use App\Http\Controllers\Tenant\BillingController;
@@ -106,6 +107,12 @@ Route::post('/stay/book', [PublicPortalController::class, 'book'])->name('public
 Route::get('/booking/{confirmation}', [PublicPortalController::class, 'showBooking'])->name('public.booking.show');
 Route::get('/m/{token}', [PublicPortalController::class, 'menu'])->name('public.menu');
 
+// Public QR table ordering — no auth; tenant from host; table from QR token.
+Route::get('/t/{token}', [QrOrderController::class, 'show'])->name('public.qr.show');
+Route::post('/t/{token}/order', [QrOrderController::class, 'submit'])->middleware('throttle:30,1')->name('public.qr.submit');
+Route::post('/t/{token}/waiter', [QrOrderController::class, 'requestWaiter'])->middleware('throttle:20,1')->name('public.qr.waiter');
+Route::post('/t/{token}/bill', [QrOrderController::class, 'requestBill'])->middleware('throttle:20,1')->name('public.qr.bill');
+
 // Tenant console — requires auth + active membership in the resolved tenant.
 // In-app notification center (brief §28) — available to any signed-in user on
 // any host (tenant context is resolved from the host when present).
@@ -129,6 +136,7 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/pos/orders/{order}/items', [PosController::class, 'addItem'])->name('pos.orders.items');
     Route::post('/pos/orders/{order}/send', [PosController::class, 'send'])->name('pos.orders.send');
     Route::post('/pos/orders/{order}/send-course', [PosController::class, 'sendCourse'])->name('pos.orders.send-course');
+    Route::post('/pos/orders/{order}/approve', [PosController::class, 'approveQr'])->name('pos.orders.approve');
     Route::post('/pos/orders/{order}/hold', [PosController::class, 'hold'])->name('pos.orders.hold');
     Route::post('/pos/orders/{order}/resume', [PosController::class, 'resume'])->name('pos.orders.resume');
     Route::post('/pos/orders/{order}/lines/{line}/amend', [PosController::class, 'amendLine'])->name('pos.orders.lines.amend');
