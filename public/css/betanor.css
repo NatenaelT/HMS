@@ -918,3 +918,64 @@ body.has-modal { overflow: hidden; }
 .ds-swatch { display: flex; align-items: center; gap: 10px; }
 .ds-swatch__chip { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); flex: 0 0 auto; }
 .ds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
+
+/* =========================================================================
+   Operational workspaces (DS-22/25/26) — POS, KDS, bar. Touch-first, high
+   contrast, minimal. Reuses the shared tokens. Full-bleed on operational
+   screens so tickets/products use the whole display.
+   ========================================================================= */
+
+/* Large touch controls for operational use (>= 48px). */
+.btn-touch { min-height: 48px; padding: 12px 18px; font-size: 15px; border-radius: 12px; }
+.btn-touch.btn-sm { min-height: 44px; }
+
+/* ---- Board layout (KDS tickets, dispatch, task columns) ----------------- */
+.ops-board {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-4); align-items: start;
+}
+.ops-col { background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); min-width: 0; }
+.ops-col__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: var(--space-3); padding: 0 2px; }
+.ops-col__title { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); }
+.ops-col__count { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+/* ---- Operational order / ticket card ----------------------------------- */
+.ticket { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); }
+.ticket:last-child { margin-bottom: 0; }
+.ticket--urgent { border-left: 4px solid var(--err-fg); }
+.ticket--warn { border-left: 4px solid var(--warn-fg); }
+.ticket__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.ticket__ref { font-weight: 700; font-size: 15px; }
+.ticket__age { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; }
+.ticket__age--urgent { color: var(--err-fg); }
+.ticket__lines { list-style: none; margin: 0 0 10px; padding: 0; }
+.ticket__line { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
+.ticket__line:last-child { border-bottom: 0; }
+.ticket__qty { font-weight: 800; color: var(--brand-primary); flex: 0 0 auto; min-width: 2.2em; font-variant-numeric: tabular-nums; }
+.ticket__note { color: var(--muted); font-size: 13px; }
+.ticket__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ticket__actions form { margin: 0; }
+.ticket__actions .btn, .ticket__actions button { flex: 1 1 auto; min-height: 46px; }
+
+/* High-contrast KDS mode (readable from a distance on a kitchen monitor). */
+.kds { }
+.kds .ticket__line { font-size: 16px; }
+@media (min-width: 1280px) { .kds .ticket__line { font-size: 17px; } }
+
+/* ---- POS workspace (DS-22) — classes for the POS view to adopt ---------- */
+.pos-layout { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+@media (min-width: 1024px) { .pos-layout { grid-template-columns: minmax(0, 1.6fr) minmax(300px, .9fr); align-items: start; } }
+.pos-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-3); }
+.pos-product {
+    display: flex; flex-direction: column; gap: 4px; text-align: left; align-items: stretch;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px; min-height: 76px; box-shadow: var(--shadow-sm); color: var(--ink); cursor: pointer;
+}
+.pos-product:hover { border-color: var(--brand-primary); filter: none; }
+.pos-product__name { font-weight: 650; font-size: 14px; line-height: 1.25; }
+.pos-product__price { margin-top: auto; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--brand-primary); }
+.pos-cart { position: sticky; top: calc(var(--topbar-h) + var(--space-4)); }
+.pos-cart__total { display: flex; align-items: baseline; justify-content: space-between; font-size: 20px; font-weight: 800; padding-top: 10px; border-top: 2px solid var(--line); margin-top: 8px; font-variant-numeric: tabular-nums; }
+@media (max-width: 1023px) {
+    .pos-cart { position: sticky; bottom: 0; top: auto; z-index: 20; box-shadow: 0 -8px 24px rgba(20,43,77,.1); }
+}
