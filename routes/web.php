@@ -27,6 +27,7 @@ use App\Http\Controllers\Platform\PlatformProvisioningController;
 use App\Http\Controllers\Platform\PlatformSubscriptionController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformUserController;
+use App\Http\Controllers\Public\DeliveryTrackingController;
 use App\Http\Controllers\Public\PublicPortalController;
 use App\Http\Controllers\Public\QrOrderController;
 use App\Http\Controllers\Tenant\AnalyticsController;
@@ -112,6 +113,9 @@ Route::get('/t/{token}', [QrOrderController::class, 'show'])->name('public.qr.sh
 Route::post('/t/{token}/order', [QrOrderController::class, 'submit'])->middleware('throttle:30,1')->name('public.qr.submit');
 Route::post('/t/{token}/waiter', [QrOrderController::class, 'requestWaiter'])->middleware('throttle:20,1')->name('public.qr.waiter');
 Route::post('/t/{token}/bill', [QrOrderController::class, 'requestBill'])->middleware('throttle:20,1')->name('public.qr.bill');
+
+// Public delivery order tracking by unguessable token (spec §38).
+Route::get('/track/{token}', [DeliveryTrackingController::class, 'show'])->name('public.delivery.track');
 
 // Tenant console — requires auth + active membership in the resolved tenant.
 // In-app notification center (brief §28) — available to any signed-in user on
@@ -309,6 +313,8 @@ Route::middleware(['auth', 'tenant.member'])->group(function () {
     Route::post('/delivery/{order}/driver', [DeliveryController::class, 'assignDriver'])->name('delivery.driver');
     Route::post('/delivery/{order}/zone', [DeliveryController::class, 'applyZone'])->name('delivery.zone');
     Route::post('/delivery/{order}/rider', [DeliveryController::class, 'assignRider'])->name('delivery.rider');
+    Route::post('/delivery/{order}/proof', [DeliveryController::class, 'recordProof'])->name('delivery.proof');
+    Route::post('/delivery/{order}/cod', [DeliveryController::class, 'recordCod'])->name('delivery.cod');
     Route::post('/delivery/{order}/transition', [DeliveryController::class, 'transition'])->name('delivery.transition');
 
     // BI & analytics (feature-gated on the 'bi_analytics' entitlement, read-only).

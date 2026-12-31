@@ -178,6 +178,37 @@ class DeliveryController
         return back()->with('status', 'Rider assigned.');
     }
 
+    public function recordProof(Request $request, DeliveryOrder $order): RedirectResponse
+    {
+        $this->gate('delivery.manage');
+        $data = $request->validate([
+            'proof_method' => ['required', Rule::in(DeliveryOrder::PROOF_METHODS)],
+            'proof_reference' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            $this->service->recordProofOfDelivery($order, $data['proof_method'], $data['proof_reference'] ?? null);
+        } catch (DeliveryException $e) {
+            return back()->withErrors(['delivery' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Proof of delivery recorded.');
+    }
+
+    public function recordCod(Request $request, DeliveryOrder $order): RedirectResponse
+    {
+        $this->gate('delivery.manage');
+        $data = $request->validate(['collected' => ['required', 'numeric', 'min:0', 'max:99999999']]);
+
+        try {
+            $this->service->recordCod($order, (int) round(((float) $data['collected']) * 100));
+        } catch (DeliveryException $e) {
+            return back()->withErrors(['delivery' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Cash on delivery reconciled.');
+    }
+
     public function transition(Request $request, DeliveryOrder $order): RedirectResponse
     {
         $this->gate('delivery.manage');
