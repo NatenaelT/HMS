@@ -100,6 +100,112 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     }
 
+    /* Responsive data tables (RSP-02).
+       Every data table is wrapped so it scrolls inside its card rather than
+       pushing the whole page sideways. Simple tables (no spans, <= 6 columns)
+       are additionally tagged .table--cards and given per-cell data-labels so
+       CSS can render them as record cards on phones with all data + actions
+       intact. Complex/wide tables keep controlled horizontal scrolling. */
+    function setupResponsiveTables() {
+        document.querySelectorAll('table').forEach(function (table) {
+            if (table.closest('.modal')) { /* still enhance */ }
+            // 1) Ensure a horizontal scroll container exists.
+            var parent = table.parentElement;
+            if (!parent || !parent.classList.contains('table-wrap')) {
+                var wrap = document.createElement('div');
+                wrap.className = 'table-wrap';
+                parent.insertBefore(wrap, table);
+                wrap.appendChild(table);
+            }
+            // 2) Normalise the header: if the table has no <thead> but its first
+            //    row is all <th>, move it into a real <thead> so card mode can
+            //    hide it (otherwise the header renders as a stray card).
+            if (!table.tHead && table.rows.length) {
+                var r0 = table.rows[0];
+                var allTh = r0.cells.length > 0 && Array.prototype.every.call(r0.cells, function (c) {
+                    return c.tagName === 'TH';
+                });
+                if (allTh) {
+                    var thead = table.createTHead();
+                    thead.appendChild(r0);
+                }
+            }
+            // Collect header labels for this table.
+            var headRow = table.tHead ? table.tHead.rows[0] : null;
+            if (!headRow) return;
+            var headers = Array.prototype.map.call(headRow.cells, function (c) {
+                return (c.textContent || '').trim();
+            });
+            // 3) Label body cells so card mode can show the column name.
+            var bodies = table.tBodies.length ? table.tBodies : [table];
+            Array.prototype.forEach.call(bodies, function (tb) {
+                Array.prototype.forEach.call(tb.rows, function (row) {
+                    if (row === headRow) return;
+                    Array.prototype.forEach.call(row.cells, function (cell, i) {
+                        if (headers[i] && !cell.hasAttribute('data-label')) {
+                            cell.setAttribute('data-label', headers[i]);
+                        }
+                    });
+                });
+            });
+            // 4) Opt simple tables into mobile card layout.
+            var hasSpans = table.querySelector('[colspan],[rowspan]');
+            var optOut = table.classList.contains('table--scroll');
+            if (!hasSpans && !optOut && headers.length && headers.length <= 6) {
+                table.classList.add('table--cards');
+            }
+        });
+    }
+
+    /* Responsive modal / drawer / bottom-sheet (RSP-03).
+       Markup: a trigger with [data-modal-open="<id>"] and a <div class="modal"
+       id="<id>"> ... </div>. Close via [data-modal-close], the scrim, or Esc.
+       Variants: add class modal--drawer or modal--sheet to the .modal. */
+    function setupModals() {
+        var openModal = null, lastFocus = null;
+
+        function open(modal) {
+            if (!modal) return;
+            lastFocus = document.activeElement;
+            modal.classList.add('is-open');
+            document.body.classList.add('has-modal');
+            openModal = modal;
+            var focusable = modal.querySelector('input,select,textarea,button,[href],[tabindex]:not([tabindex="-1"])');
+            if (focusable) { try { focusable.focus(); } catch (e) {} }
+        }
+        function close() {
+            if (!openModal) return;
+            openModal.classList.remove('is-open');
+            document.body.classList.remove('has-modal');
+            if (lastFocus) { try { lastFocus.focus(); } catch (e) {} }
+            openModal = null;
+        }
+
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('[data-modal-open]');
+            if (trigger) {
+                e.preventDefault();
+                open(document.getElementById(trigger.getAttribute('data-modal-open')));
+                return;
+            }
+            if (e.target.closest('[data-modal-close]') || e.target.classList.contains('modal__scrim')) {
+                e.preventDefault();
+                close();
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && openModal) close();
+            // Simple focus trap.
+            if (e.key === 'Tab' && openModal) {
+                var f = openModal.querySelectorAll('input,select,textarea,button,[href],[tabindex]:not([tabindex="-1"])');
+                if (!f.length) return;
+                var first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         setupSidebar();
         setupConfirm();
@@ -107,5 +213,7 @@
         setupBrandingPreview();
         setupHelpToggle();
         setupAccountMenu();
+        setupResponsiveTables();
+        setupModals();
     });
 })();

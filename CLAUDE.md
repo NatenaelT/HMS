@@ -30,6 +30,12 @@ baseline: `docs/Betanor_SRS_V1.2.md`. Current phase + scope: `docs/phase-1-plan.
   (`phpunit.xml`), not SQLite.
 - Map new work to SRS requirement IDs and acceptance tests (AT-xx).
 - Build small runnable vertical slices with migrations, seeds and tests.
+- **Responsiveness is a permanent standard.** Every page, table, form, dialog and
+  dashboard must be mobile-first and work 320px→1920px+ with no horizontal page
+  overflow. The shared system (overflow guards, auto-responsive tables, the modal/
+  drawer system) lives in `public/css/betanor.css` + `public/js/betanor.js` and
+  applies to all modules automatically. See `docs/responsive-standard.md` (RSP).
+  Bump the `?v=` asset query in the layouts when you change those two files.
 
 ## Commands
 

@@ -675,3 +675,129 @@ h1 .icon, h2 .icon, h3 .icon { color: var(--brand-primary); vertical-align: -0.1
     .cta-band { flex-direction: column; align-items: flex-start; text-align: left; padding: 32px 24px; }
     .account__name { display: none; }
 }
+
+/* =========================================================================
+   Responsive hardening (global standard) — RSP-01
+   Mobile-first guards so no page overflows horizontally, tables adapt, and
+   dialogs/drawers work at every supported width (320px → large monitors).
+   See docs/responsive-standard.md. Applies to every module via shared markup.
+   ========================================================================= */
+
+/* ---- Media never forces overflow --------------------------------------- */
+img, video, canvas { max-width: 100%; height: auto; }
+svg { max-width: 100%; }
+pre, code { overflow-x: auto; max-width: 100%; }
+
+/* ---- Page-level overflow safety net ------------------------------------ */
+.content { min-width: 0; }
+.main { overflow-x: clip; }
+.card, .stat, .tile, .quick, .feature { min-width: 0; max-width: 100%; }
+.table-wrap { max-width: 100%; }
+
+/* ---- Topbar title never pushes actions off-screen ---------------------- */
+.topbar { min-width: 0; }
+.topbar__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Fluid grids: collapse track minimums on small screens ------------- */
+@media (max-width: 480px) {
+    .dash-tiles, .quick-grid, .feature-grid { grid-template-columns: 1fr; }
+    .perm-grid, .swatch-grid { grid-template-columns: 1fr; }
+    .deflist { grid-template-columns: 1fr; }
+    .stat__value, .tile__value { word-break: break-word; }
+    /* Topbar: reclaim space on phones */
+    .pill { display: none; }
+    .account__name, .help-toggle__label { display: none; }
+    .icon-btn { padding: 0 10px; }
+}
+
+/* ---- Data tables → record cards on phones (RSP-02) ----------------------
+   Tables tagged .table--cards (auto-applied by betanor.js to simple tables;
+   complex/wide financial tables keep controlled horizontal scroll instead).
+   Each cell shows its column label from data-label, so all data stays visible
+   and all row actions stay reachable. --------------------------------------*/
+@media (max-width: 640px) {
+    .table--cards thead {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .table--cards, .table--cards tbody { display: block; width: 100%; }
+    .table--cards tr {
+        display: block; border: 1px solid var(--line); border-radius: var(--radius-sm);
+        margin-bottom: var(--space-3); padding: 6px 14px; background: var(--surface);
+        box-shadow: var(--shadow-sm);
+    }
+    .table--cards tbody tr:hover { background: var(--surface); }
+    .table--cards td {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+        padding: 8px 0; border: 0; border-bottom: 1px solid var(--line-soft); text-align: right;
+        overflow-wrap: anywhere; min-width: 0;
+    }
+    .table--cards td:last-child { border-bottom: 0; }
+    .table--cards td::before {
+        content: attr(data-label); flex: 0 0 40%; text-align: left;
+        font-weight: 600; color: var(--muted); font-size: 11px;
+        text-transform: uppercase; letter-spacing: .04em; white-space: normal;
+    }
+    .table--cards td.num, .table--cards td:empty { text-align: right; }
+    .table--cards td:empty { display: none; }
+    /* Action cells become a full-width button row at the card foot. */
+    .table--cards td .btn, .table--cards td button, .table--cards td .inline-form { flex: 1; }
+    .table--cards td:has(.btn-row), .table--cards td:has(form) { justify-content: flex-end; flex-wrap: wrap; }
+}
+
+/* ---- Responsive dialog / drawer / bottom-sheet system (RSP-03) ----------
+   Desktop: centered dialog (or right side-drawer with .modal--drawer).
+   Phones:  full-screen sheet, or bottom-sheet with .modal--sheet.
+   Driven by betanor.js (data-modal-open / data-modal-close). ------------- */
+.modal { position: fixed; inset: 0; z-index: 70; display: none; }
+.modal.is-open { display: block; }
+.modal__scrim { position: absolute; inset: 0; background: rgba(16, 32, 60, .5); animation: fade-in .18s ease; }
+.modal__panel {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
+    background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; overflow: hidden; animation: modal-pop .18s ease;
+}
+.modal__head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.modal__head h2, .modal__head h3 { margin: 0; flex: 1; min-width: 0; }
+.modal__close {
+    flex: 0 0 auto; width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 9px;
+    background: var(--surface-sunken); color: var(--ink-soft); border: 1px solid var(--line); font-size: 18px;
+}
+.modal__body { padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.modal__foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--line); }
+.modal__foot .btn, .modal__foot button { flex: 0 0 auto; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes modal-pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+
+/* Right side-drawer variant */
+.modal--drawer .modal__panel {
+    left: auto; right: 0; top: 0; transform: none; height: 100dvh; max-height: none;
+    width: min(440px, 100vw); border-radius: 0; animation: drawer-in .22s ease;
+}
+@keyframes drawer-in { from { transform: translateX(100%); } }
+
+@media (max-width: 640px) {
+    /* Phones: dialogs go full-screen; sheets slide from the bottom. */
+    .modal__panel {
+        left: 0; right: 0; top: 0; bottom: 0; transform: none;
+        width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; animation: fade-in .18s ease;
+    }
+    .modal--sheet .modal__panel {
+        top: auto; height: auto; max-height: 88dvh;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0; animation: sheet-up .24s ease;
+    }
+    .modal--drawer .modal__panel { width: 100vw; }
+    .modal__foot .btn, .modal__foot button { flex: 1; }
+}
+
+/* ---- Account menu as a bottom sheet on phones -------------------------- */
+@media (max-width: 480px) {
+    .account__menu {
+        position: fixed; left: 10px; right: 10px; top: auto; bottom: 10px; min-width: 0;
+    }
+}
+
+/* Lock body scroll while a modal/drawer is open (set by betanor.js). */
+body.has-modal { overflow: hidden; }
